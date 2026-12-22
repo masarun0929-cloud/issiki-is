@@ -553,7 +553,14 @@ function initManagement() {
       $('#request-status').textContent = `エラー: ${error.message || String(error)}`;
     }
   });
-  loadSongRequests();
+  const requestManagement = $('#request-management');
+  let requestsLoaded = false;
+  requestManagement?.addEventListener('toggle', () => {
+    if (requestManagement.open && !requestsLoaded) {
+      requestsLoaded = true;
+      loadSongRequests();
+    }
+  });
 
   $('#generate-static-data')?.addEventListener('click', async () => {
     if (!confirm('GitHub Actionsで静的データ生成を開始します。よろしいですか？')) return;
@@ -1168,19 +1175,19 @@ async function matchPastedTimestamps() {
 
     $('#tsp-preview-box').innerHTML = `
       <table class="admin-table">
-        <thead><tr><th>#</th><th>曲名</th><th>アーティスト</th><th>現在</th><th>照合結果</th><th>方法</th></tr></thead>
+        <thead><tr><th>#</th><th>曲名</th><th>アーティスト</th><th>現在の開始 / 終了</th><th>開始</th><th>終了</th><th>方法</th></tr></thead>
         <tbody>
           ${_tspSetlist.songs.map((song, i) => {
             const m = _tspMatched[i];
-            const changed = m.seconds != null && m.seconds !== song.currentSeconds;
             const warn = inversions.has(i);
             return `
             <tr${warn ? ' style="background:var(--orange-bg);"' : ''}>
               <td>${i + 1}</td>
               <td>${escapeHtml(song.title)}</td>
               <td>${escapeHtml(song.artist || '')}</td>
-              <td>${song.currentSeconds != null ? escapeHtml(formatSeconds(song.currentSeconds)) : '—'}</td>
-              <td><strong>${m.seconds != null ? escapeHtml(formatSeconds(m.seconds)) : '—'}</strong>${changed && song.currentSeconds != null ? ' <small>(変更)</small>' : ''}</td>
+              <td>${escapeHtml(formatSeconds(song.currentSeconds) || '—')} / ${escapeHtml(formatSeconds(song.currentEndSeconds) || '—')}</td>
+              <td><input class="tsp-time-input" data-tsp-index="${i}" data-tsp-field="start" aria-label="${i + 1}曲目の開始" value="${escapeHtml(formatSeconds(m.seconds ?? song.currentSeconds))}" placeholder="m:ss"></td>
+              <td><input class="tsp-time-input" data-tsp-index="${i}" data-tsp-field="end" aria-label="${i + 1}曲目の終了" value="${escapeHtml(formatSeconds(m.endSeconds ?? song.currentEndSeconds))}" placeholder="m:ss"></td>
               <td>${warn ? '⚠️ 時刻が前後している' : escapeHtml(m.how || '未割当')}</td>
             </tr>`;
           }).join('')}
@@ -1200,11 +1207,28 @@ async function savePastedTimestamps() {
   if (!_tspSetlist || !_tspMatched) return;
   const status = $('#tsp-status');
   const saveBtn = $('#tsp-save');
-  const items = _tspMatched
-    .map((m, i) => (m.seconds == null ? null : { songIndex: i, timeSeconds: m.seconds, note: m.how || '管理画面' }))
-    .filter(Boolean);
+  const parseTime = (value) => {
+    const text = value.trim().normalize('NFKC');
+    if (!text) return null;
+    if (!/^\d+:\d{2}(?::\d{2})?$/.test(text)) return NaN;
+    const parts = text.split(':').map(Number);
+    if (parts.slice(1).some((part) => part >= 60)) return NaN;
+    return parts.reduce((total, part) => total * 60 + part, 0);
+  };
+  const items = [];
+  for (let i = 0; i < _tspMatched.length; i++) {
+    const field = (name) => document.querySelector(`[data-tsp-index="${i}"][data-tsp-field="${name}"]`);
+    const start = parseTime(field('start')?.value || '');
+    const end = parseTime(field('end')?.value || '');
+    if (Number.isNaN(start) || Number.isNaN(end) || (end != null && (start == null || end < start))) {
+      status.textContent = `⚠️ ${i + 1}曲目の開始・終了時刻を確認してください。`;
+      return;
+    }
+    if (start != null) items.push({ songIndex: i, timeSeconds: start, endSeconds: end, note: _tspMatched[i].how || '管理画面' });
+  }
+  if (!items.length) { status.textContent = '保存する開始時刻がありません。'; return; }
 
-  if (!confirm(`この歌枠の開始時刻を ${items.length}件で置き換えます。よろしいですか？`)) return;
+  if (!confirm(`この歌枠の開始・終了時刻を ${items.length}件で置き換えます。よろしいですか？`)) return;
 
   saveBtn.disabled = true;
   status.textContent = '保存中…';

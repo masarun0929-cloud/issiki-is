@@ -138,7 +138,7 @@
       <span class="badge accent">D1更新</span>
     </div>
     <p class="admin-note">
-      YouTubeの固定コメント（セトリ＆タイムスタンプ）をそのまま貼り付けると、曲名で照合して開始時刻を割り当てます。
+      YouTubeの固定コメント（セトリ＆タイムスタンプ）を貼り付けると、曲名で照合して開始・終了時刻を割り当てます。
       「照合する」で結果を確認してから保存してください。
     </p>
     <div class="admin-form-grid">
@@ -173,11 +173,11 @@
     <div id="song-meta-box"></div>
   </section>
 
-  <section class="admin-panel">
-    <div class="section-header">
-      <h2>曲リクエスト管理</h2>
-      <span class="badge" id="request-count">確認中</span>
-    </div>
+  <details class="admin-panel request-management" id="request-management">
+    <summary>
+      <span>曲リクエスト管理</span>
+      <span class="badge" id="request-count">一覧</span>
+    </summary>
     <div class="admin-form-grid">
       <label>状態<select id="request-status-filter">
         <option value="all">すべて</option>
@@ -194,7 +194,7 @@
     </div>
     <p class="admin-note" id="request-status"></p>
     <div id="request-admin-box"></div>
-  </section>
+  </details>
 
   <section class="admin-panel">
     <div class="section-header">
