@@ -7,10 +7,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f0fbff">
 <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
-<link rel="stylesheet" href="css/theme.css?v=izu-20261228c">
-<link rel="stylesheet" href="css/components.css?v=izu-20261228c">
-<link rel="stylesheet" href="css/admin.css?v=izu-20261228c">
-<link rel="stylesheet" href="css/streamer.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/theme.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/components.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/admin.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/streamer.css?v=izu-20261228d">
 </head>
 <body>
 <header class="topbar">
@@ -84,6 +84,28 @@
     </div>
     <p class="admin-note" id="req-status"></p>
     <div id="req-list"></div>
+  </section>
+
+  <!-- 年末ベストソング投票（12/30） -->
+  <section class="admin-panel">
+    <div class="section-header">
+      <h2>年末ベストソング投票</h2>
+      <span class="badge accent" id="yev-phase">—</span>
+    </div>
+    <p class="admin-note">
+      ここだけに見える結果です。本投票もライブ投票も、みんなに公表されるのは
+      <strong>歌枠が終わってから</strong>なので、枠の中で安心して発表できます。
+      締切（12/30 20:00）の前でも枠中でも、ここではいつでも途中経過を見られます。
+    </p>
+    <div class="admin-actions">
+      <button class="btn primary" id="yev-load" type="button">結果を見る</button>
+      <label class="admin-inline-check">
+        <input type="checkbox" id="yev-auto">
+        自動で更新する
+      </label>
+    </div>
+    <p class="admin-note" id="yev-status"></p>
+    <div id="yev-results"></div>
   </section>
 
   <!-- ② 企画 -->
@@ -183,6 +205,6 @@
 
 </main>
 
-<script type="module" src="js/streamer.js?v=izu-20261228c"></script>
+<script type="module" src="js/streamer.js?v=izu-20261228d"></script>
 </body>
 </html>

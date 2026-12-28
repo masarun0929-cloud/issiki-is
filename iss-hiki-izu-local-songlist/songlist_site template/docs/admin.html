@@ -6,10 +6,10 @@
 <title>歌枠管理｜一色イズ　歌唱データベース</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
-<link rel="stylesheet" href="css/theme.css?v=izu-20261228c">
-<link rel="stylesheet" href="css/components.css?v=izu-20261228c">
-<link rel="stylesheet" href="css/views.css?v=izu-20261228c">
-<link rel="stylesheet" href="css/admin.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/theme.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/components.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/views.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/admin.css?v=izu-20261228d">
 </head>
 <body>
 <header class="topbar">
@@ -203,8 +203,10 @@
     </div>
     <p class="admin-note">
       特設ページ（<a href="vote.html" target="_blank" rel="noopener">vote.html</a>）の集計です。
-      <strong>本投票（12/30 20:00 締切）</strong>は締切まで伏せ、<strong>締切と同時に特設ページへ自動で公開</strong>されます。
-      <strong>ライブ投票（20:00〜枠終了まで）</strong>は途中経過を公開しており、本投票とは別集計です。
+      <strong>本投票（12/30 20:00 締切）</strong>の結果は、<strong>下の「ライブ投票を終了」を押すまで伏せたまま</strong>です。
+      歌枠が終わってから終了すると、その時点で特設ページに公表されます。
+      <strong>ライブ投票（20:00〜枠終了まで）</strong>も枠中は伏せており、
+      終了した時点で本投票とまとめて公表されます（枠中に伸びた分は「+」で分かります）。
       枠が終わったら「ライブ投票を終了」を押してください。
     </p>
     <p class="admin-note" id="yev-phase"></p>
@@ -357,6 +359,6 @@ $env:SONGLIST_NEW_SETLIST_GID="123456789"</code></pre>
   </section>
 </main>
 
-<script type="module" src="js/admin.js?v=izu-20261228c"></script>
+<script type="module" src="js/admin.js?v=izu-20261228d"></script>
 </body>
 </html>

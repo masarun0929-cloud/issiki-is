@@ -1,12 +1,14 @@
 // 年末企画「ベストソング投票」API
 //
 // 投票は2段階。集計は混ぜない。
-//   main … 本投票（締切まで）。結果は伏せる。見られるのは管理トークンを持つ人だけ
+//   main … 本投票（12/30 20:00 締切）。結果は歌枠が終わるまで伏せる。
+//          配信者と開発者は progress でいつでも途中経過を見られる
 //   live … 枠中のライブ投票。本投票の締切と同時に始まり、終了は管理画面から手動。
 //          結果は誰でも見られる
 // 混ぜないのは、順位が見えている状態で入れた1票と、何も見ずに入れた1票を
 // 同じ重さで足すと、先に投票してくれた人の票の意味が薄れてしまうため。
 import { voterHash } from '../_lib/voter.js';
+import { assertStreamerOrAdmin } from '../_lib/auth.js';
 
 const MIN_SONGS = 3;
 const MAX_SONGS = 5;
@@ -271,24 +273,57 @@ async function liveResults(env) {
   await ensureSchema(env);
   const settings = await readSettings(env);
   const phase = phaseNow(env, settings);
-  if (phase === 'main') throw fail('結果はまだ公開されていません', 403);
+  // 公表は歌枠が終わってから（ライブ投票を終了したとき）。
+  // 枠の中でサプライズとして発表できるよう、本投票もライブ投票もそれまで伏せる。
+  if (phase !== 'closed') throw fail('結果は歌枠が終わってから発表します', 403);
+
+  const main = await rankingFor(env, 'main', 500);
+  const live = await rankingFor(env, 'live', 500);
 
   return {
     phase,
     // 既存の読み手との互換のため、ライブ投票はトップレベルにも置く
     ballots: await countBallots(env, 'live'),
-    ranking: await rankingFor(env, 'live', 30),
+    ranking: live.slice(0, 30),
     live: {
-      final: phase === 'closed',
+      final: true,
       ballots: await countBallots(env, 'live'),
-      ranking: await rankingFor(env, 'live', 30),
+      ranking: live.slice(0, 30),
     },
     main: {
       final: true,
       ballots: await countBallots(env, 'main'),
-      ranking: await rankingFor(env, 'main', 30),
+      ranking: main.slice(0, 30),
     },
+    // 本投票にライブ投票を足したもの。枠中にどれだけ伸びたかが分かるように
+    // 曲ごとの内訳（本投票ぶん・ライブでの増加ぶん）を付ける
+    combined: combineRankings(main, live).slice(0, 30),
   };
+}
+
+/**
+ * 本投票とライブ投票を曲ごとに足し合わせる。
+ * 合計の多い順、同数なら枠中に伸びたほうを上にする。
+ */
+function combineRankings(main, live) {
+  const byKey = new Map();
+  const put = (item, field) => {
+    const row = byKey.get(item.key) || {
+      key: item.key, title: item.title, artist: item.artist, mainVotes: 0, liveVotes: 0,
+    };
+    row[field] = item.votes;
+    if (!row.title) row.title = item.title;
+    if (!row.artist) row.artist = item.artist;
+    byKey.set(item.key, row);
+  };
+  for (const item of main) put(item, 'mainVotes');
+  for (const item of live) put(item, 'liveVotes');
+
+  return [...byKey.values()]
+    .map((row) => ({ ...row, votes: row.mainVotes + row.liveVotes }))
+    .sort((a, b) => b.votes - a.votes || b.liveVotes - a.liveVotes
+      || String(a.title).localeCompare(String(b.title), 'ja'))
+    .map((row, i) => ({ rank: i + 1, ...row }));
 }
 
 /**
@@ -338,6 +373,28 @@ function assertAdmin(request, env) {
 }
 
 /** 管理者向け。本投票とライブ投票を分けて返す */
+/**
+ * 配信者専用ページが読む途中経過・結果。
+ * いつでも見られる（20:00 前は途中経過、締切後は確定した結果）。
+ * 自由記述は返さない。メッセージはカードにして渡すため。
+ */
+async function progress(env, request) {
+  assertStreamerOrAdmin(request, env);
+  await ensureSchema(env);
+  const settings = await readSettings(env);
+  const phase = phaseNow(env, settings);
+
+  const out = { phase, settings: liveWindow(env, settings) };
+  for (const p of PHASES) {
+    out[p] = {
+      final: p === 'main' ? phase !== 'main' : phase === 'closed',
+      ballots: await countBallots(env, p),
+      ranking: await rankingFor(env, p, 30),
+    };
+  }
+  return out;
+}
+
 async function results(env, request) {
   assertAdmin(request, env);
   await ensureSchema(env);
@@ -417,7 +474,7 @@ async function status(env) {
     open: phase !== 'closed',
     deadline: mainEnd === null ? null : new Date(mainEnd).toISOString(),
     ...liveWindow(env, settings),
-    showResults: phase !== 'main',           // 締切後は結果を見せる（ライブ中は途中経過）
+    showResults: phase === 'closed',         // 結果の公表は歌枠が終わってから
     ballots: await countBallots(env, phase === 'live' ? 'live' : 'main'),
     minSongs: MIN_SONGS,
     maxSongs: MAX_SONGS,
@@ -435,6 +492,7 @@ export async function onRequest(context) {
     if (request.method === 'GET' && path === 'mine') return json(await myBallot(env, request));
     if (request.method === 'GET' && path === 'status') return json(await status(env));
     if (request.method === 'GET' && path === 'live-results') return json(await liveResults(env));
+    if (request.method === 'GET' && path === 'progress') return json(await progress(env, request));
     if (request.method === 'GET' && path === 'results') return json(await results(env, request));
     if (request.method === 'GET' && path === 'cards') return json(await ballotCards(env, request));
     return json({ error: 'Not found' }, 404);

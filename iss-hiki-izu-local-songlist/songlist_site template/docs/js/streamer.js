@@ -600,10 +600,74 @@ function initResults() {
   });
 }
 
+// ── 年末ベストソング投票 ───────────────────────────────────
+
+const YEV_PHASE_LABEL = {
+  main: '本投票を受付中',
+  live: '枠中のライブ投票を受付中',
+  closed: 'すべて終了',
+};
+
+let yevTimer = null;
+
+function renderYearEndVote(data) {
+  const box = $('yev-results');
+  const parts = [];
+  for (const [key, label] of [['main', '本投票'], ['live', '枠中のライブ投票']]) {
+    const phase = data[key];
+    if (!phase) continue;
+    const rows = phase.ranking?.length
+      ? `<table class="admin-table yev-table">
+          <thead><tr><th>順位</th><th>曲</th><th>票</th></tr></thead>
+          <tbody>
+            ${phase.ranking.map((r, i) => `<tr>
+              <td>${i + 1}</td>
+              <td>${escapeHtml(r.title)}<span class="yev-sub-count">${escapeHtml(r.artist || '')}</span></td>
+              <td>${r.votes}</td>
+            </tr>`).join('')}
+          </tbody>
+        </table>`
+      : '<p class="admin-note">まだ投票がありません。</p>';
+    parts.push(`<section class="streamer-phase">
+      <h3>${label}${phase.final ? 'の結果' : 'の途中経過'}<span class="yev-sub-count">${phase.ballots} 人が投票</span></h3>
+      ${rows}
+    </section>`);
+  }
+  box.innerHTML = parts.join('');
+}
+
+async function loadYearEndVote() {
+  const status = $('yev-status');
+  status.textContent = '読み込み中…';
+  try {
+    const data = await api('/api/year-end-vote/progress');
+    $('yev-phase').textContent = YEV_PHASE_LABEL[data.phase] || data.phase;
+    renderYearEndVote(data);
+    const at = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    status.textContent = `${at} 時点の集計です。`;
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+function initYearEndVote() {
+  $('yev-load').addEventListener('click', loadYearEndVote);
+  $('yev-auto').addEventListener('change', (e) => {
+    clearInterval(yevTimer);
+    if (!e.target.checked) return;
+    loadYearEndVote();
+    // 枠中に開いたままにしておけるよう、短すぎない間隔で更新する
+    yevTimer = setInterval(() => {
+      if (!document.hidden) loadYearEndVote();
+    }, 20000);
+  });
+}
+
 // ── 起動 ────────────────────────────────────────────────────────────────────
 
 initToken();
 initRequests();
 initEditor();
 initResults();
+initYearEndVote();
 $('camp-load').addEventListener('click', loadCampaigns);

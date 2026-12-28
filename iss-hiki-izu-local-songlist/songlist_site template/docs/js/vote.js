@@ -158,11 +158,11 @@ function renderMeta(status) {
     el.phaseBadge.textContent = '● 枠中のライブ投票を受付中';
     el.phaseBadge.className = 'vote-phase-badge is-live';
     el.note.textContent = 'これは締切に間に合わなかった方向けの追加投票です。'
-      + '締切までの本投票とは別に集計し、こちらは途中経過を公開しています。'
+      + '結果は本投票とまとめて、歌枠が終わってからこのページで発表します。'
       + 'お一人さま1回までで、受付中なら何度でも選び直せます。';
   } else if (state.phase === 'main') {
     el.phaseBadge.hidden = true;
-    el.note.textContent = '結果は締切後に発表します。'
+    el.note.textContent = '結果は 12/30 の歌枠が終わってから発表します。'
       + '投票はお一人さま1回までで、締切前なら何度でも選び直せます。';
   }
 
@@ -202,17 +202,58 @@ function renderRanking(rankEl, countEl, data, limit = 10) {
   </li>`).join('');
 }
 
+/**
+ * 合計の順位表。本投票の票数と、枠中に伸びた分を別々に見せる。
+ */
+function renderCombined(rankEl, countEl, rows, ballots, limit = 10) {
+  if (!rankEl || !countEl) return;
+  if (!rows?.length) {
+    countEl.textContent = 'まだ投票がありません';
+    rankEl.innerHTML = '';
+    return;
+  }
+  countEl.textContent = `延べ ${ballots} 人が投票`;
+  const top = rows.slice(0, limit);
+  const max = top[0]?.votes || 1;
+  rankEl.innerHTML = top.map((item) => {
+    const mainWidth = Math.round((item.mainVotes / max) * 100);
+    const liveWidth = Math.round((item.liveVotes / max) * 100);
+    const gain = item.liveVotes > 0
+      ? `<span class="vote-live-gain">+${item.liveVotes}</span>`
+      : '';
+    return `<li class="vote-live-row">
+      <span class="vote-live-rank-no">${item.rank}</span>
+      <span class="vote-live-info">
+        <span class="vote-live-title">${escapeHtml(item.title)}</span>
+        <span class="vote-live-artist">${escapeHtml(item.artist)}</span>
+        <span class="vote-live-bar">
+          <span class="vote-live-bar-fill" style="width:${mainWidth}%"></span>
+          <span class="vote-live-bar-gain" style="width:${liveWidth}%"></span>
+        </span>
+        <span class="vote-live-breakdown">本投票 ${item.mainVotes}票${item.liveVotes > 0 ? ` ／ 枠中 +${item.liveVotes}票` : ''}</span>
+      </span>
+      <span class="vote-live-votes">${item.votes}票${gain}</span>
+    </li>`;
+  }).join('');
+}
+
 function renderLive(data) {
-  // 締切後は本投票の結果も一緒に届くので、あれば出す
-  if (data?.main) {
-    el.mainPanel.hidden = false;
-    renderRanking(el.mainRank, el.mainCount, data.main);
+  // 結果は歌枠が終わってからまとめて届く
+  if (!data?.main) return;
+
+  el.mainPanel.hidden = false;
+  renderRanking(el.mainRank, el.mainCount, data.main);
+
+  if (el.liveTitle) el.liveTitle.textContent = 'ライブ投票を足した最終結果';
+  if (el.liveNote) {
+    el.liveNote.textContent = '本投票に、枠中の追加投票を足した集計です。'
+      + '「+」は枠中に伸びた票数です。';
   }
-  if (data?.live?.final && el.liveTitle) {
-    el.liveTitle.textContent = '枠中のライブ投票の結果';
-    if (el.liveNote) el.liveNote.textContent = '枠中に寄せられた追加投票の集計結果です。本投票とは別集計です。';
-  }
-  renderRanking(el.liveRank, el.liveCount, data);
+  renderCombined(
+    el.liveRank, el.liveCount,
+    data.combined,
+    (data.main?.ballots || 0) + (data.live?.ballots || 0),
+  );
 }
 
 
@@ -411,14 +452,11 @@ async function init() {
   state.phase = status?.phase || 'main';
   renderMeta(status);
 
-  // 締切を過ぎたら、本投票の結果とライブ投票をこのページで発表する
-  if (state.phase === 'live') {
-    el.livePanel.hidden = false;
-    startLivePolling();       // ライブ投票は途中経過を自動で更新する
-  }
+  // 結果は歌枠が終わってから発表する。
+  // 枠中は本投票もライブ投票も伏せたままにして、投票欄だけを出す。
   if (state.phase === 'closed') {
     el.livePanel.hidden = false;
-    refreshLive();            // 終わったあとは両方とも最終結果として見せる
+    refreshLive();            // 本投票と、ライブを足した最終結果をまとめて見せる
     return;                   // 受付終了なのでこれ以上の準備はしない
   }
 

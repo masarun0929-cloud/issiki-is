@@ -326,7 +326,7 @@
 .vote-live-title { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vote-live-artist { font-size: 11px; color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .vote-live-bar {
-  display: block;
+  display: flex;
   height: 6px;
   margin-top: 3px;
   background: var(--surface-3);
@@ -436,4 +436,35 @@
   margin: 0 0 8px;
   font-size: 13px;
   color: var(--ink-soft);
+}
+
+/* === 公表時の内訳表示（本投票 ＋ 枠中の伸び） === */
+/* バーは本投票分の右に枠中分を継ぎ足す。どこから伸びたのかが見えるよう色を分ける */
+.vote-live-bar-gain {
+  display: block;
+  height: 100%;
+  flex: none;
+  border-radius: 999px;
+  background: repeating-linear-gradient(
+    45deg,
+    var(--accent) 0 4px,
+    color-mix(in srgb, var(--accent) 60%, white) 4px 8px
+  );
+  transition: width .5s ease;
+}
+.vote-live-breakdown {
+  display: block;
+  margin-top: 4px;
+  color: var(--ink-mute);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.vote-live-gain {
+  display: inline-block;
+  margin-left: 6px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  font-size: 11px;
 }

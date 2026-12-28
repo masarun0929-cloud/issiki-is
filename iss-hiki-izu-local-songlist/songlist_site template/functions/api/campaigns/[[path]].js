@@ -9,7 +9,7 @@
  */
 
 import { voterHash } from '../_lib/voter.js';
-import { assertCampaignAdmin } from '../_lib/auth.js';
+import { assertStreamerOrAdmin } from '../_lib/auth.js';
 
 const QUESTION_TYPES = new Set(['text', 'textarea', 'choice', 'multi']);
 const STATUSES = new Set(['draft', 'open', 'closed']);
@@ -462,7 +462,7 @@ async function publicResults(env, slug) {
 // ── 管理 ────────────────────────────────────────────────────────────────────
 
 async function listForAdmin(env, request) {
-  assertCampaignAdmin(request, env);
+  assertStreamerOrAdmin(request, env);
   await ensureSchema(env);
   const rows = await env.DB.prepare('SELECT * FROM campaigns ORDER BY updated_at DESC').all();
   const out = [];
@@ -485,7 +485,7 @@ async function listForAdmin(env, request) {
 
 /** 企画の作成・更新。段階と設問もまとめて入れ替える */
 async function saveCampaign(env, request) {
-  assertCampaignAdmin(request, env);
+  assertStreamerOrAdmin(request, env);
   await ensureSchema(env);
   const body = await readJson(request);
 
@@ -609,7 +609,7 @@ async function saveCampaign(env, request) {
 
 /** 段階の手動終了・再開。終了は ends_at を今にする、再開は空に戻す */
 async function updatePhase(env, request) {
-  assertCampaignAdmin(request, env);
+  assertStreamerOrAdmin(request, env);
   await ensureSchema(env);
   const body = await readJson(request);
   const slug = cleanSlug(body.slug);
@@ -641,7 +641,7 @@ async function updatePhase(env, request) {
 
 /** 管理用の全集計。公開していない段階や自由記述も含む */
 async function adminResults(env, request, slug) {
-  assertCampaignAdmin(request, env);
+  assertStreamerOrAdmin(request, env);
   await ensureSchema(env);
   const campaign = await findCampaign(env, slug);
   const phases = await phasesOf(env, campaign.id);
@@ -682,7 +682,7 @@ async function adminResults(env, request, slug) {
 
 /** メッセージカード用。1人分ずつ、お名前・選んだ曲・回答をまとめて返す */
 async function adminCards(env, request, slug) {
-  assertCampaignAdmin(request, env);
+  assertStreamerOrAdmin(request, env);
   await ensureSchema(env);
   const campaign = await findCampaign(env, slug);
   const questions = await questionsOf(env, campaign.id);

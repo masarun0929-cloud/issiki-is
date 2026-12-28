@@ -69,7 +69,7 @@ export function assertAdminAccess(request, env, path) {
  * 企画API用。配信者トークンでも管理トークンでも通る。
  * @returns {'admin' | 'streamer'}
  */
-export function assertCampaignAdmin(request, env) {
+export function assertStreamerOrAdmin(request, env) {
   if (!env.ADMIN_TOKEN && !env.STREAMER_TOKEN) {
     throw fail('ADMIN_TOKEN is not configured', 503);
   }
