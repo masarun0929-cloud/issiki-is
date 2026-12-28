@@ -261,19 +261,74 @@ async function messagesFor(env, phase) {
 }
 
 /**
- * ライブ投票の途中経過。誰でも見られる。
- * 本投票(main)の結果はここには出さない。発表前に漏れてしまうため。
+ * 誰でも見られる結果。特設ページがこれを読む。
+ *
+ * 本投票中(main)は何も返さない。締切前に結果が漏れてしまうため。
+ * 締切後は本投票の結果が確定するので自動で公開し、
+ * ライブ投票は受付中なら途中経過、終了後なら最終結果として見せる。
  */
 async function liveResults(env) {
   await ensureSchema(env);
   const settings = await readSettings(env);
   const phase = phaseNow(env, settings);
-  if (phase === 'main') throw fail('ライブ投票はまだ始まっていません', 403);
+  if (phase === 'main') throw fail('結果はまだ公開されていません', 403);
 
   return {
     phase,
+    // 既存の読み手との互換のため、ライブ投票はトップレベルにも置く
     ballots: await countBallots(env, 'live'),
     ranking: await rankingFor(env, 'live', 30),
+    live: {
+      final: phase === 'closed',
+      ballots: await countBallots(env, 'live'),
+      ranking: await rankingFor(env, 'live', 30),
+    },
+    main: {
+      final: true,
+      ballots: await countBallots(env, 'main'),
+      ranking: await rankingFor(env, 'main', 30),
+    },
+  };
+}
+
+/**
+ * メッセージカード用の生データ。一人分ずつ、選んだ曲と添えて返す。
+ * 公開しない（管理トークンが要る）。
+ */
+async function ballotCards(env, request) {
+  assertAdmin(request, env);
+  await ensureSchema(env);
+
+  const rows = await env.DB.prepare(`
+    SELECT id, phase, voter_name, message, updated_at
+    FROM year_end_ballots
+    ORDER BY updated_at ASC
+  `).all();
+  const ballots = rows.results || [];
+  if (!ballots.length) return { cards: [] };
+
+  // 選んだ順番は保存していないので曲名順で並べる
+  const songRows = await env.DB.prepare(`
+    SELECT ballot_id, song_key, title, artist
+    FROM year_end_ballot_songs
+    ORDER BY ballot_id ASC, title ASC
+  `).all();
+
+  const byBallot = new Map();
+  for (const s of songRows.results || []) {
+    if (!byBallot.has(s.ballot_id)) byBallot.set(s.ballot_id, []);
+    byBallot.get(s.ballot_id).push({ key: s.song_key, title: s.title, artist: s.artist || '' });
+  }
+
+  return {
+    cards: ballots.map((b) => ({
+      id: b.id,
+      phase: b.phase,
+      voterName: b.voter_name || '',
+      message: b.message || '',
+      at: b.updated_at,
+      songs: byBallot.get(b.id) || [],
+    })),
   };
 }
 
@@ -362,7 +417,7 @@ async function status(env) {
     open: phase !== 'closed',
     deadline: mainEnd === null ? null : new Date(mainEnd).toISOString(),
     ...liveWindow(env, settings),
-    showResults: phase === 'live',           // ライブ投票中だけ途中経過を見せる
+    showResults: phase !== 'main',           // 締切後は結果を見せる（ライブ中は途中経過）
     ballots: await countBallots(env, phase === 'live' ? 'live' : 'main'),
     minSongs: MIN_SONGS,
     maxSongs: MAX_SONGS,
@@ -381,6 +436,7 @@ export async function onRequest(context) {
     if (request.method === 'GET' && path === 'status') return json(await status(env));
     if (request.method === 'GET' && path === 'live-results') return json(await liveResults(env));
     if (request.method === 'GET' && path === 'results') return json(await results(env, request));
+    if (request.method === 'GET' && path === 'cards') return json(await ballotCards(env, request));
     return json({ error: 'Not found' }, 404);
   } catch (error) {
     return json({ error: error.message || 'Request failed' }, error.status || 500);

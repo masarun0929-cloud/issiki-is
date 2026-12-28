@@ -356,3 +356,9 @@
   .vote-live-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; }
   .vote-live-rank-no { font-size: 13px; }
 }
+
+/* === 本投票の結果（締切後に公開） === */
+.vote-result-panel .vote-panel-title::before {
+  content: '🏆';
+  margin-right: 6px;
+}

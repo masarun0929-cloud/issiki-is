@@ -6,10 +6,10 @@
 <title>歌枠管理｜一色イズ　歌唱データベース</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
-<link rel="stylesheet" href="css/theme.css">
-<link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/views.css">
-<link rel="stylesheet" href="css/admin.css">
+<link rel="stylesheet" href="css/theme.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/components.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/views.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/admin.css?v=izu-20261228c">
 </head>
 <body>
 <header class="topbar">
@@ -203,7 +203,7 @@
     </div>
     <p class="admin-note">
       特設ページ（<a href="vote.html" target="_blank" rel="noopener">vote.html</a>）の集計です。
-      <strong>本投票（12/30 20:00 締切）</strong>はリスナー側に見せていません。ここだけで確認できます。
+      <strong>本投票（12/30 20:00 締切）</strong>は締切まで伏せ、<strong>締切と同時に特設ページへ自動で公開</strong>されます。
       <strong>ライブ投票（20:00〜枠終了まで）</strong>は途中経過を公開しており、本投票とは別集計です。
       枠が終わったら「ライブ投票を終了」を押してください。
     </p>
@@ -216,6 +216,26 @@
     </div>
     <p class="admin-note" id="yev-status"></p>
     <div id="yev-result"></div>
+  </section>
+
+  <section class="admin-panel">
+    <div class="section-header">
+      <h2>メッセージカード</h2>
+      <span class="badge">集計後に生成</span>
+    </div>
+    <p class="admin-note">
+      投票してくれた方の「お名前・選んだ曲・メッセージ」をカードにします。
+      1枚ずつ画像（PNG）として保存できます。
+    </p>
+    <div class="admin-actions">
+      <button class="btn ghost" id="yec-load" type="button">カードを読み込む</button>
+      <label class="admin-inline-check">
+        <input type="checkbox" id="yec-only-message" checked>
+        メッセージがある人だけ
+      </label>
+    </div>
+    <p class="admin-note" id="yec-status"></p>
+    <div class="yec-grid" id="yec-list"></div>
   </section>
 
   <section class="admin-panel">
@@ -337,6 +357,6 @@ $env:SONGLIST_NEW_SETLIST_GID="123456789"</code></pre>
   </section>
 </main>
 
-<script type="module" src="js/admin.js"></script>
+<script type="module" src="js/admin.js?v=izu-20261228c"></script>
 </body>
 </html>

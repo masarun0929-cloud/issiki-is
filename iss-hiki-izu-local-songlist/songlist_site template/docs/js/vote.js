@@ -36,6 +36,11 @@ const el = {
   livePanel: $('vote-live-panel'),
   liveRank: $('vote-live-rank'),
   liveCount: $('vote-live-count'),
+  liveTitle: $('vote-live-title'),
+  liveNote: $('vote-live-note'),
+  mainPanel: $('vote-main-panel'),
+  mainRank: $('vote-main-rank'),
+  mainCount: $('vote-main-count'),
   closed: $('vote-closed'),
   note: $('vote-note'),
 };
@@ -173,16 +178,20 @@ function renderMeta(status) {
 
 /* ---------------- ライブ投票の途中経過 ---------------- */
 
-function renderLive(data) {
+/** 順位表を描く。本投票とライブ投票で共通 
+ *  @param {{ballots:number, ranking:Array}|null} data
+ */
+function renderRanking(rankEl, countEl, data, limit = 10) {
+  if (!rankEl || !countEl) return;
   if (!data || !data.ranking?.length) {
-    el.liveCount.textContent = data ? 'まだ投票がありません' : '';
-    el.liveRank.innerHTML = '';
+    countEl.textContent = data ? 'まだ投票がありません' : '';
+    rankEl.innerHTML = '';
     return;
   }
-  el.liveCount.textContent = `${data.ballots} 人が投票`;
-  const top = data.ranking.slice(0, 10);
+  countEl.textContent = `${data.ballots} 人が投票`;
+  const top = data.ranking.slice(0, limit);
   const max = top[0]?.votes || 1;
-  el.liveRank.innerHTML = top.map((item) => `<li class="vote-live-row">
+  rankEl.innerHTML = top.map((item) => `<li class="vote-live-row">
     <span class="vote-live-rank-no">${item.rank}</span>
     <span class="vote-live-info">
       <span class="vote-live-title">${escapeHtml(item.title)}</span>
@@ -192,6 +201,20 @@ function renderLive(data) {
     <span class="vote-live-votes">${item.votes}票</span>
   </li>`).join('');
 }
+
+function renderLive(data) {
+  // 締切後は本投票の結果も一緒に届くので、あれば出す
+  if (data?.main) {
+    el.mainPanel.hidden = false;
+    renderRanking(el.mainRank, el.mainCount, data.main);
+  }
+  if (data?.live?.final && el.liveTitle) {
+    el.liveTitle.textContent = '枠中のライブ投票の結果';
+    if (el.liveNote) el.liveNote.textContent = '枠中に寄せられた追加投票の集計結果です。本投票とは別集計です。';
+  }
+  renderRanking(el.liveRank, el.liveCount, data);
+}
+
 
 async function refreshLive() {
   const data = await loadLiveResults();
@@ -388,13 +411,14 @@ async function init() {
   state.phase = status?.phase || 'main';
   renderMeta(status);
 
+  // 締切を過ぎたら、本投票の結果とライブ投票をこのページで発表する
   if (state.phase === 'live') {
     el.livePanel.hidden = false;
-    startLivePolling();
+    startLivePolling();       // ライブ投票は途中経過を自動で更新する
   }
   if (state.phase === 'closed') {
     el.livePanel.hidden = false;
-    refreshLive();            // 終わったあとも最終的なライブ投票の結果は見せる
+    refreshLive();            // 終わったあとは両方とも最終結果として見せる
     return;                   // 受付終了なのでこれ以上の準備はしない
   }
 

@@ -17,9 +17,9 @@
 <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="/data/songs.json" as="fetch" type="application/json" crossorigin>
-<link rel="stylesheet" href="css/theme.css?v=izu-20261228">
-<link rel="stylesheet" href="css/components.css?v=izu-20261228">
-<link rel="stylesheet" href="css/vote.css?v=izu-20261228b">
+<link rel="stylesheet" href="css/theme.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/components.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/vote.css?v=izu-20261228c">
 </head>
 <body>
 <header class="topbar">
@@ -60,14 +60,24 @@
     <button type="button" class="btn ghost" id="vote-redo">選び直す</button>
   </section>
 
-  <!-- ライブ投票中だけ表示する途中経過。本投票の結果はここには出さない -->
+  <!-- 締切後に公開される本投票の結果 -->
+  <section class="vote-panel vote-result-panel" id="vote-main-panel" hidden>
+    <div class="vote-panel-head">
+      <h2 class="vote-panel-title">本投票の結果</h2>
+      <span class="vote-hits" id="vote-main-count"></span>
+    </div>
+    <ol class="vote-live-rank" id="vote-main-rank"></ol>
+    <p class="vote-live-note">12月30日 20:00 までに寄せられた投票の集計結果です。</p>
+  </section>
+
+  <!-- ライブ投票の結果。受付中は途中経過、終了後は最終結果 -->
   <section class="vote-panel vote-live-panel" id="vote-live-panel" hidden>
     <div class="vote-panel-head">
-      <h2 class="vote-panel-title"><span class="vote-live-dot" aria-hidden="true"></span>ライブ投票の途中経過</h2>
+      <h2 class="vote-panel-title"><span class="vote-live-dot" aria-hidden="true"></span><span id="vote-live-title">ライブ投票の途中経過</span></h2>
       <span class="vote-hits" id="vote-live-count"></span>
     </div>
     <ol class="vote-live-rank" id="vote-live-rank"></ol>
-    <p class="vote-live-note">自動で更新されます。ここに出ているのは枠中の追加投票だけで、締切までの本投票とは別集計です。</p>
+    <p class="vote-live-note" id="vote-live-note">自動で更新されます。ここに出ているのは枠中の追加投票だけで、締切までの本投票とは別集計です。</p>
   </section>
 
   <form class="vote-form" id="vote-form">
@@ -158,6 +168,6 @@
   </div>
 </footer>
 
-<script type="module" src="js/vote.js?v=izu-20261228b"></script>
+<script type="module" src="js/vote.js?v=izu-20261228c"></script>
 </body>
 </html>
