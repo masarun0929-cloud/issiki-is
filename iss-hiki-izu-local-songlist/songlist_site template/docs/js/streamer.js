@@ -158,7 +158,7 @@ function initRequests() {
     try {
       await api(`/api/admin/song-requests/${row.dataset.id}`, {
         method: 'POST',
-        body: { status: select.value, voteCount: Number(row.children[2].textContent) || 0 },
+        body: { status: select.value },   // 票数はリスナーが動かすので触らない
       });
       status.textContent = '保存しました。';
     } catch (error) {
@@ -211,6 +211,7 @@ function renderCampaigns() {
               <td class="streamer-actions-cell">
                 <button class="btn ghost" type="button" data-edit>設定</button>
                 <button class="btn ghost" type="button" data-results>集計</button>
+                ${c.phase ? `<button class="btn ghost" type="button" data-end="${escapeHtml(c.phase)}">この期間を終了</button>` : ''}
                 <a class="btn ghost" href="event.html?c=${encodeURIComponent(c.slug)}" target="_blank" rel="noopener">ページ</a>
               </td>
             </tr>`).join('')}
@@ -367,6 +368,8 @@ function collectEditor() {
     choices: row.querySelector('[data-q-choices]').value.split('\n').map((s) => s.trim()).filter(Boolean),
   }));
   return {
+    // 新規のつもりなら、同じ URL名 の企画を上書きしないようサーバーに伝える
+    expectNew: !!state.editing?.isNew,
     slug: $('camp-slug').value,
     title: $('camp-title').value,
     description: $('camp-description').value,
@@ -379,7 +382,7 @@ function collectEditor() {
 }
 
 function initEditor() {
-  $('camp-new').addEventListener('click', () => openEditor({ phases: [], questions: [] }));
+  $('camp-new').addEventListener('click', () => openEditor({ phases: [], questions: [], isNew: true }));
   $('camp-cancel').addEventListener('click', () => { $('camp-editor').hidden = true; });
   $('camp-slug').addEventListener('input', updateUrlPreview);
 
@@ -489,6 +492,11 @@ function toCsv() {
 async function loadResults(slug) {
   const status = $('camp-results-status');
   $('camp-results-panel').hidden = false;
+  // 前の企画のカードが残ると、保存した画像に別の企画名が入ってしまう
+  if ($('camp-results-panel').dataset.slug !== slug) {
+    state.cards = [];
+    $('camp-cards').innerHTML = '';
+  }
   $('camp-results-panel').dataset.slug = slug;
   status.textContent = '読み込み中…';
   try {
@@ -554,6 +562,41 @@ async function loadCards(slug) {
   }
 }
 
+/**
+ * いまの期間をここで終わらせる。
+ * 設定で終了日時を空にしておいたときの、手で終了する手段。
+ */
+async function endPhase(slug, phaseKey) {
+  const status = $('camp-status');
+  if (!window.confirm('この期間の受付を終了します。よろしいですか？')) return;
+  status.textContent = '終了しています…';
+  try {
+    await api('/api/campaigns/admin/phase', { method: 'POST', body: { slug, phase: phaseKey, action: 'end' } });
+    status.textContent = 'この期間を終了しました。';
+    await loadCampaigns();
+  } catch (error) {
+    status.textContent = `終了できませんでした：${error.message}`;
+  }
+}
+
+/**
+ * 設定を開く。
+ * 中身は管理ルートから取る（公開API は準備中の企画を返さないため）。
+ * 読めないまま空のフォームを開くと、そのまま保存して設問を消してしまうので、
+ * 取れなかったときは開かずに理由を出す。
+ */
+async function openForEdit(slug) {
+  const status = $('camp-status');
+  status.textContent = '読み込み中…';
+  try {
+    const campaign = await api(`/api/campaigns/admin/get?slug=${encodeURIComponent(slug)}`);
+    status.textContent = '';
+    openEditor(campaign);
+  } catch (error) {
+    status.textContent = `設定を開けませんでした：${error.message}`;
+  }
+}
+
 function initResults() {
   $('camp-list').addEventListener('click', (e) => {
     const row = e.target.closest('tr');
@@ -561,15 +604,11 @@ function initResults() {
     const slug = row.dataset.slug;
     if (e.target.closest('[data-results]')) loadResults(slug);
     if (e.target.closest('[data-edit]')) {
-      // 設定は公開APIから取り直す（段階と設問の中身が要るため）
-      fetch(`/api/campaigns/${encodeURIComponent(slug)}`)
-        .then((r) => r.json())
-        .then((c) => openEditor(c))
-        .catch(() => {
-          // 準備中だと公開APIからは読めないので、一覧の情報だけで開く
-          const brief = state.campaigns.find((x) => x.slug === slug) || {};
-          openEditor({ ...brief, phases: [], questions: [] });
-        });
+      openForEdit(slug);
+    }
+    const endBtn = e.target.closest('[data-end]');
+    if (endBtn) {
+      endPhase(slug, endBtn.dataset.end);
     }
   });
 

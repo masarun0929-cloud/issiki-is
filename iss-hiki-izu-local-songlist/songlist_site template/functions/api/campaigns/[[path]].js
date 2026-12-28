@@ -40,6 +40,9 @@ function oneLine(value) {
 }
 
 /** URL に使える形か。英小文字・数字・ハイフンのみ */
+// 管理ルートと同じ名前にすると、その企画の公開ページに届かなくなる
+const RESERVED_SLUGS = new Set(['admin']);
+
 function cleanSlug(value) {
   const slug = trimText(value).toLowerCase().replace(/[^a-z0-9-]/g, '-').replace(/-+/g, '-').replace(/^-|-$/g, '');
   return slug.slice(0, 50);
@@ -48,11 +51,17 @@ function cleanSlug(value) {
 async function readJson(request) {
   const text = await request.text();
   if (!text) return {};
+  let parsed;
   try {
-    return JSON.parse(text);
+    parsed = JSON.parse(text);
   } catch {
     throw fail('内容を読み取れませんでした', 400);
   }
+  // null や配列が来ても、この先で落ちないようにしておく
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw fail('内容を読み取れませんでした', 400);
+  }
+  return parsed;
 }
 
 function parseAt(value) {
@@ -395,10 +404,13 @@ async function entryCount(env, campaignId, phaseKey) {
 
 /** 選択肢式の設問の集計 */
 async function choiceTally(env, questionId, campaignId, phaseKey) {
+  // 選択肢に無い値は数えない。設問の型を textarea から choice に変えても、
+  // 前に書かれた自由記述が集計に混ざって公開されることがないようにする
   const rows = await env.DB.prepare(`
     SELECT a.value, COUNT(*) AS votes
     FROM campaign_answers a
     JOIN campaign_entries e ON e.id = a.entry_id
+    JOIN campaign_choices c ON c.question_id = a.question_id AND c.label = a.value
     WHERE a.question_id = ? AND e.campaign_id = ? AND e.phase_key = ?
     GROUP BY a.value
     ORDER BY votes DESC, a.value ASC
@@ -429,6 +441,8 @@ async function textAnswers(env, questionId, campaignId, phaseKey) {
 async function publicResults(env, slug) {
   await ensureSchema(env);
   const campaign = await findCampaign(env, slug);
+  // 準備中は企画そのものが見えないので、結果だけ見えてしまわないようにする
+  if (campaign.status === 'draft') throw fail('企画が見つかりません', 404);
   const phases = await phasesOf(env, campaign.id);
   const questions = await questionsOf(env, campaign.id);
   const visible = resultVisiblePhases(phases);
@@ -484,6 +498,20 @@ async function listForAdmin(env, request) {
 }
 
 /** 企画の作成・更新。段階と設問もまとめて入れ替える */
+/**
+ * 設定画面が読む企画の中身。
+ * 公開API と違い、準備中（draft）の企画でも返す。
+ * これが無いと、作ったばかりの企画を開けない。
+ */
+async function adminCampaign(env, request, slug) {
+  assertStreamerOrAdmin(request, env);
+  await ensureSchema(env);
+  const campaign = await findCampaign(env, slug);
+  const phases = await phasesOf(env, campaign.id);
+  const questions = await questionsOf(env, campaign.id);
+  return publicCampaign(campaign, phases, questions);
+}
+
 async function saveCampaign(env, request) {
   assertStreamerOrAdmin(request, env);
   await ensureSchema(env);
@@ -491,6 +519,7 @@ async function saveCampaign(env, request) {
 
   const slug = cleanSlug(body.slug);
   if (!slug) throw fail('URL名を入れてください（英小文字・数字・ハイフン）', 400);
+  if (RESERVED_SLUGS.has(slug)) throw fail(`「${slug}」は URL名 に使えません。別の名前にしてください。`, 400);
   const title = oneLine(body.title).slice(0, 100);
   if (!title) throw fail('タイトルを入れてください', 400);
   const description = trimText(body.description).slice(0, 1000);
@@ -503,6 +532,10 @@ async function saveCampaign(env, request) {
 
   const now = new Date().toISOString();
   const existing = await env.DB.prepare('SELECT id FROM campaigns WHERE slug = ?').bind(slug).first();
+  // 新規作成のつもりで既にある URL名 を入れたときに、別の企画を上書きしてしまわないように
+  if (existing && body.expectNew) {
+    throw fail(`その URL名「${slug}」はもう使われています。別の名前にしてください。`, 409);
+  }
   let campaignId;
   if (existing) {
     await env.DB.prepare(`
@@ -525,7 +558,8 @@ async function saveCampaign(env, request) {
   const usedPhaseKeys = new Set();
   for (const p of phasesIn) {
     const key = cleanSlug(p.key) || `phase${pos + 1}`;
-    if (usedPhaseKeys.has(key)) continue;
+    // 黙って捨てると、画面では作ったつもりの段階が消えてしまう
+    if (usedPhaseKeys.has(key)) throw fail(`段階の「URL用の名前」が重なっています: ${key}`, 400);
     usedPhaseKeys.add(key);
     await env.DB.prepare(`
       INSERT INTO campaign_phases (campaign_id, phase_key, label, starts_at, ends_at, show_results, position)
@@ -542,16 +576,17 @@ async function saveCampaign(env, request) {
   // 既にある設問は key が同じなら作り直さずに中身だけ更新する
   const questionsIn = Array.isArray(body.questions) ? body.questions : [];
   const prev = await env.DB.prepare(
-    'SELECT id, question_key FROM campaign_questions WHERE campaign_id = ?',
+    'SELECT id, question_key, type FROM campaign_questions WHERE campaign_id = ?',
   ).bind(campaignId).all();
-  const prevByKey = new Map((prev.results || []).map((q) => [q.question_key, q.id]));
+  const prevRows = prev.results || [];
+  const prevByKey = new Map(prevRows.map((q) => [q.question_key, q.id]));
   const keptIds = new Set();
 
   let qpos = 0;
   const usedQuestionKeys = new Set();
   for (const q of questionsIn) {
     const key = cleanSlug(q.key) || `q${qpos + 1}`;
-    if (usedQuestionKeys.has(key)) continue;
+    if (usedQuestionKeys.has(key)) throw fail(`質問の「URL用の名前」が重なっています: ${key}`, 400);
     usedQuestionKeys.add(key);
     const type = QUESTION_TYPES.has(q.type) ? q.type : 'text';
     const label = oneLine(q.label).slice(0, 120) || key;
@@ -562,6 +597,12 @@ async function saveCampaign(env, request) {
 
     let questionId = prevByKey.get(key);
     if (questionId) {
+      // 答え方を変えたら、前の形式の回答は残さない。
+      // 自由記述だったものが選択肢の集計に紛れ込むのを防ぐ
+      const before = prevRows.find((r) => r.id === questionId);
+      if (before && before.type !== type) {
+        await env.DB.prepare('DELETE FROM campaign_answers WHERE question_id = ?').bind(questionId).run();
+      }
       await env.DB.prepare(`
         UPDATE campaign_questions
         SET label = ?, help = ?, type = ?, required = ?, max_length = ?, show_in_results = ?, position = ?
@@ -592,6 +633,8 @@ async function saveCampaign(env, request) {
         ).bind(questionId, clabel, cpos).run();
         cpos += 1;
       }
+      // 選択肢が無いと誰も選べない。必須だと送信そのものができなくなる
+      if (!cpos) throw fail(`「${label}」の選択肢を1つ以上入れてください`, 400);
     }
     qpos += 1;
   }
@@ -775,6 +818,9 @@ export async function onRequest(context) {
 
     // 管理（配信者トークンか管理トークン）
     if (request.method === 'GET' && path === 'admin/list') return json(await listForAdmin(env, request));
+    if (request.method === 'GET' && path === 'admin/get') {
+      return json(await adminCampaign(env, request, cleanSlug(url.searchParams.get('slug'))));
+    }
     if (request.method === 'POST' && path === 'admin/save') return json(await saveCampaign(env, request));
     if (request.method === 'POST' && path === 'admin/phase') return json(await updatePhase(env, request));
     if (request.method === 'GET' && path === 'admin/results') {

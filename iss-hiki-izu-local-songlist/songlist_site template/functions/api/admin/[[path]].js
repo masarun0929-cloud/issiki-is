@@ -556,12 +556,24 @@ async function updateSongRequest(env, id, input) {
   const status = normalize(input.status || 'unregistered');
   const allowed = new Set(['unregistered', 'practicing', 'singable', 'sung', 'rejected']);
   if (!allowed.has(status)) throw new Error('status is invalid');
-  const voteCount = Math.max(0, Math.min(999999, Number(input.voteCount) || 0));
-  await execute(env, `
-    UPDATE song_requests
-    SET status = ?, vote_count = ?, updated_at = CURRENT_TIMESTAMP
-    WHERE id = ?
-  `, [status, voteCount, id]);
+  // voteCount を渡さなければ票数は触らない。
+  // 状態だけ変えるときに、画面を開いている間に入った票を
+  // 古い値で上書きして巻き戻してしまわないようにする。
+  const hasVoteCount = input.voteCount !== undefined && input.voteCount !== null && input.voteCount !== '';
+  if (hasVoteCount) {
+    const voteCount = Math.max(0, Math.min(999999, Number(input.voteCount) || 0));
+    await execute(env, `
+      UPDATE song_requests
+      SET status = ?, vote_count = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `, [status, voteCount, id]);
+  } else {
+    await execute(env, `
+      UPDATE song_requests
+      SET status = ?, updated_at = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `, [status, id]);
+  }
   const row = await selectOne(env, `
     SELECT id, title, artist, url, requester_name, status, vote_count, created_at, updated_at
     FROM song_requests

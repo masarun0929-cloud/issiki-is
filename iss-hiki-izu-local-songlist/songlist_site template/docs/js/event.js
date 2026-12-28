@@ -445,6 +445,28 @@ async function init() {
     return;
   }
 
+  // 回答を読む前に配線する。
+  // フォームを見せてから配線すると、その合間に送信されたときに
+  // ブラウザの素の送信が走り、?c= が消えて企画が分からなくなる
+
+  // ── 操作 ──
+  el.search?.addEventListener('input', applyFilter);
+  el.more?.addEventListener('click', () => {
+    state.shown += PAGE_SIZE;
+    renderList();
+  });
+  el.list?.addEventListener('click', (e) => {
+    const btn = e.target.closest('.vote-song-btn');
+    if (btn && !btn.disabled) togglePick(btn.dataset.key);
+  });
+  el.chips?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-remove]');
+    if (chip) togglePick(chip.dataset.remove);
+  });
+  el.form.addEventListener('submit', submit);
+  el.redo.addEventListener('click', showForm);
+  el.thanksRedo.addEventListener('click', showForm);
+
   el.form.hidden = false;
   el.pickedPanel.hidden = !usesSongs();
   el.songsPanel.hidden = !usesSongs();
@@ -479,23 +501,6 @@ async function init() {
 
   startResultPolling();
 
-  // ── 操作 ──
-  el.search?.addEventListener('input', applyFilter);
-  el.more?.addEventListener('click', () => {
-    state.shown += PAGE_SIZE;
-    renderList();
-  });
-  el.list?.addEventListener('click', (e) => {
-    const btn = e.target.closest('.vote-song-btn');
-    if (btn && !btn.disabled) togglePick(btn.dataset.key);
-  });
-  el.chips?.addEventListener('click', (e) => {
-    const chip = e.target.closest('[data-remove]');
-    if (chip) togglePick(chip.dataset.remove);
-  });
-  el.form.addEventListener('submit', submit);
-  el.redo.addEventListener('click', showForm);
-  el.thanksRedo.addEventListener('click', showForm);
 }
 
 init();
