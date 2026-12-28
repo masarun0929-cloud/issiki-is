@@ -43,6 +43,11 @@
 /* 入力欄とボタンが並ぶ行で、ボタンが縦に伸びないように */
 .admin-actions {
   align-items: flex-end;
+  margin-top: 10px;
+}
+/* 絞り込み欄と説明の間を詰める */
+.admin-panel > .admin-note {
+  margin-bottom: 4px;
 }
 
 .streamer-subhead {
@@ -77,11 +82,49 @@
   border-top: 1px solid var(--border-soft);
 }
 
-/* 曲リクエストの一覧 */
+/* 曲リクエストの一覧。
+   件数が増えても下の「年末投票」や「企画」が遠くならないよう、
+   高さを止めて中だけスクロールさせる。 */
+#req-list .admin-table-wrap {
+  max-height: min(46vh, 360px);
+  overflow-y: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+}
+/* スクロールしてもどの列か分かるよう、見出し行を残す */
+#req-list .admin-table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--surface);
+}
+/* 行を詰める */
+#req-list .admin-table th,
+#req-list .admin-table td {
+  padding: 3px 8px;
+  vertical-align: middle;
+}
+#req-list .admin-table td select {
+  padding: 3px 6px;
+  font-size: 12.5px;
+  line-height: 1.3;
+}
+#req-list .admin-table td .btn {
+  padding: 3px 10px;
+  font-size: 12px;
+  line-height: 1.4;
+}
 .streamer-song-title { font-weight: 700; }
 .streamer-song-artist {
   color: var(--ink-mute);
   font-size: 11.5px;
+}
+/* 曲名・歌手・リンクを横に並べて 1 行に収める */
+.streamer-song-cell {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  flex-wrap: wrap;
 }
 .streamer-song-link {
   font-size: 11.5px;

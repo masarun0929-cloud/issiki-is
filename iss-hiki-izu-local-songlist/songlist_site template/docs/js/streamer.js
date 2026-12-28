@@ -98,9 +98,11 @@ function renderRequests(items) {
           ${items.map((item) => `
             <tr data-id="${item.id}">
               <td>
-                <div class="streamer-song-title">${escapeHtml(item.title)}</div>
-                <div class="streamer-song-artist">${escapeHtml(item.artist || '')}</div>
-                ${item.url ? `<a class="streamer-song-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">参考リンク</a>` : ''}
+                <div class="streamer-song-cell">
+                  <span class="streamer-song-title">${escapeHtml(item.title)}</span>
+                  <span class="streamer-song-artist">${escapeHtml(item.artist || '')}</span>
+                  ${item.url ? `<a class="streamer-song-link" href="${escapeHtml(item.url)}" target="_blank" rel="noopener">参考</a>` : ''}
+                </div>
               </td>
               <td>${escapeHtml(item.requesterName || '—')}</td>
               <td>${item.voteCount ?? 0}</td>
