@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年末ベストソング投票｜一色イズ　歌唱データベース</title>
+<meta name="description" content="一色イズさんが歌ってきた曲の中から「もう一度聴きたい曲」「私のベストソング」を3〜5曲選んで投票できる年末企画の特設ページ。">
+<meta name="theme-color" content="#f0fbff">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="一色イズ 歌唱データベース">
+<meta property="og:title" content="年末ベストソング投票｜一色イズ 歌唱データベース">
+<meta property="og:description" content="歌ってきた曲の中から「もう一度聴きたい曲」「私のベストソング」を3〜5曲選んで投票しよう。">
+<meta property="og:url" content="https://isshiki-izu-songlist.pages.dev/vote">
+<meta property="og:image" content="https://isshiki-izu-songlist.pages.dev/assets/ogp.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="/data/songs.json" as="fetch" type="application/json" crossorigin>
+<link rel="stylesheet" href="css/theme.css?v=izu-20261228">
+<link rel="stylesheet" href="css/components.css?v=izu-20261228">
+<link rel="stylesheet" href="css/vote.css?v=izu-20261228b">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner container">
+    <a class="brand" href="./" aria-label="歌唱データベース ホーム">
+      <img class="brand-icon" src="assets/site-icon.svg" alt="" width="28" height="28">
+      <span class="brand-text">
+        <span class="brand-title">年末ベストソング投票</span>
+        <span class="brand-sub">Year-End Best Song</span>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn ghost" href="./">歌唱データベースへ</a>
+    </div>
+  </div>
+</header>
+
+<main class="container vote-main">
+  <section class="hero vote-hero">
+    <h1 class="hero-title">
+      <img class="hero-title-icon" src="assets/site-icon.svg" alt="" width="32" height="32">
+      年末ベストソング投票
+    </h1>
+    <p class="hero-sub">~ あなたの一曲を聞かせてください ~</p>
+    <p class="vote-phase-badge" id="vote-phase-badge" hidden></p>
+    <p class="hero-description">
+      一色イズさんが今まで歌ってきた曲の中から、<strong>「もう一度聴きたい曲」</strong>や
+      <strong>「私のベストソング」</strong>を<strong>3〜5曲</strong>選んで投票してください。
+      曲名やアーティスト名で検索もできます。
+    </p>
+    <p class="vote-meta" id="vote-meta" role="status"></p>
+  </section>
+
+  <!-- 投票済みのお知らせ -->
+  <section class="vote-voted-note" id="vote-voted-note" hidden>
+    <p class="vote-voted-title">✅ ご投票ありがとうございました</p>
+    <p class="vote-voted-body" id="vote-voted-body"></p>
+    <button type="button" class="btn ghost" id="vote-redo">選び直す</button>
+  </section>
+
+  <!-- ライブ投票中だけ表示する途中経過。本投票の結果はここには出さない -->
+  <section class="vote-panel vote-live-panel" id="vote-live-panel" hidden>
+    <div class="vote-panel-head">
+      <h2 class="vote-panel-title"><span class="vote-live-dot" aria-hidden="true"></span>ライブ投票の途中経過</h2>
+      <span class="vote-hits" id="vote-live-count"></span>
+    </div>
+    <ol class="vote-live-rank" id="vote-live-rank"></ol>
+    <p class="vote-live-note">自動で更新されます。ここに出ているのは枠中の追加投票だけで、締切までの本投票とは別集計です。</p>
+  </section>
+
+  <form class="vote-form" id="vote-form">
+    <!-- 選んだ曲 -->
+    <section class="vote-panel vote-picked-panel">
+      <div class="vote-panel-head">
+        <h2 class="vote-panel-title">選んだ曲</h2>
+        <span class="vote-count" id="vote-count">0 / 5</span>
+      </div>
+      <div class="vote-chips" id="vote-chips" aria-live="polite">
+        <p class="vote-chips-empty" id="vote-chips-empty">下のリストから3〜5曲選んでください。</p>
+      </div>
+    </section>
+
+    <!-- 曲を探す -->
+    <section class="vote-panel">
+      <div class="vote-panel-head">
+        <h2 class="vote-panel-title">曲を探す</h2>
+        <span class="vote-hits" id="vote-hits"></span>
+      </div>
+      <div class="vote-controls">
+        <label class="vote-search">
+          <span class="vote-search-icon" aria-hidden="true">🔍</span>
+          <input type="search" id="vote-search" placeholder="曲名・アーティスト名で検索" autocomplete="off"
+                 aria-label="曲名・アーティスト名で検索">
+        </label>
+        <label class="vote-sort">
+          <span class="vote-sort-label">並び順</span>
+          <select id="vote-sort" aria-label="並び順">
+            <option value="count">歌唱回数が多い順</option>
+            <option value="recent">最近歌った順</option>
+            <option value="title">曲名順</option>
+          </select>
+        </label>
+      </div>
+      <ul class="vote-song-list" id="vote-song-list"></ul>
+      <p class="vote-empty" id="vote-empty" hidden>該当する曲が見つかりませんでした。</p>
+      <button type="button" class="btn ghost vote-more" id="vote-more" hidden>もっと見る</button>
+    </section>
+
+    <!-- お名前・一言 -->
+    <section class="vote-panel">
+      <div class="vote-panel-head">
+        <h2 class="vote-panel-title">お名前・一言<span class="vote-optional">任意</span></h2>
+      </div>
+      <div class="vote-fields">
+        <label class="vote-field">
+          <span class="vote-field-label">お名前（配信で読まれるかも）</span>
+          <input type="text" id="vote-name" maxlength="40" placeholder="例：いずリス" autocomplete="nickname">
+        </label>
+        <label class="vote-field">
+          <span class="vote-field-label">この曲への想い・一言</span>
+          <textarea id="vote-message" maxlength="200" rows="3"
+                    placeholder="例：初めて聴いたときから大好きな一曲です！"></textarea>
+          <span class="vote-field-counter" id="vote-message-counter">0 / 200</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="vote-submit-row">
+      <button type="submit" class="btn primary vote-submit" id="vote-submit" disabled>投票する</button>
+      <p class="vote-status" id="vote-status" role="status"></p>
+    </div>
+    <p class="vote-note" id="vote-note"></p>
+  </form>
+
+  <section class="vote-panel vote-closed" id="vote-closed" hidden>
+    <h2 class="vote-panel-title">受付は終了しました</h2>
+    <p class="vote-closed-body">たくさんのご投票ありがとうございました。</p>
+    <div class="vote-thanks-actions">
+      <a class="btn primary" href="./">歌唱データベースを見る</a>
+    </div>
+  </section>
+
+  <section class="vote-panel vote-thanks" id="vote-thanks" hidden>
+    <h2 class="vote-panel-title">ありがとうございました！</h2>
+    <p class="vote-thanks-body" id="vote-thanks-body"></p>
+    <div class="vote-thanks-actions">
+      <button type="button" class="btn ghost" id="vote-thanks-redo">選び直す</button>
+      <a class="btn primary" href="./">歌唱データベースを見る</a>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <p class="footer-note">このページは一色イズさんのファンメイド企画です。</p>
+  </div>
+</footer>
+
+<script type="module" src="js/vote.js?v=izu-20261228b"></script>
+</body>
+</html>

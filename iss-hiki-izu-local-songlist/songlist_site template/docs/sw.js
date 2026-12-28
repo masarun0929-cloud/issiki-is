@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v14';
+const CACHE_VERSION = 'v15';
 const ASSET_CACHE = `isshiki-izu-assets-${CACHE_VERSION}`;
 const DATA_CACHE  = `isshiki-izu-data-${CACHE_VERSION}`;
 
@@ -27,6 +27,11 @@ self.addEventListener('fetch', event => {
   if (url.origin !== self.location.origin || request.method !== 'GET') return;
 
   const path = url.pathname;
+
+  // /api/* は投票状況など「今の状態」を返すので、Service Worker では一切触らない。
+  // networkFirst に流すと response.ok をキャッシュに積んでしまい、
+  // オフライン時に古い「未投票」などを返してしまうため。
+  if (path.startsWith('/api/')) return;
 
   // /data/*.json → stale-while-revalidate（即座に返しつつ裏で更新）
   if (path.startsWith('/data/') && path.endsWith('.json')) {

@@ -9,3 +9,13 @@ compatibility_date = "2026-05-23"
 binding = "DB"
 database_name = "isshiki-izu-songlist-prod"
 database_id = "replace_with_cloudflare_d1_database_id"
+
+# ── 環境変数（Cloudflare Pages の Settings > Environment variables で設定する） ──
+# ADMIN_TOKEN   管理画面と、年末投票の集計API(/api/year-end-vote/results)に必要。
+#               未設定だと管理APIは全て 503 を返す（事故防止のため素通りさせない）。
+# VOTE_SALT     投票者ハッシュのソルト。未設定でも動くが、設定すると
+#               IPからハッシュを逆算されにくくなる。設定・変更すると過去の票と紐づかなくなる。
+# VOTE_DEADLINE 年末ベストソング投票の締切。ISO8601 で書く。
+#               例: 2027-01-12T23:59:59+09:00
+#               未設定なら締切なしで受付し続ける。過ぎると投票は 403 になり、
+#               特設ページは「受付は終了しました」と表示する。

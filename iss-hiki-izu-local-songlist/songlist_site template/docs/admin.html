@@ -198,6 +198,28 @@
 
   <section class="admin-panel">
     <div class="section-header">
+      <h2>年末ベストソング投票の集計</h2>
+      <span class="badge accent">締切後に発表</span>
+    </div>
+    <p class="admin-note">
+      特設ページ（<a href="vote.html" target="_blank" rel="noopener">vote.html</a>）の集計です。
+      <strong>本投票（12/30 20:00 締切）</strong>はリスナー側に見せていません。ここだけで確認できます。
+      <strong>ライブ投票（20:00〜枠終了まで）</strong>は途中経過を公開しており、本投票とは別集計です。
+      枠が終わったら「ライブ投票を終了」を押してください。
+    </p>
+    <p class="admin-note" id="yev-phase"></p>
+    <div class="admin-actions">
+      <button class="btn ghost" id="yev-load" type="button">集計を読み込む</button>
+      <button class="btn ghost" id="yev-csv" type="button" disabled>CSVをコピー</button>
+      <button class="btn danger" id="yev-end" type="button" hidden>ライブ投票を終了</button>
+      <button class="btn ghost" id="yev-reopen" type="button" hidden>ライブ投票を再開</button>
+    </div>
+    <p class="admin-note" id="yev-status"></p>
+    <div id="yev-result"></div>
+  </section>
+
+  <section class="admin-panel">
+    <div class="section-header">
       <h2>静的データ生成</h2>
       <span class="badge" id="static-badge">GitHub Actions</span>
     </div>

@@ -1,0 +1,358 @@
+/* === 年末ベストソング投票 特設ページ === */
+
+/* このページは display を指定した要素を hidden で出し入れする。
+   作者スタイルの display は UA の [hidden]{display:none} に勝ってしまうので、ここで押さえる */
+[hidden] { display: none !important; }
+/* 配色・角丸・影は theme.css のトークンをそのまま使い、サイト本体と地続きに見せる */
+
+.vote-main { padding-top: 28px; padding-bottom: 80px; }
+
+.vote-hero { margin-bottom: 22px; }
+.vote-hero .hero-description strong { color: var(--accent-strong); font-weight: 700; }
+
+.vote-meta {
+  text-align: center;
+  color: var(--ink-mute);
+  font-size: 12px;
+  margin-top: 14px;
+  min-height: 20px;
+}
+
+/* --- 投票済みのお知らせ --- */
+.vote-voted-note {
+  background: var(--green-bg);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+  text-align: center;
+}
+.vote-voted-title { font-weight: 700; color: var(--green-text); margin-bottom: 6px; }
+.vote-voted-body { font-size: 13px; color: var(--ink-soft); margin-bottom: 12px; }
+
+/* --- パネル --- */
+.vote-panel {
+  background: var(--surface);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  padding: 20px;
+  margin-bottom: 18px;
+}
+.vote-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.vote-panel-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.vote-optional {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink-mute);
+  background: var(--surface-3);
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 2px 8px;
+}
+.vote-hits { font-size: 12px; color: var(--ink-mute); font-variant-numeric: tabular-nums; }
+
+/* --- 選んだ曲 --- */
+.vote-picked-panel {
+  position: sticky;
+  top: 64px;
+  z-index: 20;
+  background: var(--surface-glass);
+  backdrop-filter: saturate(140%) blur(10px);
+  -webkit-backdrop-filter: saturate(140%) blur(10px);
+  border-color: var(--border);
+}
+.vote-count {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-3);
+  border: 2px solid var(--border-soft);
+  border-radius: 999px;
+  padding: 3px 12px;
+}
+.vote-count.is-ready {
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  border-color: var(--primary-strong);
+}
+.vote-chips { display: flex; flex-wrap: wrap; gap: 8px; min-height: 38px; align-items: center; }
+.vote-chips-empty { font-size: 12.5px; color: var(--ink-mute); }
+.vote-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 7px 10px 7px 14px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--primary-soft));
+  border: 2px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  color: var(--ink);
+  text-align: left;
+}
+.vote-chip:hover { border-color: var(--accent-strong); }
+.vote-chip-title { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 220px; }
+.vote-chip-artist { color: var(--ink-mute); font-size: 11px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 140px; }
+.vote-chip-remove { font-weight: 800; color: var(--accent-strong); font-size: 15px; line-height: 1; }
+
+/* --- 検索・並び替え --- */
+.vote-controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+.vote-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 240px;
+  height: 42px;
+  padding: 0 14px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+}
+.vote-search:focus-within { border-color: var(--primary-strong); }
+.vote-search-icon { font-size: 14px; opacity: .7; }
+.vote-search input {
+  flex: 1 1 auto;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: none;
+  font-size: 13.5px;
+}
+.vote-sort { display: inline-flex; align-items: center; gap: 8px; }
+.vote-sort-label { font-size: 12px; color: var(--ink-mute); white-space: nowrap; }
+.vote-sort select {
+  height: 42px;
+  padding: 0 12px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+
+/* --- 曲リスト --- */
+.vote-song-list { list-style: none; display: grid; gap: 6px; }
+.vote-song-btn {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 2px solid var(--border-soft);
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  font-family: inherit;
+  text-align: left;
+  color: var(--ink);
+}
+.vote-song-btn:hover:not(:disabled) { border-color: var(--primary); background: var(--surface-3); }
+.vote-song-btn:disabled { opacity: .4; cursor: not-allowed; }
+.vote-song.is-picked .vote-song-btn {
+  border-color: var(--accent);
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface-2));
+}
+.vote-song-check {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  font-size: 13px;
+  font-weight: 800;
+  color: #fff;
+}
+.vote-song.is-picked .vote-song-check {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  border-color: var(--accent-strong);
+}
+.vote-song-info { display: flex; flex-direction: column; min-width: 0; line-height: 1.35; }
+.vote-song-title { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote-song-artist { font-size: 11.5px; color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote-song-count {
+  font-size: 11px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+  background: var(--surface-3);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+.vote-empty { text-align: center; color: var(--ink-mute); font-size: 13px; padding: 24px 0; }
+.vote-more { display: block; margin: 14px auto 0; }
+
+/* --- 入力欄 --- */
+.vote-fields { display: grid; gap: 14px; }
+.vote-field { display: flex; flex-direction: column; gap: 6px; position: relative; }
+.vote-field-label { font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.vote-field input,
+.vote-field textarea {
+  width: 100%;
+  padding: 10px 14px;
+  background: var(--surface-2);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 13.5px;
+  outline: none;
+  resize: vertical;
+}
+.vote-field input:focus,
+.vote-field textarea:focus { border-color: var(--primary-strong); }
+.vote-field-counter {
+  align-self: flex-end;
+  font-size: 11px;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- 送信 --- */
+.vote-submit-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+.vote-submit { min-width: 220px; height: 48px; font-size: 15px; font-weight: 700; }
+.vote-status { font-size: 12.5px; color: var(--ink-mute); text-align: center; min-height: 18px; }
+.vote-status.is-error { color: var(--red); font-weight: 600; }
+.vote-status.is-warn { color: var(--orange-text); font-weight: 600; }
+.vote-note {
+  text-align: center;
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  margin-top: 16px;
+  line-height: 1.8;
+}
+
+/* --- 送信後 --- */
+.vote-thanks { text-align: center; }
+.vote-thanks-body { font-size: 13px; color: var(--ink-soft); margin: 10px 0 18px; line-height: 1.8; }
+.vote-thanks-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+.site-footer { padding: 24px 0 40px; }
+.footer-note { text-align: center; font-size: 11.5px; color: var(--ink-mute); }
+
+@media (max-width: 700px) {
+  .vote-main { padding-top: 18px; }
+  .vote-panel { padding: 16px 14px; }
+  .vote-picked-panel { top: 0; }
+  .vote-chip-title { max-width: 150px; }
+  .vote-chip-artist { display: none; }
+  .vote-sort { flex: 1 1 100%; }
+  .vote-sort select { flex: 1 1 auto; }
+  .vote-submit { width: 100%; }
+}
+
+/* === 段階バッジ === */
+.vote-phase-badge {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 10px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+.vote-phase-badge.is-live {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.vote-phase-badge.is-closed {
+  background: var(--surface-3);
+  color: var(--ink-mute);
+  border: 1px solid var(--border);
+}
+
+/* === ライブ投票の途中経過 === */
+.vote-live-panel { border-color: var(--accent); }
+.vote-live-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  margin-right: 2px;
+  border-radius: 50%;
+  background: var(--accent-strong);
+  animation: vote-live-pulse 1.6s ease-in-out infinite;
+}
+@keyframes vote-live-pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50%      { opacity: .35; transform: scale(.75); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vote-live-dot { animation: none; }
+}
+
+.vote-live-rank { list-style: none; display: grid; gap: 8px; }
+.vote-live-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+}
+.vote-live-rank-no {
+  font-size: 15px;
+  font-weight: 800;
+  text-align: center;
+  color: var(--ink-mute);
+  font-variant-numeric: tabular-nums;
+}
+.vote-live-row:nth-child(1) .vote-live-rank-no { color: var(--accent-strong); }
+.vote-live-row:nth-child(2) .vote-live-rank-no,
+.vote-live-row:nth-child(3) .vote-live-rank-no { color: var(--primary-strong); }
+.vote-live-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.vote-live-title { font-size: 13.5px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote-live-artist { font-size: 11px; color: var(--ink-mute); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.vote-live-bar {
+  display: block;
+  height: 6px;
+  margin-top: 3px;
+  background: var(--surface-3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.vote-live-bar-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  transition: width .5s ease;
+}
+.vote-live-votes {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.vote-live-note { margin-top: 12px; font-size: 11.5px; color: var(--ink-mute); line-height: 1.7; }
+
+.vote-closed { text-align: center; }
+.vote-closed-body { font-size: 13px; color: var(--ink-soft); margin: 10px 0 18px; }
+
+@media (max-width: 700px) {
+  .vote-live-row { grid-template-columns: 24px minmax(0, 1fr) auto; gap: 8px; }
+  .vote-live-rank-no { font-size: 13px; }
+}

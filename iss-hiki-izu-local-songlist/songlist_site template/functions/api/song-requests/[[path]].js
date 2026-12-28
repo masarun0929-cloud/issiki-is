@@ -1,3 +1,6 @@
+// 投票者ハッシュは年末投票と共通（実装を二重に持たない）
+import { voterHash } from '../_lib/voter.js';
+
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
     status,
@@ -209,20 +212,6 @@ async function deleteOwnRequest(env, id, payload) {
 
   await env.DB.prepare('DELETE FROM song_requests WHERE id = ?').bind(id).run();
   return { ok: true, id };
-}
-
-/**
- * 投票者の識別子。生IPは保存せず、ソルト付きハッシュだけを持つ。
- * localStorage だけの管理では API を直接叩けば何度でも票を増やせるため、
- * サーバー側でも1人1票にするために使う。
- */
-async function voterHash(request, env) {
-  const ip = request.headers.get('CF-Connecting-IP')
-    || request.headers.get('x-forwarded-for')
-    || 'unknown';
-  const salt = env.VOTE_SALT || 'song-request-vote';
-  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${salt}:${ip}`));
-  return [...new Uint8Array(digest)].map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 
 async function ensureVoteSchema(env) {

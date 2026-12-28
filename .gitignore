@@ -9,3 +9,5 @@
 node_modules/
 *.har
 *.log
+.dev.vars
+.dev.vars.*
