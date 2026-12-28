@@ -54,6 +54,10 @@ async function api(path, { method = 'GET', body } = {}) {
   if (!res.ok) {
     // サーバーの言い回しのままだと分かりにくいので、入口のつまずきだけ言い換える
     if (res.status === 401) throw new Error('合言葉が違うようです。もう一度確認してください。');
+    // サーバー側の合言葉が未設定。配信者には直せないので、誰に言えばよいかまで書く
+    if (res.status === 503) {
+      throw new Error('サイト側の準備がまだ整っていません。この画面を用意した人に伝えてください。');
+    }
     throw new Error(data.error || 'うまくいきませんでした');
   }
   return data;
