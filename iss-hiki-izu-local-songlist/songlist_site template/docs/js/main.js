@@ -984,8 +984,33 @@ onRerenderNeeded(() => {
   if (state.activeTab === 'dashboard') renderTab();
 });
 
+/**
+ * トップの企画バナー。
+ * 公開中の企画があればそこへ向け、無ければそのまま（いまの年末投票を残す）。
+ * 企画基盤を入れる前から置いてあるバナーを壊さないよう、失敗しても何もしない。
+ */
+async function refreshCampaignBanner() {
+  const banner = document.getElementById('vote-banner');
+  if (!banner) return;
+  try {
+    const res = await fetch('/api/campaigns', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+    const open = (data.campaigns || []).find((c) => c.open);
+    if (!open) return;
+    banner.href = `event.html?c=${encodeURIComponent(open.slug)}`;
+    const title = banner.querySelector('.vote-banner-title');
+    const sub = banner.querySelector('.vote-banner-sub');
+    if (title) title.textContent = `${open.title}を受付中`;
+    if (sub && open.description) sub.textContent = open.description;
+  } catch {
+    // APIが無い環境でも、もとのバナーがそのまま出ていればよい
+  }
+}
+
 function startApp() {
   init();
+  refreshCampaignBanner();
 }
 
 startApp();

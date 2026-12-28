@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>配信者メニュー｜一色イズ　歌唱データベース</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f0fbff">
+<link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
+<link rel="stylesheet" href="css/theme.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/components.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/admin.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/streamer.css?v=izu-20261228c">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner container">
+    <a class="brand" href="./" aria-label="歌唱データベース ホーム">
+      <img class="brand-icon" src="assets/site-icon.svg" alt="" width="28" height="28">
+      <span class="brand-text">
+        <span class="brand-title">配信者メニュー</span>
+        <span class="brand-sub">Streamer</span>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn ghost" href="./">サイトへ戻る</a>
+    </div>
+  </div>
+</header>
+
+<main class="container admin-main">
+
+  <section class="admin-hero">
+    <div>
+      <h1>配信者メニュー</h1>
+      <p>曲リクエストの返事と、投票・アンケートの特設ページをここで作れます。</p>
+    </div>
+  </section>
+
+  <section class="admin-panel">
+    <div class="section-header">
+      <h2>はじめに</h2>
+    </div>
+    <p class="admin-note">
+      もらった合言葉を入れると使えるようになります。この画面でできるのは
+      <strong>曲リクエストの返事</strong>と<strong>企画づくり</strong>の2つだけです。
+      歌枠のデータには触れないので、押し間違えても壊れません。
+    </p>
+    <label class="admin-field-full">合言葉
+      <input id="token" type="password" placeholder="もらった合言葉を入れてください" autocomplete="current-password">
+    </label>
+    <label class="admin-inline-check">
+      <input type="checkbox" id="token-remember" checked>
+      このブラウザに覚えておく
+    </label>
+    <p class="admin-note" id="token-status"></p>
+  </section>
+
+  <!-- ① 曲リクエスト -->
+  <section class="admin-panel">
+    <div class="section-header">
+      <h2>曲リクエスト</h2>
+      <span class="badge accent" id="req-count">—</span>
+    </div>
+    <p class="admin-note">
+      リスナーさんから届いたリクエストです。歌えそうかどうかを選んでください。
+      ここで選んだ状態はサイトにも表示されます。
+    </p>
+    <div class="admin-actions">
+      <label class="admin-field-full streamer-compact">状態
+        <select id="req-filter">
+          <option value="all">すべて</option>
+          <option value="unregistered">未確認</option>
+          <option value="practicing">練習中</option>
+          <option value="singable">歌える</option>
+          <option value="sung">歌唱済み</option>
+          <option value="rejected">対象外</option>
+        </select>
+      </label>
+      <label class="admin-field-full streamer-compact">さがす
+        <input id="req-query" type="search" placeholder="曲名 / 歌手 / お名前">
+      </label>
+      <button class="btn primary" id="req-load" type="button">読み込む</button>
+    </div>
+    <p class="admin-note" id="req-status"></p>
+    <div id="req-list"></div>
+  </section>
+
+  <!-- ② 企画 -->
+  <section class="admin-panel">
+    <div class="section-header">
+      <h2>企画（投票・アンケート）</h2>
+      <span class="badge">特設ページ</span>
+    </div>
+    <p class="admin-note">
+      投票やアンケートの特設ページを作れます。作ったページは
+      <code>event.html?c=（URL名）</code> で開けます。
+    </p>
+    <div class="admin-actions">
+      <button class="btn primary" id="camp-load" type="button">企画を読み込む</button>
+      <button class="btn ghost" id="camp-new" type="button">新しい企画をつくる</button>
+    </div>
+    <p class="admin-note" id="camp-status"></p>
+    <div id="camp-list"></div>
+  </section>
+
+  <!-- 企画の編集フォーム -->
+  <section class="admin-panel" id="camp-editor" hidden>
+    <div class="section-header">
+      <h2 id="camp-editor-title">企画の設定</h2>
+    </div>
+
+    <label class="admin-field-full">タイトル
+      <input id="camp-title" type="text" maxlength="100" placeholder="例：年末ベストソング投票">
+    </label>
+    <label class="admin-field-full">説明（ページの冒頭に出ます）
+      <textarea id="camp-description" rows="3" maxlength="1000"
+        placeholder="例：今まで歌ってきた曲から、もう一度聴きたい曲を選んでください。"></textarea>
+    </label>
+    <label class="admin-field-full">URL名（半角の英数字とハイフン）
+      <input id="camp-slug" type="text" maxlength="50" placeholder="例：year-end-2026">
+    </label>
+    <p class="admin-note" id="camp-url-preview"></p>
+
+    <div class="streamer-row">
+      <label class="admin-field-full streamer-compact">公開状態
+        <select id="camp-status-select">
+          <option value="draft">準備中（まだ見せない）</option>
+          <option value="open">公開する</option>
+          <option value="closed">終了した</option>
+        </select>
+      </label>
+      <label class="admin-field-full streamer-compact">選べる曲数（下限）
+        <input id="camp-song-min" type="number" min="0" max="20" value="0">
+      </label>
+      <label class="admin-field-full streamer-compact">選べる曲数（上限）
+        <input id="camp-song-max" type="number" min="0" max="20" value="0">
+      </label>
+    </div>
+    <p class="admin-note">上限を 0 にすると、曲を選ぶ欄のないアンケートだけの企画になります。</p>
+
+    <h3 class="streamer-subhead">期間（段階）</h3>
+    <p class="admin-note">
+      「本投票 → 枠中の投票」のように分けられます。終わりを空にしておくと、
+      あとから手で終了できます。
+    </p>
+    <div id="camp-phases"></div>
+    <button class="btn ghost" id="camp-add-phase" type="button">期間を追加</button>
+
+    <h3 class="streamer-subhead">質問</h3>
+    <p class="admin-note">
+      曲のほかに聞きたいことがあれば追加してください。「結果に出す」を入れると、
+      選択式の集計が特設ページに表示されます（自由記述はいつでも非公開です）。
+    </p>
+    <div id="camp-questions"></div>
+    <button class="btn ghost" id="camp-add-question" type="button">質問を追加</button>
+
+    <div class="admin-actions streamer-save">
+      <button class="btn primary" id="camp-save" type="button">保存する</button>
+      <button class="btn ghost" id="camp-cancel" type="button">閉じる</button>
+    </div>
+    <p class="admin-note" id="camp-save-status"></p>
+  </section>
+
+  <!-- 集計 -->
+  <section class="admin-panel" id="camp-results-panel" hidden>
+    <div class="section-header">
+      <h2 id="camp-results-title">集計</h2>
+    </div>
+    <div class="admin-actions">
+      <button class="btn ghost" id="camp-results-reload" type="button">集計を更新</button>
+      <button class="btn ghost" id="camp-csv" type="button">CSVをコピー</button>
+      <button class="btn ghost" id="camp-cards-load" type="button">メッセージカードを作る</button>
+      <label class="admin-inline-check">
+        <input type="checkbox" id="camp-cards-only-message" checked>
+        ひとことがある人だけ
+      </label>
+    </div>
+    <p class="admin-note" id="camp-results-status"></p>
+    <div id="camp-results"></div>
+    <div class="yec-grid" id="camp-cards"></div>
+  </section>
+
+</main>
+
+<script type="module" src="js/streamer.js?v=izu-20261228c"></script>
+</body>
+</html>

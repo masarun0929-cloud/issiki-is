@@ -1,3 +1,5 @@
+import { assertAdminAccess } from '../_lib/auth.js';
+
 function normalize(value) {
   return String(value == null ? '' : value).trim().replace(/\s+/g, ' ').normalize('NFKC');
 }
@@ -41,22 +43,6 @@ function json(data, status = 200) {
 async function readJson(request) {
   const text = await request.text();
   return text ? JSON.parse(text) : {};
-}
-
-function assertAdmin(request, env) {
-  // ADMIN_TOKEN 未設定なら拒否する。
-  // 素通りさせると、環境変数を設定し忘れたまま公開したときに
-  // 管理API(曲・歌枠・リクエストの編集/削除)が誰でも叩ける状態になるため。
-  if (!env.ADMIN_TOKEN) {
-    const error = new Error('ADMIN_TOKEN is not configured');
-    error.status = 503;
-    throw error;
-  }
-  if (request.headers.get('x-admin-token') !== env.ADMIN_TOKEN) {
-    const error = new Error('Invalid admin token');
-    error.status = 401;
-    throw error;
-  }
 }
 
 function splitSongLine(raw) {
@@ -944,8 +930,9 @@ async function route(request, env, path) {
 
 export async function onRequest({ request, env, params }) {
   try {
-    assertAdmin(request, env);
     const path = Array.isArray(params.path) ? params.path.join('/') : String(params.path || '');
+    // 配信者トークンは許可されたルートだけ通る（歌枠の編集・削除などは 401）
+    assertAdminAccess(request, env, path);
     return json(await route(request, env, path));
   } catch (error) {
     return json({ error: error.message || String(error) }, error.status || 500);

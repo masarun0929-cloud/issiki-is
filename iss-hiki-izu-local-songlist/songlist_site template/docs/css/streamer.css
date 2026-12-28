@@ -1,0 +1,133 @@
+/* 配信者メニュー（streamer.html）
+   一覧や集計の見た目は admin.css のクラスを流用し、
+   ここには企画づくりのフォームまわりだけ置く。 */
+
+.streamer-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+}
+.streamer-row .streamer-compact,
+.admin-actions .streamer-compact {
+  flex: 1 1 180px;
+  min-width: 0;
+  margin-top: 0;
+}
+/* admin.css の入力欄スタイルをこのページの欄にも当てる。
+   admin.css は未定義の --line を見ていて枠が消えるため、ここでは --border を使う */
+.admin-field-full input,
+.admin-field-full select,
+.admin-field-full textarea {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-weight: 400;
+}
+.admin-field-full input:focus,
+.admin-field-full select:focus,
+.admin-field-full textarea:focus {
+  outline: none;
+  border-color: var(--primary);
+}
+
+/* パネルを離して、どこからどこまでが一つのまとまりか分かるようにする */
+.admin-main > .admin-panel {
+  margin-bottom: 16px;
+}
+/* 入力欄とボタンが並ぶ行で、ボタンが縦に伸びないように */
+.admin-actions {
+  align-items: flex-end;
+}
+
+.streamer-subhead {
+  margin: 22px 0 6px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 14px;
+  color: var(--ink);
+}
+
+/* 期間・質問の1かたまり */
+.streamer-card {
+  position: relative;
+  margin: 10px 0;
+  padding: 14px 16px;
+  border: 1px solid var(--border-soft);
+  border-radius: var(--radius);
+  background: var(--surface-2);
+}
+.streamer-card .admin-field-full {
+  margin-bottom: 8px;
+}
+.streamer-remove {
+  margin-top: 8px;
+  font-size: 11.5px;
+  color: var(--ink-mute);
+}
+
+.streamer-save {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+
+/* 曲リクエストの一覧 */
+.streamer-song-title { font-weight: 700; }
+.streamer-song-artist {
+  color: var(--ink-mute);
+  font-size: 11.5px;
+}
+.streamer-song-link {
+  font-size: 11.5px;
+  color: var(--primary-strong);
+}
+.streamer-actions-cell {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+/* 集計 */
+.streamer-phase {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-soft);
+}
+.streamer-phase > h3 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin: 0 0 10px;
+  font-size: 15px;
+}
+.streamer-tally {
+  margin-top: 14px;
+}
+.streamer-tally h4 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.streamer-tally ul {
+  margin: 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 3px;
+  font-size: 13px;
+}
+
+@media (max-width: 700px) {
+  .streamer-row .streamer-compact,
+  .admin-actions .streamer-compact {
+    flex: 1 1 100%;
+  }
+  .admin-actions {
+    align-items: stretch;
+  }
+}

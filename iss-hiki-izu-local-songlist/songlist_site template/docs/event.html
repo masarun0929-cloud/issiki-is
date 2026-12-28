@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ja" data-theme="auto">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>企画ページ｜一色イズ　歌唱データベース</title>
+<meta name="description" content="一色イズさんの歌唱データベースの企画ページ。投票やアンケートに参加できます。">
+<meta name="theme-color" content="#f0fbff">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="一色イズ 歌唱データベース">
+<link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="/data/songs.json" as="fetch" type="application/json" crossorigin>
+<link rel="stylesheet" href="css/theme.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/components.css?v=izu-20261228c">
+<link rel="stylesheet" href="css/vote.css?v=izu-20261228c">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner container">
+    <a class="brand" href="./" aria-label="歌唱データベース ホーム">
+      <img class="brand-icon" src="assets/site-icon.svg" alt="" width="28" height="28">
+      <span class="brand-text">
+        <span class="brand-title" id="event-brand">企画ページ</span>
+        <span class="brand-sub">Event</span>
+      </span>
+    </a>
+    <div class="topbar-actions">
+      <a class="btn ghost" href="./">歌唱データベースへ</a>
+    </div>
+  </div>
+</header>
+
+<main class="container vote-main">
+  <section class="hero vote-hero">
+    <h1 class="hero-title">
+      <img class="hero-title-icon" src="assets/site-icon.svg" alt="" width="32" height="32">
+      <span id="event-title">読み込み中…</span>
+    </h1>
+    <p class="vote-phase-badge" id="event-phase-badge" hidden></p>
+    <p class="hero-description" id="event-description"></p>
+    <p class="hero-updated" id="event-meta"></p>
+  </section>
+
+  <!-- 回答済みのとき出す案内 -->
+  <section class="vote-voted-note" id="event-voted-note" hidden>
+    <p id="event-voted-body"></p>
+    <button class="btn ghost" type="button" id="event-redo">選び直す</button>
+  </section>
+
+  <!-- 公開されている結果。段階ごとに1つずつ積む -->
+  <div id="event-results"></div>
+
+  <form id="event-form" hidden>
+    <!-- 選んだ曲 -->
+    <section class="vote-panel vote-picked-panel" id="event-picked-panel" hidden>
+      <div class="vote-panel-head">
+        <h2 class="vote-panel-title">選んだ曲</h2>
+        <span class="vote-hits" id="event-picked-count"></span>
+      </div>
+      <div class="vote-chips" id="event-chips"></div>
+      <p class="vote-chips-empty" id="event-chips-empty"></p>
+    </section>
+
+    <!-- 曲をさがす -->
+    <section class="vote-panel" id="event-songs-panel" hidden>
+      <div class="vote-panel-head">
+        <h2 class="vote-panel-title">曲をさがす</h2>
+        <span class="vote-hits" id="event-hits"></span>
+      </div>
+      <div class="search-input-wrap vote-search-wrap">
+        <input id="event-search" class="text-input" type="search" placeholder="曲名・アーティスト名で検索" autocomplete="off">
+      </div>
+      <ul class="vote-list" id="event-list"></ul>
+      <button class="btn ghost vote-more" type="button" id="event-more" hidden>もっと見る</button>
+    </section>
+
+    <!-- 設問（自由記述・選択肢） -->
+    <section class="vote-panel" id="event-questions-panel" hidden>
+      <div class="vote-panel-head">
+        <h2 class="vote-panel-title">アンケート</h2>
+      </div>
+      <div id="event-questions"></div>
+    </section>
+
+    <!-- お名前と送信 -->
+    <section class="vote-panel">
+      <div class="vote-panel-head">
+        <h2 class="vote-panel-title">お名前（任意）</h2>
+      </div>
+      <label class="vote-field">
+        <span class="vote-field-label">お名前</span>
+        <input type="text" id="event-name" class="text-input" maxlength="40" placeholder="例：いずリス" autocomplete="nickname">
+      </label>
+      <p class="vote-note" id="event-note"></p>
+      <button class="btn primary vote-submit" type="submit" id="event-submit">この内容で送信する</button>
+    </section>
+  </form>
+
+  <!-- 受付していないとき -->
+  <section class="vote-panel vote-closed" id="event-closed" hidden>
+    <h2 class="vote-panel-title">受付は終了しました</h2>
+    <p id="event-closed-body">たくさんのご参加ありがとうございました。</p>
+  </section>
+
+  <!-- 送信後 -->
+  <section class="vote-panel vote-thanks" id="event-thanks" hidden>
+    <h2 class="vote-panel-title">ありがとうございました！</h2>
+    <p id="event-thanks-body"></p>
+    <button class="btn ghost" type="button" id="event-thanks-redo">選び直す</button>
+  </section>
+</main>
+
+<script type="module" src="js/event.js?v=izu-20261228c"></script>
+</body>
+</html>
