@@ -865,6 +865,7 @@ initSearchPalette((result) => {
 // ──────────────────────────────────────────────────────────────────────────────
 // キーボードショートカット
 //   /  または Ctrl+K / Cmd+K → グローバル検索を開く
+//   Ctrl+Backspace / Cmd+Backspace → 全曲リスト検索をクリアしてフォーカス
 //   T                         → テーマ切替
 //   ?                         → ヘルプモーダルを開く
 //   Esc                       → 検索パレット→曲モーダル→ヘルプ→検索クリア の順で閉じる
@@ -889,6 +890,30 @@ document.addEventListener('keydown', (e) => {
     e.preventDefault();
     openSearchPalette();
     return;
+  }
+
+  // 全曲リストの検索を一括で消して、すぐ次の検索を打てるようにする。
+  const clearSongsSearchShortcut = e.key === 'Backspace'
+    && (e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey;
+  if (clearSongsSearchShortcut && state.activeTab === 'songs') {
+    const searchEl = $('#songs-search');
+    const activeEl = document.activeElement;
+    const isEditable = activeEl?.matches?.('input, textarea, select, [contenteditable="true"]');
+    // 別の入力欄やモーダルを触っている最中に横取りしない
+    const hasBlockingOverlay = isSearchPaletteOpen()
+      || !$('#song-modal')?.hidden
+      || !$('#help-modal')?.hidden
+      || ['embedded', 'fullscreen'].includes(getPlayerMode());
+    if (searchEl && (!isEditable || activeEl === searchEl) && !hasBlockingOverlay) {
+      e.preventDefault();
+      searchEl.value = '';
+      searchEl.dispatchEvent(new Event('input', { bubbles: true }));
+      // すでに入力欄にフォーカスがあると focus() は何もせず、スクロール位置だけ
+      // 下に残ってしまう。リストの先頭まで戻してから入力を受け付ける。
+      searchEl.closest('#panel-songs')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      searchEl.focus({ preventScroll: true });
+      return;
+    }
   }
 
   // テーマ切替: T

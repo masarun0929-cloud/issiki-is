@@ -233,6 +233,7 @@ function renderItem(s, idx, filter) {
     <details class="timeline-item ${recentClass}"${open}>
       <span class="stream-anchor" data-streamkey="${escapeHtml(streamKey(s))}"></span>
       <summary class="timeline-summary">
+        <span class="timeline-chevron" aria-hidden="true">${icon('chevronDown')}</span>
         <span class="timeline-date-badge">${fmtDate(s.date).replace(/^\d{4}\//, '')}</span>
         <span class="timeline-summary-main">
           <span class="timeline-head">

@@ -686,7 +686,7 @@ export function initYouTubePlayer() {
       </div>
     </div>
     <div class="yt-mini-bar">
-      <button class="yt-mini-play-btn" id="yt-mini-play" type="button" data-playing="0" aria-label="再生/停止"></button>
+      <button class="yt-mini-play-btn" id="yt-mini-play" type="button" data-playing="0" aria-label="再生/停止">${icon('play')}<span class="play-pause-icon">${icon('pause')}</span></button>
       <button class="yt-mini-info yt-mini-restore" id="yt-mini-restore" type="button" aria-label="配信ビューワーへ戻る">
         <span class="yt-mini-stream-title" id="yt-mini-title">インライン再生</span>
         <span class="yt-mini-hint" id="yt-mini-hint"></span>

@@ -25,6 +25,8 @@ let lastCopiedSongButton = null;
 
 // ── 無限スクロール（IntersectionObserver） ────────────────────────────────
 let _infiniteObserver = null;
+// 固定した検索欄の位置をトップバーの高さに追従させるための監視
+let _songsTopbarResizeObserver = null;
 
 function _disconnectInfinite() {
   if (_infiniteObserver) {
@@ -67,19 +69,19 @@ export function renderSongs() {
         ? '<button class="btn ghost" type="button" data-audience-toggle data-tooltip="閲覧向けの表示に戻す" data-tooltip-pos="top">リスナー表示に戻す</button>'
         : `<button class="btn primary" type="button" data-audience-toggle data-tooltip="キー確認・セトリ作成向けの表示に切り替える" data-tooltip-pos="top">${icon('mic')} 配信者モードで選曲</button>`}
     </div>
-    <div class="mobile-panel-switch">
-      <button class="btn ghost active" type="button" data-mobile-panel-toggle="filters">絞り込み</button>
+    <!-- 検索欄は絞り込みパネルの外に置く。
+         中に入れると、モバイルでパネルを閉じたときに検索欄まで消えてしまうため。 -->
+    <div class="songs-search-shell">
+      <div class="search-input-wrap">
+        <span class="songs-search-icon" aria-hidden="true">${icon('search')}</span>
+        <input id="songs-search" class="text-input songs-search-input" type="search" placeholder="曲名・アーティスト・雰囲気で検索" value="${escapeHtml(state.songsQuery)}">
+        <button id="songs-search-clear" class="songs-search-clear" type="button" aria-label="検索をクリア" title="検索をクリア（Ctrl / ⌘ + Backspace）"${state.songsQuery ? '' : ' hidden'}>${icon('close')}</button>
+        <div id="search-history-dropdown" class="search-history-dropdown" hidden></div>
+      </div>
+      <button class="songs-fav-toggle ${state.favoritesFilter ? 'is-active' : ''}" type="button" data-filter="favorites" aria-pressed="${state.favoritesFilter ? 'true' : 'false'}" aria-label="お気に入りだけ表示" data-tooltip="お気に入りだけ表示">${icon('heart')}</button>
+      ${state.singerMode ? '<button class="songs-setlist-mini btn primary" id="setlist-toggle-btn" type="button" aria-controls="setlist-planner" aria-expanded="' + (state.setlistExpanded ? 'true' : 'false') + '">' + (state.setlistExpanded ? 'セトリを閉じる' : 'セトリ制作') + '</button>' : ''}
     </div>
     <div id="songs-filter-panel" class="mobile-panel mobile-panel-filters is-open">
-      <div class="songs-search-shell">
-        <div class="search-input-wrap">
-          <span class="songs-search-icon" aria-hidden="true">${icon('search')}</span>
-          <input id="songs-search" class="text-input songs-search-input" type="search" placeholder="曲名・アーティスト・雰囲気で検索" value="${escapeHtml(state.songsQuery)}">
-          <div id="search-history-dropdown" class="search-history-dropdown" hidden></div>
-        </div>
-        <button class="songs-fav-toggle ${state.favoritesFilter ? 'is-active' : ''}" type="button" data-filter="favorites" aria-pressed="${state.favoritesFilter ? 'true' : 'false'}" aria-label="お気に入りだけ表示" data-tooltip="お気に入りだけ表示">${icon('heart')}</button>
-        ${state.singerMode ? '<button class="songs-setlist-mini btn primary" id="setlist-toggle-btn" type="button" aria-controls="setlist-planner" aria-expanded="' + (state.setlistExpanded ? 'true' : 'false') + '">' + (state.setlistExpanded ? 'セトリを閉じる' : 'セトリ制作') + '</button>' : ''}
-      </div>
       <!-- 雰囲気サジェストチップ（常時表示・8種のみ） -->
       <div id="search-suggest" class="suggest-strip songs-suggest-strip" role="group" aria-label="雰囲気で素早く検索">
         ${[
@@ -94,6 +96,7 @@ export function renderSongs() {
         <summary>
           <span>絞り込み</span>
           <small>並び順・ジャンル・状態</small>
+          <span class="songs-advanced-chevron" aria-hidden="true">${icon('chevronDown')}</span>
         </summary>
         <div class="songs-advanced-body">
           <div class="controls songs-control-grid">
@@ -115,7 +118,6 @@ export function renderSongs() {
         <button class="btn ghost" data-filter="fresh">🟢 最近</button>
         <button class="btn ghost" data-filter="stale">🟠 久しぶり</button>
         <button class="btn ghost" data-filter="never">⚪ 未確認</button>
-        <button class="btn ghost songs-favorites-filter" data-filter="favorites">${icon('heart')} お気に入り</button>
         ${state.singerMode ? '' : `<button class="btn ghost" id="recommend-btn" type="button">${icon('lightbulb')} おすすめ</button><button class="btn ghost" id="todays-song-btn" type="button">${icon('dice')} 今日の一曲</button>`}
       </div>
       ${state.singerMode ? `
@@ -142,6 +144,7 @@ export function renderSongs() {
   `;
 
   searchInputEl = $('#songs-search');
+  const searchClearEl = $('#songs-search-clear');
   sortSelectEl = $('#songs-sort');
   genreSelectEl = $('#songs-genre');
   filterButtonsEl = $('#songs-filters');
@@ -156,10 +159,12 @@ export function renderSongs() {
   refreshFilterButtons();
   refreshSuggestChips();
   refreshGenreChips();
+  syncSongsSearchStickyOffset(panel);
 
   const suggestEl = document.getElementById('search-suggest');
 
   const debounced = debounce(() => {
+    if (isSearchComposing) return;
     state.songsQuery = searchInputEl.value;
     state.songsLimit = 100;
     addSearchHistory(state.songsQuery);
@@ -171,8 +176,34 @@ export function renderSongs() {
     refreshSuggestChips();
     refresh();
   }, 120);
-  searchInputEl.addEventListener('input', () => {
+  let isSearchComposing = false;
+  searchInputEl.addEventListener('compositionstart', () => {
+    isSearchComposing = true;
+  });
+  searchInputEl.addEventListener('input', (event) => {
+    syncSearchClearButton();
+    // 入力途中で再描画が走っても文字を失わないよう、値だけは先に持っておく
+    state.songsQuery = searchInputEl.value;
+    // IMEの変換中は検索結果もURLも更新しない。確定してから一度だけ反映する
+    if (isSearchComposing || event.isComposing) return;
     debounced();
+  });
+  searchInputEl.addEventListener('compositionend', () => {
+    isSearchComposing = false;
+    state.songsQuery = searchInputEl.value;
+    debounced();
+  });
+  searchClearEl?.addEventListener('click', (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    searchInputEl.value = '';
+    state.songsQuery = '';
+    state.songsLimit = 100;
+    hideSearchHistory();
+    writeUrlState({ tab: 'songs', q: '' }, { replace: true });
+    refreshSuggestChips();
+    refresh();
+    searchInputEl.focus();
   });
   searchInputEl.addEventListener('focus', () => {
     showSearchHistory();
@@ -258,9 +289,6 @@ export function renderSongs() {
   $('#setlist-toggle-btn')?.addEventListener('click', () => toggleSetlistPlanner());
   $('#recommend-btn')?.addEventListener('click', () => showRecommendation());
   $('#todays-song-btn')?.addEventListener('click', () => showTodaysSong());
-  for (const btn of panel.querySelectorAll('[data-mobile-panel-toggle]')) {
-    btn.addEventListener('click', () => toggleMobilePanel(btn.dataset.mobilePanelToggle));
-  }
   panel.onclick = (e) => {
     const clearBtn = e.target.closest('#search-history-clear');
     if (clearBtn) {
@@ -417,33 +445,6 @@ function hideSearchHistory() {
   if (dropdown) dropdown.hidden = true;
 }
 
-function toggleMobilePanel(panelName) {
-  const filters = $('#songs-filter-panel');
-  const setlist = $('#setlist-planner');
-  if (panelName === 'setlist' && !state.singerMode) {
-    filters?.classList.add('is-open');
-    setlist?.classList.remove('is-open');
-    for (const btn of document.querySelectorAll('[data-mobile-panel-toggle]')) {
-      btn.classList.toggle('active', btn.dataset.mobilePanelToggle === 'filters');
-    }
-    return;
-  }
-  if (state.singerMode) {
-    filters?.classList.add('is-open');
-    const target = filters;
-    target?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    for (const btn of document.querySelectorAll('[data-mobile-panel-toggle]')) {
-      btn.classList.toggle('active', btn.dataset.mobilePanelToggle === 'filters');
-    }
-    return;
-  }
-  const showSetlist = panelName === 'setlist';
-  filters?.classList.toggle('is-open', !showSetlist);
-  setlist?.classList.toggle('is-open', showSetlist);
-  for (const btn of document.querySelectorAll('[data-mobile-panel-toggle]')) {
-    btn.classList.toggle('active', btn.dataset.mobilePanelToggle === panelName);
-  }
-}
 
 function genreLabel(song) {
   return String(song.genre || '未分類').trim() || '未分類';
@@ -515,7 +516,32 @@ function refreshSuggestChips() {
   }
 }
 
+/** 検索欄の×を、入力があるときだけ出す */
+function syncSearchClearButton() {
+  const clearButton = document.getElementById('songs-search-clear');
+  if (clearButton) clearButton.hidden = !searchInputEl?.value;
+}
+
+/**
+ * 固定した検索欄がトップバーの真下に来るようにする。
+ * トップバーはスマホで折り返して高さが変わるので、実測して CSS 変数に渡す。
+ */
+function syncSongsSearchStickyOffset(panel) {
+  const topbar = document.querySelector('.topbar');
+  const update = () => {
+    const height = topbar?.getBoundingClientRect().height || 0;
+    panel.style.setProperty('--songs-search-sticky-top', `${Math.ceil(height)}px`);
+  };
+  update();
+  _songsTopbarResizeObserver?.disconnect();
+  if (topbar && 'ResizeObserver' in window) {
+    _songsTopbarResizeObserver = new ResizeObserver(update);
+    _songsTopbarResizeObserver.observe(topbar);
+  }
+}
+
 function refresh() {
+  syncSearchClearButton();
   const { songs } = state.data;
   const genreFiltered = applyGenreFilter(songs, state.songsGenre, genreLabel);
   const modeFiltered = applySingerMode(genreFiltered, {

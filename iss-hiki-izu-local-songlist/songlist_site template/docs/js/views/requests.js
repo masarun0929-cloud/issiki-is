@@ -268,12 +268,9 @@ async function vote(btn) {
   if (btn.disabled) return;
   const id = btn.dataset.id;
   btn.disabled = true;
-  const icon = btn.querySelector('.req-vote-icon');
   const count = btn.querySelector('.req-vote-count');
   const votes = votedIds();
   const voted = votes.has(String(id));
-  const prev = icon.textContent;
-  icon.textContent = '♥';
 
   try {
     const res = await fetch(`${API}/${id}/${voted ? 'unvote' : 'vote'}`, { method: 'POST' });
@@ -286,17 +283,16 @@ async function vote(btn) {
       btn.classList.remove('req-voted');
       btn.setAttribute('aria-label', '聴きたい');
       btn.title = '聴きたい';
-      btn.disabled = false;
     } else {
       votes.add(String(id));
       btn.classList.add('req-voted');
       btn.setAttribute('aria-label', '聴きたいを取り消す');
       btn.title = 'もう一度押すと取り消します';
-      btn.disabled = false;
     }
     saveVotedIds(votes);
   } catch {
-    icon.textContent = prev;
+    // 失敗時は表示を変えない（次のクリックで再試行できるようにする）
+  } finally {
     btn.disabled = false;
   }
 }

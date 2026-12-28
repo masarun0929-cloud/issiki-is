@@ -657,26 +657,6 @@ body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
   border-color: var(--border-strong);
   color: var(--ink);
 }
-.setlist-custom-details summary::before {
-  content: '';
-  width: 12px;
-  height: 12px;
-  border-left: 2px solid currentColor;
-  border-bottom: 2px solid currentColor;
-  transform: rotate(-45deg);
-  flex: none;
-}
-.setlist-custom-details summary::after {
-  content: '›';
-  margin-left: auto;
-  font-size: 16px;
-  color: var(--ink-mute);
-  transition: transform 0.2s;
-  line-height: 1;
-}
-.setlist-custom-details[open] summary::after {
-  transform: rotate(90deg);
-}
 .setlist-custom-details[open] summary {
   border-style: solid;
   border-color: var(--border-strong);
@@ -1566,18 +1546,6 @@ body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
   background: var(--surface);
 }
 .timeline-summary::-webkit-details-marker { display: none; }
-.timeline-summary::after {
-  content: "⌄";
-  position: absolute;
-  right: 10px;
-  top: 10px;
-  color: var(--ink-mute);
-  font-size: 14px;
-  transition: transform 0.14s;
-}
-.timeline-item[open] .timeline-summary::after {
-  transform: rotate(180deg);
-}
 .timeline-date-badge {
   width: 32px;
   height: 32px;
@@ -2820,4 +2788,35 @@ body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
     grid-column: 2;
     text-align: left;
   }
+}
+
+/* === details の開閉矢印（SVGに統一） === */
+.setlist-custom-chevron {
+  display: inline-flex;
+  flex: none;
+  transform: rotate(-90deg);
+}
+.setlist-custom-chevron .ui-icon,
+.setlist-custom-trailing .ui-icon { width: 14px; height: 14px; }
+.setlist-custom-trailing {
+  display: inline-flex;
+  margin-left: auto;
+  color: var(--ink-mute);
+  transition: transform 0.2s;
+}
+.setlist-custom-details[open] .setlist-custom-trailing {
+  transform: rotate(90deg);
+}
+
+.timeline-chevron {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: inline-flex;
+  color: var(--ink-mute);
+  transition: transform 0.14s;
+}
+.timeline-chevron .ui-icon { width: 16px; height: 16px; }
+.timeline-item[open] .timeline-chevron {
+  transform: rotate(180deg);
 }

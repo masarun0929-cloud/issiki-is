@@ -239,7 +239,7 @@ export function renderSetlistPlanner(message = '') {
         <div id="setlist-search-dropdown" class="setlist-search-dropdown" hidden></div>
       </div>
       <details class="setlist-custom-details">
-        <summary>検索で見つからない曲を追加する</summary>
+        <summary><span class="setlist-custom-chevron" aria-hidden="true">${icon('chevronDown')}</span>検索で見つからない曲を追加する<span class="setlist-custom-trailing" aria-hidden="true">${icon('chevronDown')}</span></summary>
         <div class="setlist-custom-add">
           <input id="setlist-custom-title" class="text-input" type="text"
                  placeholder="曲名（例：シャルル）" autocomplete="off">
