@@ -245,6 +245,8 @@ function initSidebarNav() {
   };
 
   // 初回表示は折りたたみ既定。既存利用者の保存値は移行マーカーで1回だけ上書きする
+  // ここと同じ判定を index.html の先頭インラインスクリプトでも行っている。
+  // 片方だけ変えると初回描画と食い違い、ページ全体がずれるので必ず両方そろえる
   const migratedKey = `${SITE.storagePrefix}-sidebar-collapsed-v2`;
   try {
     if (localStorage.getItem(migratedKey) === null) {
