@@ -7,10 +7,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#f0fbff">
 <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
-<link rel="stylesheet" href="css/theme.css?v=izu-20261229a">
-<link rel="stylesheet" href="css/components.css?v=izu-20261229a">
-<link rel="stylesheet" href="css/admin.css?v=izu-20261229a">
-<link rel="stylesheet" href="css/streamer.css?v=izu-20261229a">
+<link rel="stylesheet" href="css/theme.css?v=izu-20261230a">
+<link rel="stylesheet" href="css/components.css?v=izu-20261230a">
+<link rel="stylesheet" href="css/admin.css?v=izu-20261230a">
+<link rel="stylesheet" href="css/streamer.css?v=izu-20261230a">
 </head>
 <body>
 <header class="topbar">
@@ -106,6 +106,17 @@
     </div>
     <p class="admin-note" id="yev-status"></p>
     <div id="yev-results"></div>
+
+    <h3 class="streamer-subhead">お楽しみ</h3>
+    <p class="admin-note" id="yev-cards-note">
+      締切（12/30 20:00）を過ぎると、ここに出ます。
+    </p>
+    <div class="admin-actions">
+      <button class="btn ghost" id="yev-cards-load" type="button">開いてみる</button>
+      <button class="btn ghost" id="yev-cards-save-all" type="button" hidden>ぜんぶ保存する</button>
+    </div>
+    <p class="admin-note" id="yev-cards-status"></p>
+    <div id="yev-cards" class="yec-grid"></div>
   </section>
 
   <!-- ② 企画 -->
@@ -205,6 +216,6 @@
 
 </main>
 
-<script type="module" src="js/streamer.js?v=izu-20261229a"></script>
+<script type="module" src="js/streamer.js?v=izu-20261230a"></script>
 </body>
 </html>

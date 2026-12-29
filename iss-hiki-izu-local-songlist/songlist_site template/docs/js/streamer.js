@@ -3,7 +3,7 @@
 // イズさん本人が使う画面。触れるのは「曲リクエストの返事」と「企画づくり」の2つだけ。
 // 歌枠のデータには届かない（合言葉がサーバー側で許可ルートに絞られている）。
 
-import { saveMessageCard } from './lib/message-card.js';
+import { drawMessageCard, saveMessageCard } from './lib/message-card.js';
 
 const $ = (id) => document.getElementById(id);
 const TOKEN_KEY = 'izu-streamer-token';
@@ -28,6 +28,8 @@ const state = {
   editing: null,     // 編集中の企画（新規なら slug 空）
   results: null,
   cards: [],
+  yevCards: [],      // 年末投票で届いた一言のカード
+  yevCardsLoaded: false,
 };
 
 function escapeHtml(value) {
@@ -550,7 +552,7 @@ function renderCards() {
 
 async function loadCards(slug) {
   const status = $('camp-results-status');
-  status.textContent = 'カードを作っています…';
+  status.textContent = '用意しています…';
   try {
     const data = await api(`/api/campaigns/admin/cards?slug=${encodeURIComponent(slug)}`);
     state.cards = data.cards || [];
@@ -695,6 +697,8 @@ async function loadYearEndVote() {
     const data = await api('/api/year-end-vote/progress');
     $('yev-phase').textContent = YEV_PHASE_LABEL[data.phase] || data.phase;
     renderYearEndVote(data);
+    // 20:00 を過ぎたら、押さなくても一言カードが出るようにする
+    if (data.phase !== 'main' && !state.yevCardsLoaded) loadYearEndCards();
     const at = new Date().toLocaleTimeString('ja-JP', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     status.textContent = `${at} 時点の集計です。`;
   } catch (error) {
@@ -702,8 +706,65 @@ async function loadYearEndVote() {
   }
 }
 
+/**
+ * 一言を書いてくれた人のカードを読み込んで、PNG のまま並べる。
+ * 画面では「お楽しみ」として、締切を過ぎるまで中身にも触れない。
+ * 締切前はサーバーが 403 を返すので、その理由をそのまま出す。
+ */
+async function loadYearEndCards() {
+  const status = $('yev-cards-status');
+  const box = $('yev-cards');
+  state.yevCardsLoaded = true;
+  status.textContent = 'カードを作っています…';
+  try {
+    const data = await api('/api/year-end-vote/cards');
+    const cards = (data.cards || []).filter((c) => c.message);
+    state.yevCards = cards;
+    if (!cards.length) {
+      box.innerHTML = '';
+      $('yev-cards-save-all').hidden = true;
+      status.textContent = 'まだ届いていません。';
+      return;
+    }
+    box.innerHTML = '';
+    for (const card of cards) {
+      const canvas = drawMessageCard(card, {});
+      const figure = document.createElement('figure');
+      figure.className = 'yec-item';
+      const img = new Image();
+      img.src = canvas.toDataURL('image/png');
+      img.alt = `${card.voterName || 'ななし'}さんのカード`;
+      img.loading = 'lazy';
+      const caption = document.createElement('figcaption');
+      caption.textContent = `${card.voterName || 'ななし'}さん`;
+      const save = document.createElement('button');
+      save.type = 'button';
+      save.className = 'btn ghost';
+      save.textContent = '画像として保存';
+      save.addEventListener('click', () => saveMessageCard(card, { prefix: `bestsong_${card.phase}` }));
+      figure.append(img, caption, save);
+      box.append(figure);
+    }
+    $('yev-cards-save-all').hidden = false;
+    status.textContent = `${cards.length} 件届いています。`;
+  } catch (error) {
+    state.yevCardsLoaded = false;
+    box.innerHTML = '';
+    $('yev-cards-save-all').hidden = true;
+    status.textContent = error.message;
+  }
+}
+
 function initYearEndVote() {
   $('yev-load').addEventListener('click', loadYearEndVote);
+  $('yev-cards-load').addEventListener('click', loadYearEndCards);
+  $('yev-cards-save-all').addEventListener('click', () => {
+    // まとめて保存。ブラウザが止めないよう少しずつ間を空ける
+    (state.yevCards || []).forEach((card, i) => {
+      setTimeout(() => saveMessageCard(card, { prefix: `bestsong_${card.phase}` }), i * 400);
+    });
+    $('yev-cards-status').textContent = `${(state.yevCards || []).length} 件を保存しています…`;
+  });
   $('yev-auto').addEventListener('change', (e) => {
     clearInterval(yevTimer);
     if (!e.target.checked) return;

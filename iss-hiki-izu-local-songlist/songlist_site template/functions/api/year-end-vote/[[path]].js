@@ -8,7 +8,7 @@
 // 混ぜないのは、順位が見えている状態で入れた1票と、何も見ずに入れた1票を
 // 同じ重さで足すと、先に投票してくれた人の票の意味が薄れてしまうため。
 import { voterHash } from '../_lib/voter.js';
-import { assertStreamerOrAdmin } from '../_lib/auth.js';
+import { assertStreamerOrAdmin, authLevel } from '../_lib/auth.js';
 
 const MIN_SONGS = 3;
 const MAX_SONGS = 5;
@@ -331,7 +331,15 @@ function combineRankings(main, live) {
  * 公開しない（管理トークンが要る）。
  */
 async function ballotCards(env, request) {
-  assertAdmin(request, env);
+  // 開発者はいつでも。配信者（イズさん）は 20:00 の締切を過ぎてから。
+  // 締切前に見られると、集計前の中身が本人に渡ってしまう
+  const level = authLevel(request, env);
+  if (level !== 'admin') {
+    if (level !== 'streamer') throw fail('Unauthorized', 401);
+    if (Date.now() < mainDeadlineAt(env)) {
+      throw fail('締切（12/30 20:00）を過ぎてからのお楽しみです', 403);
+    }
+  }
   await ensureSchema(env);
 
   const rows = await env.DB.prepare(`
