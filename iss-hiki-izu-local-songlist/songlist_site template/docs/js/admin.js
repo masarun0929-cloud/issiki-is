@@ -3,6 +3,7 @@ import { $, fmtDate, formatNumber } from './utils.js';
 import { loadAll } from './data.js';
 import { CHANNELS, DEFAULT_CHANNEL } from './config.js';
 import { state } from './store.js';
+import { saveMessageCard } from './lib/message-card.js';
 import { collectDatasetIssues } from './domain-compat.js';
 
 initTheme();
@@ -1440,128 +1441,12 @@ function initYearEndCards() {
     `).join('');
   }
 
-  /** 1枚分を canvas に描いて PNG にする */
-  function drawCard(card) {
-    const W = 1080;
-    const PAD = 72;
-    const scale = 2;                      // 文字がぼやけないよう2倍で描く
-    const canvas = document.createElement('canvas');
-    const ctx = canvas.getContext('2d');
-
-    const FONT = '"Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif';
-    const lineChunks = [];
-
-    // 先に高さを測る
-    const measure = document.createElement('canvas').getContext('2d');
-    const wrap = (text, font, maxWidth) => {
-      measure.font = font;
-      const out = [];
-      let line = '';
-      for (const ch of [...text]) {
-        if (ch === '\n') { out.push(line); line = ''; continue; }
-        const next = line + ch;
-        if (measure.measureText(next).width > maxWidth && line) {
-          out.push(line);
-          line = ch;
-        } else {
-          line = next;
-        }
-      }
-      if (line) out.push(line);
-      return out;
-    };
-
-    const inner = W - PAD * 2;
-    const nameFont = `bold 46px ${FONT}`;
-    const songFont = `600 38px ${FONT}`;
-    const artistFont = `28px ${FONT}`;
-    const msgFont = `34px ${FONT}`;
-
-    let y = PAD;
-    lineChunks.push({ type: 'label', text: 'わたしのベストソング', font: `600 26px ${FONT}`, h: 40 });
-    y += 40;
-    for (const l of wrap(card.voterName || 'ななしさん', nameFont, inner)) {
-      lineChunks.push({ type: 'name', text: l, font: nameFont, h: 62 });
-      y += 62;
-    }
-    y += 16;
-    lineChunks.push({ type: 'gap', h: 16 });
-
-    card.songs.forEach((s, i) => {
-      for (const l of wrap(`${i + 1}. ${s.title}`, songFont, inner)) {
-        lineChunks.push({ type: 'song', text: l, font: songFont, h: 52 });
-        y += 52;
-      }
-      if (s.artist) {
-        for (const l of wrap(s.artist, artistFont, inner)) {
-          lineChunks.push({ type: 'artist', text: l, font: artistFont, h: 40 });
-          y += 40;
-        }
-      }
-      lineChunks.push({ type: 'gap', h: 12 });
-      y += 12;
-    });
-
-    if (card.message) {
-      lineChunks.push({ type: 'gap', h: 24 });
-      y += 24;
-      for (const l of wrap(card.message, msgFont, inner - 36)) {
-        lineChunks.push({ type: 'message', text: l, font: msgFont, h: 50 });
-        y += 50;
-      }
-    }
-    const contentH = y - PAD;
-    const H = Math.max(620, contentH + PAD * 2);
-
-    canvas.width = W * scale;
-    canvas.height = H * scale;
-    ctx.scale(scale, scale);
-
-    // 背景
-    const bg = ctx.createLinearGradient(0, 0, W, H);
-    bg.addColorStop(0, '#eaf7fd');
-    bg.addColorStop(1, '#ffffff');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, W, H);
-    ctx.fillStyle = '#37a6d9';
-    ctx.fillRect(0, 0, W, 12);
-
-    // 余白が大きいときは上下の真ん中に寄せる
-    let cy = Math.max(PAD, Math.round((H - contentH) / 2));
-    for (const chunk of lineChunks) {
-      if (chunk.type === 'gap') { cy += chunk.h; continue; }
-      ctx.font = chunk.font;
-      ctx.textBaseline = 'top';
-      if (chunk.type === 'label') ctx.fillStyle = '#5b9dba';
-      else if (chunk.type === 'name') ctx.fillStyle = '#17566f';
-      else if (chunk.type === 'song') ctx.fillStyle = '#123c4d';
-      else if (chunk.type === 'artist') ctx.fillStyle = '#6b8794';
-      else ctx.fillStyle = '#2d4752';
-      if (chunk.type === 'message') {
-        ctx.fillStyle = '#9ad3e8';
-        ctx.fillRect(PAD, cy, 6, chunk.h - 8);
-        ctx.fillStyle = '#2d4752';
-        ctx.fillText(chunk.text, PAD + 24, cy);
-      } else {
-        ctx.fillText(chunk.text, PAD, cy);
-      }
-      cy += chunk.h;
-    }
-    return canvas;
-  }
-
+  /** カードを PNG として保存する。描画は docs/js/lib/message-card.js に集約している */
   function save(card) {
-    const canvas = drawCard(card);
-    canvas.toBlob((blob) => {
-      if (!blob) return;
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      const safeName = (card.voterName || 'ななし').replace(/[\\/:*?"<>|]/g, '_').slice(0, 20);
-      a.href = url;
-      a.download = `bestsong_${card.phase}_${card.id}_${safeName}.png`;
-      a.click();
-      setTimeout(() => URL.revokeObjectURL(url), 2000);
-    }, 'image/png');
+    saveMessageCard(card, {
+      heading: card.phase === 'live' ? 'ライブ投票でえらんだ曲' : 'わたしのベストソング 2026',
+      prefix: `bestsong_${card.phase}`,
+    });
   }
 
   list.addEventListener('click', (e) => {
