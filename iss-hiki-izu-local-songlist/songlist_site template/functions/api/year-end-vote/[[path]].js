@@ -389,7 +389,8 @@ async function progress(env, request) {
     out[p] = {
       final: p === 'main' ? phase !== 'main' : phase === 'closed',
       ballots: await countBallots(env, p),
-      ranking: await rankingFor(env, p, 30),
+      // 上位だけではなく全曲。管理画面の results と揃える
+      ranking: await rankingFor(env, p),
     };
   }
   return out;

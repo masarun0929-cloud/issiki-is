@@ -658,25 +658,32 @@ let yevTimer = null;
 function renderYearEndVote(data) {
   const box = $('yev-results');
   const parts = [];
-  for (const [key, label] of [['main', '本投票'], ['live', '枠中のライブ投票']]) {
+  for (const [key, label, hint] of [
+    ['main', '本投票', '12/30 20:00 締切。リスナーさんにはまだ見せていません。'],
+    ['live', '枠中のライブ投票', '歌枠が始まってからの分です。こちらも公表は枠が終わってから。'],
+  ]) {
     const phase = data[key];
     if (!phase) continue;
-    const rows = phase.ranking?.length
-      ? `<table class="admin-table yev-table">
-          <thead><tr><th>順位</th><th>曲</th><th>票</th></tr></thead>
-          <tbody>
-            ${phase.ranking.map((r, i) => `<tr>
-              <td>${i + 1}</td>
-              <td>${escapeHtml(r.title)}<span class="yev-sub-count">${escapeHtml(r.artist || '')}</span></td>
-              <td>${r.votes}</td>
-            </tr>`).join('')}
-          </tbody>
-        </table>`
-      : '<p class="admin-note">まだ投票がありません。</p>';
-    parts.push(`<section class="streamer-phase">
-      <h3>${label}${phase.final ? 'の結果' : 'の途中経過'}<span class="yev-sub-count">${phase.ballots} 人が投票</span></h3>
-      ${rows}
-    </section>`);
+    const heading = `<h3 class="yev-sub">${label}${phase.final ? '（確定）' : '（途中経過）'}`
+      + `<span class="yev-sub-count">${phase.ballots} 人</span></h3>`;
+    if (!phase.ranking?.length) {
+      parts.push(`${heading}<p class="admin-note">${hint}<br>まだ投票がありません。</p>`);
+      continue;
+    }
+    const rows = phase.ranking.map((item) => `<tr>
+      <td class="yev-rank">${item.rank}</td>
+      <td>${escapeHtml(item.title)}</td>
+      <td class="yev-artist">${escapeHtml(item.artist || '')}</td>
+      <td class="yev-votes">${item.votes}</td>
+    </tr>`).join('');
+    parts.push(`${heading}
+      <p class="admin-note">${hint}（全 ${phase.ranking.length} 曲）</p>
+      <div class="yev-table-wrap">
+        <table class="yev-table">
+          <thead><tr><th>順位</th><th>曲名</th><th>アーティスト</th><th>票数</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>`);
   }
   box.innerHTML = parts.join('');
 }
