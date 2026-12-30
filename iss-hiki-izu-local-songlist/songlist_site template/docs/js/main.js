@@ -984,8 +984,9 @@ onRerenderNeeded(() => {
 
 /**
  * トップの企画バナー。
- * 公開中の企画があればそこへ向け、無ければそのまま（いまの年末投票を残す）。
+ * 公開中の企画があればそこへ向け、無ければそのまま（いまの年末投票の結果を残す）。
  * 企画基盤を入れる前から置いてあるバナーを壊さないよう、失敗しても何もしない。
+ * 年末投票の掲示を 1/8 で下ろす判定は index.html の先頭インラインスクリプト側にある。
  */
 async function refreshCampaignBanner() {
   const banner = document.getElementById('vote-banner');
@@ -996,6 +997,8 @@ async function refreshCampaignBanner() {
     const data = await res.json();
     const open = (data.campaigns || []).find((c) => c.open);
     if (!open) return;
+    // 新しい企画が始まったら、年末の掲示を下ろしたあとでもバナーを使う
+    document.body.classList.remove('year-end-over');
     banner.href = `event.html?c=${encodeURIComponent(open.slug)}`;
     const title = banner.querySelector('.vote-banner-title');
     const sub = banner.querySelector('.vote-banner-sub');

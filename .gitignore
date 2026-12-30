@@ -11,3 +11,6 @@ node_modules/
 *.log
 .dev.vars
 .dev.vars.*
+
+# 投票データのローカル保存（お名前やメッセージを含むので公開リポジトリには入れない）
+backup/
