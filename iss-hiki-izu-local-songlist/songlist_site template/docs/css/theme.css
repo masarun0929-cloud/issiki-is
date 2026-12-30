@@ -28,9 +28,9 @@
   --silver: #b8c9d4;
   --bronze: #d49a6a;
   --green-bg: #d8f5e0;
-  --green-text: #3a8553;
+  --green-text: #2f6e45;
   --orange-bg: #fde7d8;
-  --orange-text: #b56730;
+  --orange-text: #9c5526;
   --red: #e23939;
   --active-bg: linear-gradient(135deg, var(--primary-strong), color-mix(in srgb, var(--primary-strong) 72%, #062936 28%));
   --accent-active-bg: linear-gradient(135deg, var(--accent-strong), color-mix(in srgb, var(--accent-strong) 72%, #3a1028 28%));
