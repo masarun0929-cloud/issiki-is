@@ -706,6 +706,28 @@ async function loadYearEndVote() {
   }
 }
 
+const YEV_PHASE_NAMES = { main: '本投票', live: '枠中のライブ投票' };
+
+/**
+ * 届いた一言を、そのまま貼れるテキストにする。
+ * 画像だと中身を検索したり引用したりできないので、同じ内容を文字でも渡す。
+ */
+function yearEndCardsText(cards) {
+  const lines = [`年末ベストソング 一言メッセージ（${cards.length} 件）`, ''];
+  for (const card of cards) {
+    const phase = YEV_PHASE_NAMES[card.phase] || card.phase || '';
+    lines.push(`【${card.voterName || 'ななし'} さん】${phase}`);
+    for (const song of card.songs || []) {
+      lines.push(song.artist ? `・${song.title} / ${song.artist}` : `・${song.title}`);
+    }
+    lines.push('一言：');
+    // 改行入りの一言は、どこからどこまでが本文か分かるよう字下げする
+    for (const row of String(card.message || '').split('\n')) lines.push(`  ${row}`);
+    lines.push('');
+  }
+  return lines.join('\n');
+}
+
 /**
  * 一言を書いてくれた人のカードを読み込んで、PNG のまま並べる。
  * 画面では「お楽しみ」として、締切を過ぎるまで中身にも触れない。
@@ -723,6 +745,7 @@ async function loadYearEndCards() {
     if (!cards.length) {
       box.innerHTML = '';
       $('yev-cards-save-all').hidden = true;
+      $('yev-cards-text').hidden = true;
       status.textContent = 'まだ届いていません。';
       return;
     }
@@ -746,11 +769,14 @@ async function loadYearEndCards() {
       box.append(figure);
     }
     $('yev-cards-save-all').hidden = false;
+    $('yev-cards-text').hidden = false;
     status.textContent = `${cards.length} 件届いています。`;
   } catch (error) {
     state.yevCardsLoaded = false;
     box.innerHTML = '';
     $('yev-cards-save-all').hidden = true;
+    $('yev-cards-text').hidden = true;
+    $('yev-cards-textarea').hidden = true;
     status.textContent = error.message;
   }
 }
@@ -765,6 +791,24 @@ function initYearEndVote() {
     });
     $('yev-cards-status').textContent = `${(state.yevCards || []).length} 件を保存しています…`;
   });
+  $('yev-cards-text').addEventListener('click', async () => {
+    const cards = state.yevCards || [];
+    if (!cards.length) return;
+    const text = yearEndCardsText(cards);
+    // コピーが使えない場面もあるので、下に出して選べるようにもしておく
+    const area = $('yev-cards-textarea');
+    area.value = text;
+    area.hidden = false;
+    try {
+      await navigator.clipboard.writeText(text);
+      $('yev-cards-status').textContent = `${cards.length} 件をテキストでコピーしました。`;
+    } catch {
+      area.focus();
+      area.select();
+      $('yev-cards-status').textContent = 'コピーできなかったので、下の枠に出しました。選んでコピーしてください。';
+    }
+  });
+
   $('yev-auto').addEventListener('change', (e) => {
     clearInterval(yevTimer);
     if (!e.target.checked) return;
