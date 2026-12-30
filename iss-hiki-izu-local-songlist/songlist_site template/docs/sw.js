@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v22';
+const CACHE_VERSION = 'v23';
 const ASSET_CACHE = `isshiki-izu-assets-${CACHE_VERSION}`;
 const DATA_CACHE  = `isshiki-izu-data-${CACHE_VERSION}`;
 

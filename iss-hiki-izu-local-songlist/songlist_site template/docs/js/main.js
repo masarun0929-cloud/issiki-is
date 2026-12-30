@@ -381,13 +381,9 @@ function initMobileMenu() {
     setOpen(false);
     toggle.focus();
   };
+  // <button> なので Enter / Space は既定の click になる。キー処理は要らない
   toggle.addEventListener('click', (event) => {
     event.stopPropagation();
-    requestAnimationFrame(() => setOpen(checkbox.checked));
-  });
-  toggle.addEventListener('keydown', (event) => {
-    if (event.key !== 'Enter' && event.key !== ' ') return;
-    event.preventDefault();
     setOpen(!checkbox.checked);
   });
   checkbox.addEventListener('change', () => {

@@ -247,7 +247,9 @@
   min-width: 0;
 }
 .genre-tpct {
-  color: var(--gc);
+  /* ジャンル色そのままだと薄い背景に対してコントラスト比が 1.2〜3.0 しかない。
+     色味は残しつつ本文色を混ぜて濃くする。色の判別は左の丸が担っている */
+  color: color-mix(in srgb, var(--gc) 35%, var(--ink));
   font-size: 13px;
   font-weight: 800;
   line-height: 1.2;
@@ -2020,6 +2022,18 @@ body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
 .bar-list .bar-row.clickable { cursor: pointer; }
 .bar-list .bar-row.clickable:hover .bar-bar { filter: brightness(1.1); }
 .bar-list .bar-row.clickable:focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; border-radius: 4px; }
+/* 行そのものではなく曲名をボタンにしている。行を role="button" にすると
+   中のアーティスト名ボタンと入れ子になり、キーボードでも開けなかった */
+.bar-list .bar-label-title {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bar-list .bar-label-title:focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; border-radius: 4px; }
 .bar-list .bar-rank {
   font-weight: 700;
   font-size: 12px;

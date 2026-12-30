@@ -879,12 +879,22 @@ button.official-link {
   }
 
   body.sidebar-collapsed .db-sidebar-title,
+  /* display:none にすると読み上げからも消え、アイコンだけのボタンに名前が無くなる。
+     見た目は隠したまま、名前は残す */
   body.sidebar-collapsed .tab-btn span:not(.tab-icon),
   body.sidebar-collapsed .db-profile-text {
-    display: none;
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   body.sidebar-collapsed .tab-btn {
+    position: relative;
     justify-content: center;
     padding-inline: 0;
   }
@@ -6861,9 +6871,9 @@ body.has-sv-mini #yt-player-panel:hover .yt-mini-progress-wrap { height: 4px; }
   border: 1px solid var(--border);
   border-radius: 4px;
   background: var(--surface-3);
-  color: var(--ink-mute);
+  /* ink-mute + opacity .75 ではコントラスト比が 3.01 しかなかった */
+  color: var(--ink-soft);
   font-family: inherit;
-  opacity: 0.75;
 }
 
 /* モバイル: ブランド行の検索バーは非表示 → メニュー内で表示 */

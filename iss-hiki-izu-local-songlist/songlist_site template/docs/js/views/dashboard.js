@@ -238,10 +238,10 @@ function recentCardHtml(recent) {
 function topBarRow(s, i, max) {
   const pct = Math.round((s.count / max) * 100);
   return `
-    <div class="bar-row clickable" role="button" tabindex="0" data-songkey="${escapeHtml(s.key)}" data-songtitle="${escapeHtml(s.title)}" data-songartist="${escapeHtml(s.artist)}">
+    <div class="bar-row clickable" data-songkey="${escapeHtml(s.key)}" data-songtitle="${escapeHtml(s.title)}" data-songartist="${escapeHtml(s.artist)}">
       <div class="bar-rank">${i + 1}</div>
       <div class="bar-content">
-        <div class="bar-label">${escapeHtml(s.title)}${s.artist ? ` <span class="bar-label-sep">/</span> <button class="bar-label-artist artist-search-btn" type="button" data-artist-search="${escapeHtml(s.artist)}" title="このアーティストの曲を絞り込む">${escapeHtml(s.artist)}</button>` : ''}</div>
+        <div class="bar-label"><button class="bar-label-title" type="button" data-songkey="${escapeHtml(s.key)}">${escapeHtml(s.title)}</button>${s.artist ? ` <span class="bar-label-sep">/</span> <button class="bar-label-artist artist-search-btn" type="button" data-artist-search="${escapeHtml(s.artist)}" title="このアーティストの曲を絞り込む">${escapeHtml(s.artist)}</button>` : ''}</div>
         <div class="bar-bar" style="width:${pct}%;"></div>
       </div>
       <div class="bar-value">${s.count}</div>
