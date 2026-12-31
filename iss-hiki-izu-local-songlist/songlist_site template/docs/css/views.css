@@ -262,8 +262,6 @@
   font-feature-settings: var(--tnum);
 }
 
-
-
 /* Heatmap (calendar) */
 
 .heatmap-wrap {
@@ -464,10 +462,6 @@
   gap: 8px;
   margin: 10px 0 12px;
 }
-body[data-audience="listener"] #setlist-planner,
-body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
-  display: none !important;
-}
 .recommend-box {
   margin: 8px 0 12px;
 }
@@ -533,328 +527,215 @@ body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
   padding: 2px 8px;
   white-space: nowrap;
 }
-.setlist-planner {
-  margin: 10px 0 14px;
-  background: var(--surface);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 14px;
-  box-shadow: var(--shadow-sm);
+/* ── 配信者モードの選曲ボード ───────────────────────────
+   左で曲を探し、右に今日のセトリ。幅が狭い時は、タブで片方ずつ見せる */
+body[data-audience="singer"]:has(#panel-songs.active) :is(.vote-banner, .welcome-tip, .mobile-tab-nav, .page-top-toast, .site-footer) { display: none; }
+body[data-audience="singer"]:has(#panel-songs.active) main.container { padding-top: 8px; }
+body[data-audience="singer"]:has(#panel-songs.active) .panels { margin-top: 0; }
+@media (max-width: 1020px) {
+  body[data-audience="singer"]:has(#panel-songs.active) .tabs { display: none; }
 }
-.setlist-planner[hidden] { display: none; }
-.setlist-head {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 10px;
-}
-.setlist-head h3 {
-  font-size: 16px;
-  color: var(--ink);
-}
-.setlist-total {
-  color: var(--primary-strong);
-  font-size: 12px;
-  font-weight: 800;
-  background: var(--primary-soft);
-  border-radius: 999px;
-  padding: 4px 10px;
-  white-space: nowrap;
-}
-.setlist-theme {
-  width: 100%;
-  margin-bottom: 10px;
-}
-/* ── セトリ曲検索 ─────────────────── */
-.setlist-search-add {
-  margin-bottom: 8px;
-}
-.setlist-search-wrap {
-  position: relative;
-}
-.setlist-search-input {
-  width: 100%;
-}
-.setlist-search-dropdown {
-  position: absolute;
-  top: calc(100% + 4px);
-  left: 0;
-  right: 0;
-  background: var(--surface);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-sm);
-  box-shadow: 0 8px 24px rgba(0,0,0,0.14);
-  z-index: 200;
-  overflow: hidden;
-  max-height: 300px;
-  overflow-y: auto;
-}
-.setlist-dd-item {
+.board {
+  --board-top: calc(var(--songs-search-sticky-top, 56px) + 8px);
   display: grid;
-  grid-template-columns: 26px 1fr;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 10px;
-  cursor: pointer;
-  border-bottom: 1px solid var(--border-soft);
-  transition: background 0.1s;
+  grid-template: auto 1fr / minmax(0, 1fr) clamp(300px, 32%, 400px);
+  gap: 0 18px;
+  align-items: start;
+  scroll-margin-top: var(--board-top);
 }
-.setlist-dd-item:last-child { border-bottom: none; }
-.setlist-dd-item:hover,
-.setlist-dd-item.is-selected {
-  background: var(--surface-2);
-}
-.setlist-dd-icon,
-.setlist-dd-plus {
-  font-size: 14px;
-  text-align: center;
-  color: var(--ink-mute);
-}
-.setlist-dd-body { min-width: 0; }
-.setlist-dd-title {
-  font-size: 12.5px;
-  font-weight: 600;
-  color: var(--ink);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.setlist-dd-meta {
-  font-size: 11px;
-  color: var(--ink-soft);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.setlist-dd-new { background: var(--surface-2); }
-.setlist-dd-new .setlist-dd-title { color: var(--primary-strong); }
-.setlist-dd-new .setlist-dd-plus {
-  color: var(--primary-strong);
-  font-size: 18px;
-  font-weight: 700;
-}
-.setlist-custom-details {
-  margin-top: 6px;
-}
-.setlist-custom-details summary {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  color: var(--ink-soft);
-  padding: 5px 8px;
-  font-size: 11.5px;
-  font-weight: 600;
-  user-select: none;
-  list-style: none;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius-sm);
-  width: 100%;
-  box-sizing: border-box;
-  transition: background 0.1s, border-color 0.1s;
-}
-.setlist-custom-details summary:hover {
-  background: var(--surface-2);
-  border-color: var(--border-strong);
-  color: var(--ink);
-}
-.setlist-custom-details[open] summary {
-  border-style: solid;
-  border-color: var(--border-strong);
-  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  border-bottom: none;
-  background: var(--surface-2);
-}
-.setlist-custom-details[open] .setlist-custom-add {
-  border-top-left-radius: 0;
-  border-top-right-radius: 0;
-}
+.board-head { grid-column: 1; display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+.board-head h2 { font-size: 18px; color: var(--ink); }
+.board-total { color: var(--ink-soft); font-size: 13px; white-space: nowrap; }
+.board-head .btn { margin-left: auto; min-height: 36px; padding: 4px 14px; font-size: 12px; white-space: nowrap; }
+.board-tabs { display: none; }
+.board-songs { min-width: 0; }
+.board .songs-search-shell { grid-template-columns: minmax(0, 1fr) auto; background: var(--bg-1); margin-bottom: 0; }
 
-/* ── ドラッグハンドル ─────────────── */
-.setlist-planner .setlist-drag-handle {
-  cursor: grab;
-  color: var(--ink-mute);
-  font-size: 15px;
-  width: 28px;
-  height: 28px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  justify-self: center;
-  padding: 0;
-  touch-action: none;
-  user-select: none;
-  line-height: 1;
-  opacity: 0.6;
-  border-radius: 999px;
-  background: rgba(80, 180, 222, 0.08);
+.board-new { margin-bottom: 8px; }
+.board-new > button {
+  display: flex; align-items: center; gap: 8px; width: 100%; min-height: 42px; padding: 6px 12px;
+  border: 1px dashed var(--border-strong); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--primary-strong);
+  font: inherit; font-size: 13px; font-weight: 600; text-align: left; cursor: pointer;
 }
-.setlist-planner .setlist-drag-handle:hover {
-  opacity: 1;
-  color: var(--primary-strong);
-  background: var(--primary-soft);
-}
-.setlist-planner .setlist-drag-handle:active { cursor: grabbing; }
-
-/* 並び替え（マイリストと同じ transform 追従方式） */
-.setlist-planner .setlist-items.is-drag-active { user-select: none; }
-.setlist-planner .setlist-items.is-drag-active .setlist-item { transition: transform 0.15s ease; }
-.setlist-planner .setlist-item.is-dragging {
-  transition: none !important; /* ドラッグ中の行はポインタへ即時追従 */
-  position: relative;
-  z-index: 10;
-  background: var(--surface);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--primary);
-  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22);
-}
-
+.board-new > button span { min-width: 0; overflow-wrap: anywhere; }
+.board-new .ui-icon { flex: none; width: 16px; height: 16px; }
 .setlist-custom-add {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-  padding: 10px 10px 12px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  margin-top: 4px;
+  display: grid; grid-template-columns: 1fr 1fr 74px auto; gap: 7px; padding: 10px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
 }
-.setlist-custom-add .text-input {
-  width: 100%;
-  min-width: 0;
+.setlist-custom-add .text-input { width: 100%; min-width: 0; }
+
+.board-in { flex: none; padding: 1px 7px; border-radius: 6px; background: var(--primary-soft); color: var(--primary-strong); font-size: 11px; font-weight: 700; white-space: nowrap; }
+.board-in:empty { display: none; }
+/* コンパクト表示でも「＋ セトリ」は残す */
+.board .song-list.compact .song-key-line { display: flex; }
+/* 「＋ セトリ」は、どの行でも右端の同じ所 */
+.board .song-acts { display: flex; align-items: center; gap: 8px; }
+.board .setlist-add-btn { min-height: 40px; padding: 4px 14px; border-radius: 12px; font-size: 13px; }
+.board .song-copy-btn { width: 34px; height: 34px; }
+.board .songs-advanced summary::after { content: none; }
+@media (min-width: 861px) {
+  .board .song-row { grid-template-columns: 34px minmax(0, 1fr) 52px 116px auto; padding: 10px 12px; }
+  .board .song-list.compact .song-row { grid-template-columns: 34px minmax(0, 1fr) 52px auto; }
 }
-.setlist-custom-row2 {
-  display: flex;
-  gap: 6px;
-  align-items: center;
+@media (max-width: 1180px) and (min-width: 861px) {
+  .board .song-row { grid-template-columns: 26px minmax(0, 1fr) auto auto; }
+  .board .song-row .last .last-date { display: none; }
+  .board .song-row-side { display: grid; grid-column: 3; justify-items: end; gap: 4px; }
+  .board .song-row .last { margin: 0; }
+  .board .song-acts { grid-area: 1 / 2 / 3 / 3; margin-left: 6px; }
 }
-.setlist-custom-row2 .text-input {
-  flex: 1;
-  min-width: 0;
+
+/* ── 今日のセトリ ── */
+.setlist-planner {
+  grid-area: 1 / 2 / 3 / 3;
+  position: sticky; top: var(--board-top);
+  display: flex; flex-direction: column;
+  max-height: calc(100dvh - var(--board-top) - 12px); min-height: 260px;
+  padding: 14px; background: var(--surface);
+  border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm);
 }
-.setlist-custom-key-inp {
-  flex: 0 0 68px !important;
-  width: 68px;
-  text-align: center;
+.has-music-bar .setlist-planner { max-height: calc(100dvh - var(--board-top) - 84px); }
+.setlist-head { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.setlist-head h3 { font-size: 15px; color: var(--ink); }
+.setlist-total { color: var(--ink-soft); font-size: 12px; white-space: nowrap; }
+.setlist-menu { position: relative; margin-left: auto; }
+.setlist-menu summary {
+  display: grid; place-items: center; width: 40px; height: 36px; border-radius: 10px;
+  color: var(--ink-soft); font-size: 20px; line-height: 1; cursor: pointer; list-style: none;
 }
-.setlist-custom-add .btn {
-  flex: 0 0 auto;
-  min-height: 36px;
-  padding-inline: 16px;
-  white-space: nowrap;
+.setlist-menu summary::-webkit-details-marker { display: none; }
+.setlist-menu summary:hover, .setlist-menu[open] summary { background: var(--primary-soft); color: var(--primary-strong); }
+.setlist-menu-body {
+  position: absolute; z-index: 40; top: calc(100% + 4px); right: 0; width: 260px;
+  display: grid; gap: 4px; padding: 10px;
+  background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); box-shadow: var(--shadow);
 }
-.setlist-balance,
-.setlist-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  align-items: center;
-  margin-top: 10px;
+.setlist-menu-body .select-input, .setlist-menu-body .text-input { width: 100%; min-width: 0; font-size: 13px; }
+.setlist-menu-body button {
+  display: flex; align-items: center; gap: 9px; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 9px;
+  background: none; color: var(--ink); font: inherit; font-size: 13px; text-align: left; cursor: pointer;
 }
-.setlist-balance span,
-.setlist-message {
-  display: inline-flex;
-  align-items: center;
-  min-height: 24px;
-  padding: 2px 9px;
-  border-radius: 999px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--ink-soft);
-  font-size: 11px;
-  font-weight: 700;
+.setlist-menu-body button:hover { background: var(--primary-soft); }
+.setlist-menu-body .is-danger { color: var(--red); }
+.setlist-menu-body .ui-icon { width: 16px; height: 16px; }
+.setlist-balance { margin: 4px 0; padding: 0 4px; font-size: 11.5px; color: var(--ink-soft); }
+.setlist-balance:empty { display: none; }
+.setlist-message { margin: 0 0 6px; font-size: 12px; font-weight: 600; color: var(--primary-strong); overflow-wrap: anywhere; }
+.setlist-message:empty { display: none; }
+
+.obs-bar {
+  display: grid; grid-template-columns: 3fr 2fr 5fr; gap: 6px; margin-bottom: 8px; padding: 10px;
+  background: var(--primary-soft); border-radius: var(--radius-sm); font-size: 13px;
 }
-.setlist-message {
-  color: var(--accent-strong);
-  background: var(--accent-soft);
-  border-color: var(--accent);
+.obs-bar:empty { display: none; }
+.obs-main { display: contents; }
+.obs-now { grid-column: 1 / -1; display: flex; align-items: baseline; gap: 8px; min-width: 0; color: var(--ink); }
+.obs-now b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.obs-now small { flex: none; color: var(--ink-soft); }
+.obs-next {
+  grid-column: 2 / -1; grid-row: 2; display: grid; place-content: center; justify-items: center;
+  min-width: 0; min-height: 58px; padding: 6px 10px; border: 0; border-radius: 12px;
+  background: var(--primary-strong); color: var(--surface); font: inherit; cursor: pointer;
 }
-.setlist-items {
-  display: grid;
-  gap: 6px;
-  margin-top: 10px;
-}
-.setlist-empty {
-  color: var(--ink-mute);
-  font-size: 12px;
-  padding: 10px;
-  background: var(--surface-2);
-  border-radius: var(--radius-sm);
-}
+.obs-next b { flex: none; font-size: 16px; }
+.obs-next small { max-width: 100%; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 12.5px; }
+.obs-next small:empty { display: none; }
+.obs-next:disabled { opacity: .5; cursor: default; }
+.obs-bar .btn { justify-content: center; min-height: 38px; padding: 4px 6px; border-width: 1px; border-radius: 10px; font-size: 12px; white-space: nowrap; }
+.obs-bar #obs-back { grid-column: 1; grid-row: 2; }
+.obs-bar #obs-visible { grid-column: 1 / 3; }
+.obs-bar .obs-undo { grid-column: 1 / -1; white-space: normal; overflow-wrap: anywhere; }
+.obs-undo[hidden] { display: none; }
+.obs-note { grid-column: 1 / -1; margin: 0; font-size: 12px; color: var(--ink-soft); }
+.obs-note:empty { display: none; }
+
+.setlist-items { position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+.setlist-empty { padding: 26px 10px; text-align: center; color: var(--ink-mute); font-size: 13px; }
 .setlist-planner .setlist-item {
-  display: grid;
-  grid-template-columns: 28px 28px minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 8px;
-  padding: 8px;
-  background: var(--surface-2);
-  border: 1px solid var(--border-soft);
-  border-radius: var(--radius-sm);
-  transition: opacity 0.15s;
-  cursor: grab; /* PC: 行のどこからでもドラッグして並び替え（タッチはハンドルのみ） */
+  display: grid; grid-template-columns: 26px 24px minmax(0, 1fr) auto 36px; align-items: center; gap: 6px;
+  min-height: 46px; padding: 3px 2px; border-bottom: 1px solid var(--border-soft); cursor: grab;
 }
-.setlist-planner .setlist-item.is-dragging { cursor: grabbing; }
-/* 操作ボタンは通常カーソル */
-.setlist-planner .setlist-item .setlist-move button,
-.setlist-planner .setlist-item .setlist-copy-one { cursor: pointer; }
-.setlist-planner .setlist-no {
-  grid-column: 1;
-  grid-row: 1;
-  color: var(--primary-strong);
-  font-size: 12px;
-  font-weight: 800;
-  text-align: center;
+/* 「次に」が出ていない行でも、×の位置は変えない */
+.setlist-item .setlist-remove { grid-column: 5; }
+.setlist-soon { min-height: 32px; padding: 2px 9px; border: 1px solid var(--border); border-radius: 9px; background: none; color: var(--primary-strong); font: inherit; font-size: 11.5px; font-weight: 600; white-space: nowrap; cursor: pointer; }
+.setlist-soon:hover { background: var(--primary-soft); }
+.setlist-soon[hidden] { display: none; }
+.setlist-drag-handle, .setlist-remove {
+  display: grid; place-items: center; height: 38px; padding: 0; border: 0; border-radius: 9px;
+  background: none; color: var(--ink-mute); cursor: pointer;
 }
-.setlist-planner .setlist-info {
-  grid-column: 3;
-  grid-row: 1;
-  min-width: 0;
+.setlist-drag-handle { cursor: grab; touch-action: none; }
+.setlist-drag-handle:hover, .setlist-remove:hover { background: var(--primary-soft); color: var(--primary-strong); }
+.setlist-planner .setlist-item .ui-icon { width: 16px; height: 16px; }
+.setlist-no { text-align: center; color: var(--primary-strong); font-size: 12.5px; font-weight: 800; font-feature-settings: var(--tnum); }
+.setlist-info { min-width: 0; }
+.setlist-info strong, .setlist-info span { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.setlist-info strong { color: var(--ink); font-size: 13.5px; font-weight: 600; }
+.setlist-info span { color: var(--ink-mute); font-size: 11px; }
+.setlist-planner .is-obs-now { background: var(--primary-soft); border-radius: 9px; }
+.setlist-planner .is-obs-now strong { font-weight: 800; }
+.setlist-planner .is-obs-done .setlist-info { opacity: .6; }
+.setlist-planner .is-added { animation: board-added 1.2s ease-out; }
+@keyframes board-added { from { background: var(--accent-soft); } }
+.setlist-items.is-drag-active { user-select: none; }
+.setlist-items.is-drag-active .setlist-item { transition: transform .15s ease; }
+.setlist-planner .setlist-item.is-dragging {
+  position: relative; z-index: 10; transition: none; cursor: grabbing;
+  background: var(--surface); border-radius: 9px; box-shadow: 0 4px 16px rgba(0, 0, 0, .24);
 }
-.setlist-planner .setlist-drag-handle {
-  grid-column: 2;
-  grid-row: 1;
+
+/* 縦に低い画面：欄ごと送れるようにして、一覧がつぶれないようにする */
+@media (min-width: 861px) and (max-height: 560px) {
+  .setlist-planner { overflow-y: auto; }
+  .setlist-items { flex: none; overflow: visible; }
 }
-.setlist-planner .setlist-info strong,
-.setlist-planner .setlist-info span {
-  display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+
+@media (max-width: 860px) {
+  body[data-audience="singer"]:has(#panel-songs.active) { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  /* 上の固定欄はタブと検索だけにして、曲の見える所を広く取る */
+  body[data-audience="singer"]:has(#panel-songs.active) .topbar { position: relative; }
+  .board { --board-top: 0px; display: block; }
+  .board-head { margin-bottom: 8px; }
+  .board-tabs {
+    position: sticky; top: 0; z-index: 31; display: grid; grid-template-columns: 1fr 1fr;
+    margin: 0 -2px; background: var(--surface); border-bottom: 1px solid var(--border);
+  }
+  .board-tabs button { min-height: 46px; border: 0; background: none; color: var(--ink-soft); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer; }
+  .board-tabs [aria-pressed="true"] { color: var(--primary-strong); box-shadow: inset 0 -3px var(--primary-strong); }
+  .board .songs-search-shell { top: 46px; }
+  .board .song-acts { gap: 6px; margin-top: 6px; }
+  body[data-audience="singer"] .board .setlist-add-btn { min-height: 36px; padding: 4px 11px; font-size: 12.5px; }
+  body[data-audience="singer"] .board .song-copy-btn { width: 32px; height: 32px; }
+  .setlist-custom-add { grid-template-columns: 1fr 74px; }
+  .setlist-custom-add > :first-child { grid-column: 1 / -1; }
+  .setlist-custom-add .btn { grid-column: 1 / -1; justify-content: center; }
+
+  .board[data-pane="setlist"] .board-songs { display: none; }
+  .setlist-planner, .has-music-bar .setlist-planner { position: static; display: block; max-height: none; min-height: 0; padding: 10px 0; background: none; border: 0; box-shadow: none; }
+  .board[data-pane="songs"] .setlist-planner { padding: 0; }
+  .board[data-pane="songs"] .setlist-planner > :not(.obs-bar),
+  .board[data-pane="songs"] .obs-bar > :not(.obs-main) { display: none; }
+  .setlist-items { overflow: visible; }
+  .obs-bar { grid-template-columns: 1fr 1fr; padding: 0; background: none; }
+  .obs-bar #obs-visible { grid-column: auto; }
+  .board[data-pane="songs"] .obs-bar { margin: 0; }
+  /* 「次の曲へ」は、どちらのタブでも画面の下 */
+  .obs-main {
+    position: fixed; inset: auto 0 0; z-index: 60; display: grid; grid-template-columns: minmax(0, 1fr) 50px auto; align-items: center; gap: 8px;
+    padding: 10px 12px calc(10px + env(safe-area-inset-bottom)); background: var(--surface); border-top: 1px solid var(--border);
+  }
+  .has-music-bar .obs-main { bottom: 72px; }
+  .obs-now { grid-column: 1; display: block; }
+  .obs-now b { display: block; }
+  .obs-next { grid-column: 3; grid-row: 1; min-height: 50px; padding: 6px 18px; }
+  .obs-next b { font-size: 14.5px; }
+  .obs-next small { display: none; }
+  .obs-main #obs-back { grid-column: 2; grid-row: 1; min-height: 50px; font-size: 18px; }
+  .obs-main #obs-back span { display: none; }
 }
-.setlist-planner .setlist-info strong {
-  color: var(--ink);
-  font-size: 12.5px;
-}
-.setlist-planner .setlist-info span {
-  color: var(--ink-mute);
-  font-size: 11px;
-}
-.setlist-planner .setlist-move {
-  grid-column: 4;
-  grid-row: 1;
-  display: flex;
-  gap: 4px;
-}
-.setlist-planner .setlist-move button {
-  width: 26px;
-  height: 26px;
-  border: 1px solid var(--border);
-  border-radius: 50%;
-  background: var(--surface);
-  color: var(--ink-soft);
-  cursor: pointer;
-  font-weight: 800;
-}
-.setlist-planner .setlist-move button:hover {
-  border-color: var(--primary);
-  color: var(--primary-strong);
-}
-.setlist-planner .setlist-move .setlist-copy-one {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  color: var(--accent-strong);
-}
+
 .song-row {
   display: grid;
   grid-template-columns: 52px 1fr 90px 120px;
@@ -1429,58 +1310,6 @@ body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
   }
   .recommend-meta {
     justify-content: flex-start;
-  }
-  .setlist-head {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-  .setlist-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-  }
-  .setlist-actions .select-input {
-    grid-column: 1 / -1;
-    width: 100%;
-    height: 34px;
-  }
-  .setlist-actions .btn {
-    min-height: 32px;
-    justify-content: center;
-    padding: 5px 8px;
-    font-size: 11px;
-    white-space: nowrap;
-  }
-  .setlist-actions .setlist-message {
-    grid-column: 1 / -1;
-    justify-content: center;
-  }
-  .setlist-custom-add {
-    padding: 8px;
-    gap: 6px;
-  }
-  .setlist-custom-add .btn {
-    padding: 5px 10px;
-    font-size: 11px;
-  }
-  .setlist-custom-key-inp {
-    flex: 0 0 56px !important;
-    width: 56px;
-  }
-  .setlist-planner .setlist-item {
-    grid-template-columns: 24px 28px minmax(0, 1fr);
-  }
-  .setlist-planner .setlist-info {
-    grid-column: 3;
-  }
-  .setlist-planner .setlist-drag-handle {
-    grid-column: 2;
-  }
-  .setlist-planner .setlist-move {
-    grid-column: 3 / -1;
-    grid-row: 2;
   }
 }
 
@@ -2805,22 +2634,6 @@ body[data-audience="listener"] [data-mobile-panel-toggle="setlist"] {
 }
 
 /* === details の開閉矢印（SVGに統一） === */
-.setlist-custom-chevron {
-  display: inline-flex;
-  flex: none;
-  transform: rotate(-90deg);
-}
-.setlist-custom-chevron .ui-icon,
-.setlist-custom-trailing .ui-icon { width: 14px; height: 14px; }
-.setlist-custom-trailing {
-  display: inline-flex;
-  margin-left: auto;
-  color: var(--ink-mute);
-  transition: transform 0.2s;
-}
-.setlist-custom-details[open] .setlist-custom-trailing {
-  transform: rotate(90deg);
-}
 
 .timeline-chevron {
   position: absolute;

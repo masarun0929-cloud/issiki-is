@@ -1,0 +1,18 @@
+<obs-design name="一枚ガラス" group="ガラス・水・泡" width="460" height="620" min-height="540" max-height="900" color="#9fd8ff" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { display: flex; flex-direction: column; gap: 14px; padding: 30px 32px 24px; border-radius: 30px; overflow: hidden; color: #fff; text-shadow: 0 0 2px oklch(from var(--c) .3 .08 h), 0 0 3px oklch(from var(--c) .3 .08 h), 0 1px 6px oklch(from var(--c) .3 .08 h), 0 0 10px oklch(from var(--c) .3 .08 h); background: radial-gradient(ellipse 90px 2.500px at 90px 3px, #fff, transparent), radial-gradient(ellipse 2.500px 46px at 3px 54px, #fff, transparent), radial-gradient(ellipse 70px 2.500px at calc(100% - 74px) calc(100% - 3px), #fff, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe0, inset 2.500px 2.500px 0 -.5px #ffffffb0, inset 0 0 0 6px #ffffff0a, inset 0 0 0 7px #ffffff3a, inset 9px 0 7px -8px #7df4ffb0, inset -9px 0 7px -8px #ff9fe0b0, 0 6px 14px color-mix(in srgb, var(--deep) 18%, transparent); }
+.card::before { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, transparent 80%, #ffffff2c 80.200% 84%, transparent 84.200% 85.500%, #ffffff24 85.700% 86.500%, transparent 86.700%); }
+.card > * { position: relative; }
+.title { font-size: 38px; font-weight: 700; line-height: 1.3; }
+.bar { display: block; height: 3px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, #fff calc(var(--ratio) * 100%), #ffffff50 0); }
+.list { flex: 1; min-height: 0; } .list [data-list] { height: 100%; }
+.rows li { display: flex; gap: 14px; padding: 8px 0; font-size: 19px; }
+.rows i { opacity: .8; font-size: 15px; line-height: 27px; }
+.next { padding-top: 12px; border-top: 1px solid #ffffff80; font-size: 17px; }
+</style>
+<div class="card"><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p><i class="bar"></i></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

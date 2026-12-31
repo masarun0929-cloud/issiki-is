@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>セトリ操作</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="control.css">
+</head>
+<body>
+<form id="login" hidden>
+  <label class="field">合言葉（最初の1回だけ） <input id="token" type="password" autocomplete="current-password"></label>
+  <button type="submit">つなぐ</button>
+  <p id="login-status" class="hint" role="status"></p>
+</form>
+<main id="panel" hidden>
+<p id="trouble" class="trouble" role="alert" hidden></p>
+<section class="now">
+  <div class="now-head">
+    <div class="now-text">
+      <small id="now-info"></small>
+      <div id="now-title" class="now-title"></div>
+      <small id="now-artist"></small>
+    </div>
+    <button id="open-settings" type="button" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.2 14.2H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.17-2.8l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
+  </div>
+  <div class="row steer">
+    <button id="back" type="button">← 戻る</button>
+    <button id="next" class="next" type="button"><b></b><small></small></button>
+  </div>
+  <button id="visible" type="button"></button>
+  <button id="undo" class="undo" type="button" hidden></button>
+</section>
+
+<section class="add">
+  <input id="search" type="text" placeholder="曲名・アーティストで追加" aria-label="曲を検索して追加" autocomplete="off" spellcheck="false">
+  <div id="results"></div>
+</section>
+
+<ol id="list"></ol>
+
+</main>
+<p id="message" role="status"></p>
+<dialog id="settings" aria-labelledby="settings-title">
+  <header>
+    <h1 id="settings-title">設定</h1>
+    <div id="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="design">デザイン</button>
+      <button type="button" role="tab" data-tab="look">色と画像</button>
+      <button type="button" role="tab" data-tab="show">表示する内容</button>
+      <button type="button" role="tab" data-tab="songs">セトリ</button>
+      <button type="button" role="tab" data-tab="obs">OBSに入れる</button>
+    </div>
+    <button id="settings-close" type="button">閉じる</button>
+  </header>
+
+  <div class="page is-design" data-page="design" role="tabpanel">
+    <div class="filters">
+      <div id="kinds" class="chips" role="group" aria-label="種類"></div>
+      <div id="shapes" class="chips" role="group" aria-label="形"></div>
+    </div>
+    <div id="designs"></div>
+  </div>
+
+  <div class="page" data-page="look" role="tabpanel" hidden>
+    <section>
+      <h2>色</h2>
+      <div id="colors" role="group" aria-label="色"></div>
+    </section>
+    <section>
+      <h2>背景の濃さ <output id="alpha-out"></output></h2>
+      <input id="alpha" type="range" min="0" max="100" step="5" aria-label="背景の濃さ">
+      <div class="ends"><span>透明</span><span>濃い</span></div>
+    </section>
+    <button id="look-reset" type="button">色と濃さをおすすめに戻す</button>
+    <section>
+      <h2>画像</h2>
+      <p class="hint">絵のあるデザインで、ジャケットの代わりに出ます。配信のサムネなどを選べます。</p>
+      <input id="image" type="file" accept="image/*" aria-label="画像を選ぶ">
+      <button id="image-clear" type="button">画像を外す</button>
+    </section>
+  </div>
+
+  <div class="page" data-page="show" role="tabpanel" hidden>
+    <section>
+      <h2>出すもの</h2>
+      <label class="switch"><span>NEXT（次の曲）<small>オフにすると、残りの曲数も出なくなります</small></span><input data-opt="showNext" type="checkbox" role="switch"></label>
+      <label class="switch"><span>歌った曲の一覧<small>入りきらない時は、数秒止まってからゆっくり流れます</small></span><input data-opt="showSung" type="checkbox" role="switch"></label>
+      <label class="switch"><span>「○回目」<small>サイトの記録から、何回目に歌うかを出します</small></span><input data-opt="showCount" type="checkbox" role="switch"></label>
+      <label class="switch"><span>飾りの動き<small>星や魚などが動きます。少し重くなります</small></span><input data-opt="motion" type="checkbox" role="switch"></label>
+    </section>
+    <section>
+      <h2>曲の出し方</h2>
+      <div id="format" class="chips" role="group" aria-label="曲の出し方">
+        <button type="button" data-format="">デザインに合わせる</button>
+        <button type="button" data-format="title">曲名のみ</button>
+        <button type="button" data-format="both">曲名 / アーティスト名</button>
+        <button type="button" data-format="free">自由に決める</button>
+      </div>
+      <label id="template-box" class="field">「曲名」「アーティスト名」の所が、歌う曲に置き換わります <input id="template" type="text" maxlength="60" autocomplete="off"></label>
+    </section>
+  </div>
+
+  <div class="page" data-page="songs" role="tabpanel" hidden>
+    <section>
+      <h2>曲をまとめて追加</h2>
+      <textarea id="import-text" rows="5" aria-label="追加する曲" placeholder="サイトのセトリ共有URL、または「曲名 / アーティスト」を1行ずつ"></textarea>
+      <button id="import" type="button">セトリに追加</button>
+    </section>
+    <section>
+      <h2>歌った曲をコピー</h2>
+      <p class="hint">歌い終わった曲と、いまの曲を、1行に1曲ずつコピーします。</p>
+      <label class="switch"><span>歌い始めの時刻も入れる<small>タイムスタンプのコメントに使えます</small></span><input data-opt="stamp" type="checkbox" role="switch"></label>
+      <button id="copy" class="next" type="button">歌った曲をコピー</button>
+      <textarea id="log" rows="6" readonly hidden aria-label="歌った曲"></textarea>
+    </section>
+  </div>
+
+  <div class="page" data-page="obs" role="tabpanel" hidden>
+    <p id="seen" class="seen" role="status"></p>
+    <ol class="steps">
+      <li>OBSの「ソース」の「＋」から「ブラウザ」を選ぶ</li>
+      <li>「URL」に、これを貼る
+        <div class="row"><input id="view-url" type="text" readonly aria-label="OBSに貼るURL"><button id="copy-url" type="button">URLをコピー</button></div></li>
+      <li>大きさを <b id="setup-size"></b> にして「OK」を押す</li>
+    </ol>
+    <p class="hint">最初の1回だけです。デザインを替えてもURLは変わりません。このURLは、配信画面には映さないでください。</p>
+    <section class="auto">
+      <h2>大きさを自動で合わせる <small>しなくても使えます</small></h2>
+      <p>デザインを替えると、OBSの大きさも一緒に変わります。準備は1回だけです。OBSと同じパソコンで開いている時に使えます。</p>
+      <form id="obs-login">
+        <ol class="steps">
+          <li>OBSの「ツール」→「WebSocket サーバー設定」で「WebSocketサーバーを有効にする」にチェックを入れ、「適用」を押す</li>
+          <li>同じ画面の「接続情報を表示」を押し、「サーバーパスワード」の横の「コピー」を押す</li>
+          <li>ここに戻って、このボタンを押す
+            <button id="obs-paste" class="next" type="button">コピーしたパスワードでつなぐ</button></li>
+        </ol>
+        <details id="obs-by-hand"><summary>手で入れる・ポートを変えている</summary>
+          <div class="row"><input id="obs-password" type="password" autocomplete="off" placeholder="パスワード" aria-label="OBSのサーバーパスワード"><input id="obs-port" type="text" inputmode="numeric" value="4455" aria-label="ポート"><button type="submit">つなぐ</button></div>
+        </details>
+        <p class="hint">パスワードはこのブラウザだけに残り、サイトには送りません。</p>
+      </form>
+      <div id="obs-on" class="row" hidden><p class="seen is-on">自動で合わせます</p><button id="obs-fit" type="button">今すぐ合わせる</button><button id="obs-off" type="button">やめる</button></div>
+      <p id="obs-status" role="status"></p>
+    </section>
+  </div>
+
+  <aside>
+    <div id="stage"></div>
+    <div class="about">
+      <b id="pick-name"></b>
+      <p class="size">OBSの大きさ <span id="pick-size"></span></p>
+      <button id="use" class="next" type="button"></button>
+      <button id="pick-remove" type="button">このデザインを削除</button>
+      <label id="pack-box" class="field">自分のデザインを取り込む <input id="pack" type="file" accept=".html,text/html"></label>
+      <p id="settings-message" role="status"></p>
+    </div>
+  </aside>
+</dialog>
+<script type="module" src="control.js"></script>
+</body>
+</html>

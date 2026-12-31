@@ -1,0 +1,18 @@
+<obs-design name="水面の波紋" group="ガラス・水・泡" width="640" height="640" min-height="640" max-height="640" color="#7fd6ee" alpha="8">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-align: center; text-shadow: 0 0 2px oklch(from var(--c) .32 .08 h), 0 0 3px oklch(from var(--c) .32 .08 h), 0 1px 6px oklch(from var(--c) .32 .08 h), 0 0 10px oklch(from var(--c) .32 .08 h); }
+.water { position: absolute; inset: 0; background: radial-gradient(ellipse 50% 44% at 50% 40%, color-mix(in srgb, var(--mid) var(--alpha), transparent), color-mix(in srgb, var(--mid) var(--alpha), transparent) 55%, transparent); }
+.water svg { position: absolute; left: 0; top: 0; width: 640px; height: 640px; mask: linear-gradient(90deg, transparent, #000 16% 84%, transparent); }
+.now { position: absolute; left: 130px; right: 130px; top: 100px; height: 150px; display: grid; align-content: center; grid-template-columns: 100%; }
+.title { font-size: 44px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; left: 170px; right: 170px; top: 6px; justify-content: center; }
+.list { position: absolute; left: 110px; right: 110px; top: 292px; } .list [data-list] { height: 348px; }
+.rows li { height: 48px; display: flex; justify-content: center; align-items: center; gap: 12px; font-size: 20px; }
+.rows i { font-size: 14px; opacity: .85; }
+</style>
+<div class="card"><i class="water"><svg viewBox="0 0 640 640" fill="none" stroke="#fff"><ellipse cx="320" cy="176" rx="200" ry="92" stroke-width="3.4" opacity="0.95"/><ellipse cx="320" cy="180" rx="193" ry="88" stroke="var(--deep)" stroke-width="3" opacity="0.40"/><ellipse cx="320" cy="176" rx="244" ry="140" stroke-width="3.1" opacity="0.86"/><ellipse cx="320" cy="181" rx="237" ry="136" stroke="var(--deep)" stroke-width="3" opacity="0.36"/><ellipse cx="320" cy="176" rx="288" ry="188" stroke-width="2.8" opacity="0.77"/><ellipse cx="320" cy="182" rx="281" ry="184" stroke="var(--deep)" stroke-width="3" opacity="0.32"/><ellipse cx="320" cy="176" rx="332" ry="236" stroke-width="2.4" opacity="0.68"/><ellipse cx="320" cy="183" rx="325" ry="232" stroke="var(--deep)" stroke-width="3" opacity="0.28"/><ellipse cx="320" cy="176" rx="376" ry="284" stroke-width="2.1" opacity="0.59"/><ellipse cx="320" cy="184" rx="369" ry="280" stroke="var(--deep)" stroke-width="3" opacity="0.24"/><ellipse cx="320" cy="176" rx="420" ry="332" stroke-width="1.8" opacity="0.50"/><ellipse cx="320" cy="185" rx="413" ry="328" stroke="var(--deep)" stroke-width="3" opacity="0.20"/><ellipse cx="320" cy="176" rx="464" ry="380" stroke-width="1.5" opacity="0.41"/><ellipse cx="320" cy="186" rx="457" ry="376" stroke="var(--deep)" stroke-width="3" opacity="0.16"/><ellipse cx="320" cy="176" rx="508" ry="428" stroke-width="1.2" opacity="0.32"/><ellipse cx="320" cy="187" rx="501" ry="424" stroke="var(--deep)" stroke-width="3" opacity="0.12"/></svg></i><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="stack" data-size="7"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></div></div>
+</obs-design>

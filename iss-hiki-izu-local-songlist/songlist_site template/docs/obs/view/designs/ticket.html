@@ -1,0 +1,27 @@
+<obs-design name="ライブチケット" group="紙もの" width="720" height="470" min-height="450" max-height="560" color="#ff8fc4" alpha="97">
+<style>
+.card { color: #2a2833; --p: color-mix(in srgb, #fffdf8 var(--alpha), transparent); }
+.tk { position: absolute; inset: 0 0 auto; height: 226px; display: grid; grid-template-columns: 1fr 178px; filter: drop-shadow(0 4px 7px #0003); }
+.main { position: relative; min-width: 0; padding: 20px 30px 0 40px; background: linear-gradient(90deg, var(--deep) 18px, transparent 0), var(--p); border-radius: 12px 0 0 12px; mask: radial-gradient(circle at 100% 0, transparent 12px, #000 13px) 0 0 / 100% 51% no-repeat, radial-gradient(circle at 100% 100%, transparent 12px, #000 13px) 0 100% / 100% 50% no-repeat; }
+.stub { position: relative; min-width: 0; padding: 20px 18px; border-left: 3px dashed #b9b4c0; background: linear-gradient(var(--light), oklch(from var(--c) .88 .07 calc(h + 50))); border-radius: 0 12px 12px 0; mask: radial-gradient(circle at 0 0, transparent 12px, #000 13px) 0 0 / 100% 51% no-repeat, radial-gradient(circle at 0 100%, transparent 12px, #000 13px) 0 100% / 100% 50% no-repeat; }
+.tag { display: flex; justify-content: space-between; font-size: 14px; font-weight: 800; letter-spacing: .16em; color: var(--deep); }
+.title { margin-top: 6px; font-size: 46px; font-weight: 800; line-height: 1.25; }
+.seat { position: absolute; left: 40px; right: 30px; bottom: 18px; display: flex; gap: 28px; padding-top: 9px; border-top: 1.500px solid #cbc6d2; font-size: 13px; color: var(--sub); }
+.seat b { display: block; font-size: 21px; line-height: 1.2; color: #2a2833; }
+.stub small { font-weight: 800; letter-spacing: .16em; }
+.stub b { display: block; margin-top: 4px; font-size: 25px; }
+.stub i { position: absolute; left: 18px; right: 18px; bottom: 20px; height: 46px; background: repeating-linear-gradient(90deg, #2a2833 0 2px, transparent 0 5px, #2a2833 0 6px, transparent 0 11px, #2a2833 0 15px, transparent 0 18px); }
+.list { position: absolute; left: 0; right: 0; top: 244px; }
+.list [data-list] { height: 220px; }
+.rows li { position: absolute; left: calc(mod(var(--i), 3) * 242px); top: calc(round(down, var(--i) / 3) * 74px + 4px); width: 234px; height: 62px; padding: 6px 16px 0 40px; border-radius: 7px; background: var(--p); box-shadow: 0 2px 6px #0003; }
+.rows li:nth-child(odd) { transform: rotate(-.8deg); } .rows li:nth-child(3n) { transform: rotate(1deg); }
+.rows i { position: absolute; left: 0; top: 0; bottom: 0; width: 28px; display: grid; place-content: center; border-right: 2px dashed #b9b4c0; font-style: normal; font-weight: 800; font-size: 14px; color: var(--deep); }
+.rows b { display: block; font-size: 18px; }
+.rows small { display: block; font-size: 12.500px; color: var(--sub); }
+</style>
+<div class="card"><div class="tk"><div class="main"><div class="tag"><span>歌枠 LIVE TICKET</span></div><section data-part="now"><p class="title" data-text="title" data-fit=".6"></p><p data-text="artist" data-fit></p></section>
+   <div class="seat"><span>状態<b data-text="state" data-now="演奏中" data-next="まもなく"></b></span><span>歌った曲<b data-text="tally"></b></span><span data-part="now"><b data-text="count"></b></span></div></div>
+   <div class="stub"><div data-part="next"><small>NEXT</small><b data-text="next" data-fit=".6"></b></div><i></i></div></div>
+  <div class="list" data-part="list"><div data-list="stack" data-size="9"><template><li><i data-text="n"></i><b data-text="title" data-fit></b><small data-text="artist" data-fit=".88"></small></li></template></div></div>
+</div>
+</obs-design>

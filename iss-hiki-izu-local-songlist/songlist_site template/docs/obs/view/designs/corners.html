@@ -1,0 +1,24 @@
+<obs-design name="四隅に分ける（全画面）" group="画面全体" width="1920" height="1080" min-height="600" max-height="1200" color="#6fb7ff" alpha="90">
+<style>
+.card { color: var(--ink); --panel: color-mix(in srgb, #fbfaf6 var(--alpha), transparent); }
+.now, .next, .list { position: absolute; border: 3px solid color-mix(in srgb, var(--mid) 45%, transparent); border-radius: 22px; background: var(--panel); box-shadow: 0 4px 12px #0000001f; }
+.now { top: 40px; left: 40px; display: flex; align-items: center; gap: 28px; max-width: 900px; padding: 20px 34px 20px 20px; }
+.now img { flex: none; width: 256px; height: 144px; object-fit: cover; border-radius: 12px; }
+.now > div { min-width: 0; }
+.pill { width: fit-content; padding: 2px 18px; border: 3px solid var(--light); border-radius: 40px; color: var(--deep); font-size: 20px; font-weight: 700; }
+.title { font-size: 44px; font-weight: 700; }
+.sub { font-size: 25px; color: var(--sub); }
+.next { top: 40px; right: 40px; display: flex; align-items: center; gap: 16px; max-width: 760px; padding: 16px 34px; font-size: 34px; }
+.next span { color: var(--sub); }
+.next b { min-width: 0; }
+.list { left: 40px; right: 40px; bottom: 40px; padding: 16px 34px; font-size: 33px; }
+.rows li { flex: none; display: flex; align-items: center; gap: 14px; white-space: nowrap; }
+.rows li + li::before { content: ""; width: 10px; height: 10px; margin: 0 16px 0 30px; border-radius: 50%; background: var(--mid); }
+.rows i { font-style: normal; color: var(--sub); }
+</style>
+<div class="card">
+  <section class="now" data-part="now"><img data-img><div><div class="pill" data-text="state"></div><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></div></section>
+  <section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section>
+  <section class="list" data-part="list"><div data-list="across"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></section>
+</div>
+</obs-design>

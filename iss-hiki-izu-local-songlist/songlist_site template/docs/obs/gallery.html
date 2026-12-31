@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>セトリのデザイン見本</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" href="data:,">
+<style>
+  :root { color-scheme: dark; }
+  body { margin: 0; padding: 20px; background: #1d2430; color: #fff; font: 15px/1.6 "Yu Gothic UI", "Meiryo", sans-serif; }
+  h1 { margin: 0; font-size: 22px; }
+  h2 { margin: 28px 0 8px; font-size: 18px; }
+  h3 { margin: 0 0 4px; font-size: 15px; }
+  p { margin: 4px 0; }
+  a { color: #8ff0eb; }
+  .group { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+  /* 透け具合が分かるよう、明るい所と暗い所のある見本の背景を敷く */
+  .stage { padding: 12px; background: linear-gradient(160deg, #33498a 0 18%, #8474bd 45%, #efa9c4 72%, #ffe3c2); }
+  iframe { display: block; border: 0; color-scheme: normal; }
+</style>
+</head>
+<body>
+<h1>セトリのデザイン見本</h1>
+<p>デザインの見本です。<a href="./">操作画面</a>の「設定」から選べます。</p>
+<div id="list"></div>
+<script type="module">
+const list = await (await fetch('view/designs/list.json')).json();
+const make = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+// 見えている分だけ読み込む
+const seen = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.src = e.target.dataset.src; seen.unobserve(e.target); } }), { rootMargin: '300px' });
+for (const group of [...new Set(list.map(d => d.group))]) {
+  const row = make('div', { className: 'group' });
+  for (const d of list.filter(x => x.group === group)) {
+    const k = Math.min(1, 760 / d.width, 560 / d.height);
+    const frame = make('iframe', { title: d.name });
+    frame.dataset.src = `view/?demo&design=${d.id}`;
+    frame.style.cssText = `width:${d.width * k}px;height:${d.height * k}px`;
+    row.append(make('section', {}, make('h3', { textContent: d.name }), make('div', { className: 'stage' }, frame)));
+    seen.observe(frame);
+  }
+  document.getElementById('list').append(make('h2', { textContent: group }), row);
+}
+</script>
+</body>
+</html>

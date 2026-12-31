@@ -20,6 +20,7 @@ const STREAMER_ADMIN_ROUTES = [
   /^song-requests\/\d+$/,                  // 状態・票数の変更
   /^song-requests\/\d+\/delete$/,          // 削除
   /^songs\/search$/,                       // 読むだけ。もう歌った曲か確かめる用
+  /^obs-(state|file)$/,                    // OBS用セトリの操作
 ];
 
 function fail(message, status) {

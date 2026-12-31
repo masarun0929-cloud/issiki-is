@@ -1,0 +1,26 @@
+<obs-design name="CDの棚" group="ガジェット" width="760" height="440" min-height="430" max-height="520" color="#ff8fc4" alpha="100">
+<style>
+.card { color: #2c2a35; }
+.board { position: absolute; left: 0; right: 0; bottom: 0; height: 26px; border-radius: 5px; background: linear-gradient(#e9cfa9, #c59a68); opacity: var(--alpha); box-shadow: 0 6px 10px #0004, inset 0 2px 0 #fff8; }
+.now { position: absolute; left: 14px; bottom: 26px; width: 296px; }
+.case { position: relative; width: 296px; height: 296px; padding: 8px 8px 8px 26px; border-radius: 6px; background: linear-gradient(90deg, #ffffffd0 0 5%, #d6dde6c0 5% 7%, #ffffffa0 7%); box-shadow: 0 3px 11px #0005, inset 0 0 0 1.500px #fff; }
+.case img { width: 100%; height: 100%; object-fit: cover; }
+.case::after { content: ""; position: absolute; inset: 0; background: linear-gradient(115deg, #ffffff60 0 16%, transparent 16.500% 40%, #ffffff30 40.500% 47%, transparent 47.500%); }
+.cap { margin-bottom: 10px; padding: 7px 16px 9px; border-radius: 9px; background: #fffffff0; box-shadow: 0 2px 8px #0003; }
+.title { font-size: 29px; font-weight: 800; line-height: 1.25; }
+.sub { font-size: 15px; color: var(--sub); }
+.list { position: absolute; left: 330px; right: 8px; bottom: 26px; }
+.list [data-list] { height: 330px; }
+.rows li { width: 44px; margin-top: calc(330px - var(--h, 310px)); height: var(--h, 310px); display: flex; flex-direction: column; align-items: center; padding: 12px 0; border-radius: 3px; background: linear-gradient(90deg, #ffffff70, transparent 25% 80%, #00000022), var(--s); box-shadow: 0 0 3px #0005; color: #fff; }
+.rows li:nth-child(6n + 1) { --s: var(--deep); } .rows li:nth-child(6n + 2) { --s: #fdf6ec; color: #2c2a35; --h: 296px; } .rows li:nth-child(6n + 3) { --s: #394a78; } .rows li:nth-child(6n + 4) { --s: var(--light); color: #2c2a35; --h: 318px; } .rows li:nth-child(6n + 5) { --s: #2f8f8b; --h: 302px; } .rows li:nth-child(6n) { --s: #f4c95d; color: #2c2a35; }
+.rows b { flex: 1; min-height: 0; writing-mode: vertical-rl; overflow-x: visible; overflow-y: clip; margin: 0; padding: 0; font-size: 19px; }
+.rows i { font-style: normal; font-size: 13px; font-weight: 700; }
+.next { position: absolute; top: 0; right: 8px; display: flex; gap: 12px; max-width: 420px; padding: 9px 20px; border-radius: 5px; background: #ffe98f; box-shadow: 0 3px 7px #0003; transform: rotate(-1.200deg); }
+.next b { min-width: 0; }
+</style>
+<div class="card"><i class="board"></i>
+  <section class="now" data-part="now"><div class="cap"><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></div><div class="case"><img data-img></div></section>
+  <div class="list" data-part="list"><div data-list="path" data-size="9" data-gap="46" data-start="30" data-path="M-30 0H408"><template><li><b data-text="title" data-fit=".7"></b><i data-text="n"></i></li></template></div></div>
+  <section class="next" data-part="next"><span>つぎの1枚</span><b data-text="next" data-fit></b></section>
+</div>
+</obs-design>

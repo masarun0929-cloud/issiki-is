@@ -6,6 +6,8 @@
     "convert:local": "node tools/convert-local-csv.mjs",
     "d1:seed-sql": "node tools/generate-d1-songlist-sql.mjs",
     "generate:static": "node tools/generate_static_data.mjs",
+    "obs:designs": "node tools/obs-designs.mjs",
+    "test:obs": "node --test --test-timeout=15000 tests/obs-setlist.test.mjs tests/obs-server.test.mjs",
     "check": "node --check tools/convert-local-csv.mjs && node --check tools/generate-d1-songlist-sql.mjs && node --check tools/generate_static_data.mjs && node --check functions/api/data.js && node --check functions/api/song-requests/[[path]].js && node --check docs/js/views/requests.js && node --check functions/api/_lib/voter.js && node --check \"functions/api/year-end-vote/[[path]].js\" && node --check docs/js/vote.js && node --check functions/api/_lib/auth.js && node --check \"functions/api/campaigns/[[path]].js\" && node --check docs/js/event.js && node --check docs/js/streamer.js && node --check docs/js/lib/message-card.js"
   }
 }

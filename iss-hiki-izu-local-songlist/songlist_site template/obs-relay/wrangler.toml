@@ -1,0 +1,15 @@
+# OBS用セトリの中継役。サイト（Pages）の中には置けないので、これだけ別に公開する。
+# 公開した後、Pages 側に OBS_ROOM という名前でつなぐ（../wrangler.example.toml）。
+name = "issiki-obs-relay"
+main = "index.js"
+compatibility_date = "2026-05-23"
+workers_dev = false
+preview_urls = false
+
+[[durable_objects.bindings]]
+name = "OBS_ROOM"
+class_name = "ObsRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["ObsRoom"]

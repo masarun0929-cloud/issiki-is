@@ -1,0 +1,21 @@
+<obs-design name="渦巻銀河" group="宇宙・星" width="680" height="600" min-height="600" max-height="600" color="#c9a0ff" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-align: center; text-shadow: 0 0 2px #171436, 0 0 3px #171436, 0 1px 6px #171436, 0 0 10px #171436; }
+.g { position: absolute; left: -10px; top: 94px; width: 700px; }
+.now { position: absolute; left: 130px; right: 130px; top: 214px; height: 170px; display: grid; align-content: center; grid-template-columns: 100%; }
+.now::before { content: ""; position: absolute; inset: -10px 0; background: radial-gradient(closest-side, #171436b8 40%, transparent); }
+.now > * { position: relative; }
+.title { font-size: 48px; font-weight: 800; line-height: 1.25; }
+.list { position: absolute; inset: 0; } .list [data-list] { height: 100%; }
+.rows li { width: 208px; font-size: 19px; }
+.rows li::before { content: ""; display: block; width: 24px; height: 24px; margin: 0 auto 2px; background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+.rows li:nth-child(even)::before { width: 14px; height: 14px; margin: 5px auto; border-radius: 50%; clip-path: none; background: radial-gradient(circle at 32% 30%, #fff, var(--light) 50%, var(--deep)); }
+.next { position: absolute; left: 170px; right: 170px; top: 424px; justify-content: center; }
+.next span { color: var(--light); font-weight: 700; }
+</style>
+<div class="card"><img class="g" src="art/galaxy.webp" alt=""><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><div class="list" data-part="list"><div data-list="path" data-size="6" data-gap="184" data-start="92" data-path="M-20 120C100 6 372 6 492 120|M492 440C372 548 100 548 -20 440"><template><li><b data-text="title" data-fit></b></li></template></div></div><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

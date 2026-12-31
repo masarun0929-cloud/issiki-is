@@ -1,0 +1,26 @@
+<obs-design name="トーク画面" group="街と暮らし" width="420" height="700" min-height="560" max-height="980" color="#8fe08a" alpha="90">
+<style>
+.card { display: flex; flex-direction: column; overflow: hidden; border-radius: 26px; background: color-mix(in srgb, oklch(from var(--c) .9 min(c * .35, .05) calc(h + 70)) var(--alpha), transparent); color: #24262e; }
+.top { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 13px 22px; background: color-mix(in srgb, #fff var(--alpha), transparent); font-weight: 700; font-size: 18px; }
+.top span { font-size: 14px; color: var(--sub); }
+.list { flex: 0 1 auto; min-height: 0; display: flex; padding: 10px 18px 0; }
+.list [data-list] { flex: 1; }
+.rows li { position: relative; width: fit-content; max-width: 316px; margin: 0 0 9px 50px; padding: 8px 17px; border-radius: 19px; background: #fff; }
+.rows li::before { content: "♪"; position: absolute; left: -50px; top: 0; width: 38px; height: 38px; border-radius: 50%; background: var(--mid); color: #fff; text-align: center; line-height: 38px; font-size: 19px; }
+.rows li::after { content: ""; position: absolute; left: -7px; top: 9px; border: solid transparent; border-width: 5px 12px 9px 0; border-right-color: #fff; }
+.now { flex: none; align-self: flex-end; position: relative; width: 330px; margin: 10px 24px 14px 0; padding: 12px; border-radius: 21px; background: oklch(from var(--c) .86 min(c * 1.1, .14) h); }
+.now::after { content: ""; position: absolute; right: -9px; top: 13px; border: solid transparent; border-width: 5px 0 11px 14px; border-left-color: oklch(from var(--c) .86 min(c * 1.1, .14) h); }
+.now img { width: 100%; height: 130px; object-fit: cover; border-radius: 13px; }
+.title { margin-top: 7px; font-size: 27px; font-weight: 800; }
+.sub { font-size: 15px; }
+.next { flex: none; display: flex; align-items: center; gap: 10px; margin-top: auto; padding: 11px 18px; background: color-mix(in srgb, #fff var(--alpha), transparent); }
+.next div { flex: 1; min-width: 0; padding: 6px 17px; border-radius: 30px; background: #eef0f4; }
+.next small { flex: none; color: var(--sub); }
+.next svg { flex: none; width: 25px; color: var(--mid); }
+</style>
+<div class="card"><div class="top">歌枠トーク<span data-text="tally"></span></div>
+  <section class="list" data-part="list"><div data-list="scroll"><template><li><b data-text="title"></b></li></template></div></section>
+  <section class="now" data-part="now"><img data-img><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></section>
+  <section class="next" data-part="next"><small>つぎ</small><div data-text="next" data-fit></div><svg viewBox="0 0 24 24"><path fill="currentColor" d="M2 21 23 12 2 3v7l14 2-14 2z"/></svg></section>
+</div>
+</obs-design>

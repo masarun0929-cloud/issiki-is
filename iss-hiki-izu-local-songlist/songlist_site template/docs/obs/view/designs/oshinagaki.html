@@ -1,0 +1,26 @@
+<obs-design name="お品書き（縦書き）" group="和" width="820" height="440" min-height="430" max-height="520" color="#ff6b6b" alpha="97">
+<style>
+.card { color: #3a2a20; font-family: var(--mincho); }
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 18px; border-radius: 9px; background: linear-gradient(#8b5e3a, #5f3c22); box-shadow: 0 4px 8px #0004; }
+.now { position: absolute; right: 14px; top: 18px; width: 196px; height: 400px; display: flex; flex-direction: row-reverse; gap: 4px; padding: 26px 22px; background: linear-gradient(90deg, #0000000d, transparent 10% 90%, #0000000d), color-mix(in srgb, #fdf6e6 var(--alpha), transparent); border: 3px solid var(--deep); outline: 1.500px solid var(--deep); outline-offset: -9px; box-shadow: 0 5px 12px #0004; writing-mode: horizontal-tb; }
+.now > * { writing-mode: vertical-rl; max-height: 100%; }
+[data-fit] { overflow-x: visible; overflow-y: clip; padding: 0; margin: 0; }
+.title { height: 100%; font-size: 52px; font-weight: 700; line-height: 1.25; letter-spacing: .06em; }
+.sub { height: 100%; font-size: 19px; text-align: end; }
+.seal { position: absolute; left: 18px; top: 20px; padding: 7px 3px; border-radius: 6px; background: var(--deep); color: #fff; font-size: 17px; font-weight: 700; letter-spacing: .1em; }
+.list { position: absolute; left: 80px; right: 226px; top: 18px; }
+.no-now .list { right: 14px; }
+.list [data-list] { height: 400px; }
+.rows li { width: 56px; height: 350px; padding: 20px 0 14px; background: linear-gradient(90deg, #00000012, transparent 14% 86%, #00000012), color-mix(in srgb, #efd3a4 var(--alpha), transparent); border-radius: 3px; box-shadow: 0 4px 8px #0003; writing-mode: vertical-rl; display: flex; align-items: center; }
+.rows li:nth-child(even) { height: 334px; }
+.rows b { flex: 1; min-height: 0; font-size: 24px; letter-spacing: .08em; }
+.next { position: absolute; left: 6px; top: 18px; width: 60px; height: 390px; padding: 16px 0; background: var(--deep); color: #fff; border-radius: 3px; box-shadow: 0 4px 8px #0003; writing-mode: vertical-rl; display: flex; align-items: center; gap: 14px; }
+.next span { font-size: 16px; }
+.next b { flex: 1; min-height: 0; font-size: 22px; }
+</style>
+<div class="card"><i class="bar"></i>
+  <section class="now" data-part="now"><p class="title" data-text="title" data-fit=".55"></p><p class="sub" data-text="artist" data-fit></p><p class="seal" data-text="state" data-now="只今" data-next="次"></p></section>
+  <div class="list" data-part="list"><div data-list="path" data-size="8" data-gap="63" data-start="40" data-path="M498 0H-36"><template><li><b data-text="title" data-fit=".6"></b></li></template></div></div>
+  <section class="next" data-part="next"><span>お次は</span><b data-text="next" data-fit=".6"></b></section>
+</div>
+</obs-design>

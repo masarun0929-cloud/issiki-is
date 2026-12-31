@@ -1,0 +1,19 @@
+<obs-design name="月の満ち欠け" group="宇宙・星" width="640" height="680" min-height="680" max-height="680" color="#fff0b8" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; font-family: var(--mincho); text-shadow: 0 0 2px #171436, 0 0 3px #171436, 0 1px 6px #171436, 0 0 10px #171436; }
+.moon { position: absolute; left: 180px; top: 8px; width: 280px; height: 280px; border-radius: 50%; background: radial-gradient(circle at 30% 34%, #0000 11%, #b99f6a30 11.500% 0, #0000 0), radial-gradient(circle at 66% 28%, #a88f6240 0 9%, transparent 9.500%), radial-gradient(circle at 72% 68%, #a88f6238 0 13%, transparent 13.500%), radial-gradient(circle at 30% 70%, #a88f6234 0 8%, transparent 8.500%), radial-gradient(circle at 36% 32%, #fffdf0, var(--c) 60%, oklch(from var(--c) .78 .1 h)); box-shadow: 0 0 34px color-mix(in srgb, var(--c) 60%, transparent); }
+.now { position: absolute; left: 60px; right: 60px; top: 74px; height: 156px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; text-shadow: 0 0 2px #2a2350, 0 0 3px #2a2350, 0 1px 6px #2a2350, 0 0 10px #2a2350; text-shadow: 0 0 3px #2a2350, 0 0 6px #2a2350, 0 0 12px #2a2350, 0 0 18px #2a2350; }
+.title { font-size: 54px; font-weight: 700; line-height: 1.25; }
+.next { position: absolute; left: 120px; right: 120px; top: 302px; justify-content: center; }
+.list { position: absolute; left: 12px; right: 12px; top: 354px; } .list [data-list] { height: 326px; }
+.list::before { content: ""; position: absolute; left: 20px; right: 20px; top: 27px; border-top: 1px solid #ffffff90; }
+.rows li { --p: mod(var(--i), 8); flex: none; width: 77px; }
+.rows i { display: block; width: 54px; height: 54px; margin: 0 auto 12px; border-radius: 50%; background: radial-gradient(circle at calc(50% + (var(--p) - 3.5) * 27%) 50%, transparent 26px, transparent 26px), var(--c); box-shadow: 0 0 10px color-mix(in srgb, var(--c) 60%, transparent), inset calc((3.5 - var(--p)) * 13px) 0 0 0 #2a2350; }
+.rows b { writing-mode: vertical-rl; display: block; height: 250px; margin: 0 auto; padding: 0; overflow-x: visible; overflow-y: clip; font-size: 23px; }
+</style>
+<div class="card"><i class="moon"></i><section class="now" data-part="now"><p class="pill" data-text="state" data-now="今宵の歌" data-next="つぎの歌"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="across"><template><li><i></i><b data-text="title" data-fit=".6"></b></li></template></div></div></div>
+</obs-design>

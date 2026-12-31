@@ -1,0 +1,19 @@
+<obs-design name="水しぶきの輪" group="ガラス・水・泡" width="600" height="680" min-height="680" max-height="680" color="#59c6f2" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px oklch(from var(--c) .32 .09 h), 0 0 3px oklch(from var(--c) .32 .09 h), 0 1px 6px oklch(from var(--c) .32 .09 h), 0 0 10px oklch(from var(--c) .32 .09 h); }
+.ring { position: absolute; left: 60px; top: 0; width: 480px; }
+.now { position: absolute; left: 150px; right: 150px; top: 146px; height: 150px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; }
+.title { font-size: 44px; font-weight: 900; line-height: 1.2; }
+.next { position: absolute; left: 80px; right: 80px; top: 424px; justify-content: center; font-size: 18px; }
+.list { position: absolute; left: 10px; right: 10px; top: 470px; } .list [data-list] { height: 210px; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 12px; }
+.rows li { min-width: 0; display: flex; align-items: center; gap: 11px; padding: 7px 10px; border-bottom: 1.500px solid #ffffff90; font-size: 18px; }
+.rows li::before { content: ""; flex: none; width: 16px; height: 16px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: radial-gradient(circle at 60% 60%, #fff, #ffffff50 50%, #ffffffd0); box-shadow: 0 0 5px var(--deep); }
+.rows b { flex: 1; }
+</style>
+<div class="card"><img class="ring" src="art/splash.webp" alt=""><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

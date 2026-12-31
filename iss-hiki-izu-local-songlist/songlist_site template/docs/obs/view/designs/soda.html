@@ -1,0 +1,24 @@
+<obs-design name="クリームソーダ" group="ガラス・水・泡" width="460" height="760" min-height="760" max-height="760" color="#4fdca4" alpha="42">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px oklch(from var(--c) .32 .09 h), 0 0 3px oklch(from var(--c) .32 .09 h), 0 1px 6px oklch(from var(--c) .32 .09 h), 0 0 10px oklch(from var(--c) .32 .09 h); }
+.card > svg { position: absolute; left: 20px; top: 128px; width: 420px; filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--deep) 40%, transparent)); }
+.now { position: absolute; left: 6px; right: 6px; top: 0; text-align: center; }
+.title { font-size: 38px; font-weight: 800; line-height: 1.25; }
+.cnt { position: absolute; right: 0; top: 0; }
+.list { position: absolute; left: 94px; right: 74px; top: 324px; } .list [data-list] { height: 330px; }
+.rows li { display: flex; align-items: center; gap: 10px; padding: 7px 0; font-size: 19px; }
+.rows i { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; font-size: 13px; background: radial-gradient(circle at 32% 26%, #fff, #ffffff40 34%, #ffffff18 60%, #ffffffa0); }
+.next { position: absolute; left: 40px; right: 40px; bottom: 0; justify-content: center; }
+</style>
+<div class="card"><svg viewBox="0 0 420 580"><defs><linearGradient id="d" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="var(--light)" stop-opacity=".25"/><stop offset=".25" stop-color="var(--c)" stop-opacity="var(--o)"/><stop offset="1" stop-color="var(--deep)" stop-opacity=".62"/></linearGradient></defs>
+<path d="M300 92 344 0h40" fill="none" stroke="#fff" stroke-width="13" stroke-linejoin="round"/><path d="M300 92 344 0h40" fill="none" stroke="#ff9db5" stroke-width="13" stroke-dasharray="11 11"/>
+<circle cx="178" cy="98" r="66" fill="#fffaf0"/><path d="M112 104c-6 38 20 52 34 38 12 20 34 18 42 2 12 16 46 10 56-34z" fill="#fff3dc"/><path d="M140 70q18-24 44-24" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/><path d="M196 26q4-22 26-24" fill="none" stroke="#5a8f3c" stroke-width="4"/><circle cx="194" cy="38" r="17" fill="#e8334f"/><circle cx="188" cy="32" r="4.500" fill="#fff"/>
+<path style="--o:.4" d="M26 128h368l-34 400q-2 26-30 26H90q-28 0-30-26z" fill="url(#d)" opacity=".8"/>
+<g fill="#ffffff38" stroke="#ffffffc0" stroke-width="2"><rect x="58" y="136" width="66" height="58" rx="11" transform="rotate(-12 90 165)"/><rect x="290" y="134" width="62" height="58" rx="11" transform="rotate(15 320 160)"/><rect x="222" y="140" width="58" height="52" rx="10" transform="rotate(-6 250 165)"/></g>
+<path d="M10 100h400l-38 440q-3 34-38 34H86q-35 0-38-34z" fill="none" stroke="#ffffffe8" stroke-width="4"/><path d="M38 140 70 520M382 140l-10 116" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".75"/>
+<g fill="none" stroke="#fff" stroke-width="2" opacity=".8"><circle cx="92" cy="486" r="6"/><circle cx="336" cy="430" r="8"/><circle cx="348" cy="300" r="5"/><circle cx="328" cy="510" r="5"/><circle cx="82" cy="330" r="5"/></g></svg><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="n"></i><b data-text="title"></b></li></template></div></div><section class="next" data-part="next"><span>つぎは</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

@@ -1,0 +1,23 @@
+<obs-design name="宇宙船の窓" group="宇宙・星" width="520" height="760" min-height="700" max-height="900" color="#7fe0ff" alpha="100">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; }
+.frame { position: absolute; left: 50px; top: 0; width: 420px; height: 420px; border-radius: 50%; background: repeating-conic-gradient(from 8deg, #6d7690 0 3deg, transparent 0 30deg), conic-gradient(#f4f6fb, #a9b1c4, #e8ebf3, #8d96ab, #f4f6fb, #a4acc0, #f4f6fb); box-shadow: 0 10px 20px #0d123060, inset 0 0 0 3px #ffffff90; }
+.frame::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: linear-gradient(#c7cddb, #f1f3f8); box-shadow: inset 0 0 0 2px #8088a0; }
+.view { position: absolute; inset: 34px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 7px #2a3050, 0 0 0 9px #ffffff80; }
+.view img { width: 100%; height: 100%; object-fit: cover; }
+.view::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: linear-gradient(118deg, transparent 18%, #ffffff40 18.500% 27%, transparent 27.500% 31%, #ffffff28 31.500% 34%, transparent 34.500%), linear-gradient(transparent 40%, #0b1034b0 78%); box-shadow: inset 0 0 40px #0b1034; }
+.now { position: absolute; left: 116px; right: 116px; top: 212px; height: 136px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; text-shadow: 0 0 2px #0b1034, 0 0 3px #0b1034, 0 1px 6px #0b1034, 0 0 10px #0b1034; }
+.title { font-size: 40px; font-weight: 800; line-height: 1.25; }
+.list, .next { background: linear-gradient(#323a5e, #20264a); box-shadow: inset 0 0 0 2px #7682ad, 0 6px 14px #0d123060; }
+.next { position: absolute; z-index: 1; left: 90px; right: 90px; top: 404px; align-items: center; padding: 8px 22px; border-radius: 12px; }
+.next::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: #ffcf5c; box-shadow: 0 0 9px #ffcf5c; }
+.list { position: absolute; left: 0; right: 0; top: 436px; bottom: 4px; padding: 34px 26px 20px; border-radius: 26px 26px 40px 40px; }
+.list [data-list] { height: 100%; padding: 0 18px; border-radius: 12px; background: #0d1434; box-shadow: inset 0 0 0 1.500px #4a5684, inset 0 0 18px #000; }
+.rows { padding: 8px 0; } .rows li { display: flex; gap: 14px; padding: 6px 0; font-size: 18px; } .rows i { color: var(--c); font-weight: 700; }
+</style>
+<div class="card"><div class="frame"><div class="view"><img src="art/planet-rise.webp" alt=""></div></div><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

@@ -49,7 +49,6 @@ const FAVORITES_KEY = `${SITE.storagePrefix}-favorites-v1`;
  * @property {boolean} singerMode
  * @property {'all'|'keyed'|'classic'|'stale'|'rare'} singerPreset
  * @property {object} setlist
- * @property {boolean} setlistExpanded
  * @property {number} rankingLimit
  * @property {Set<string>} favorites
  * @property {boolean} favoritesFilter
@@ -95,7 +94,6 @@ const DEFAULT_IN_MEMORY = {
   singerMode: false,
   singerPreset: 'all',
   setlist: { theme: '', copyFormat: 'simple', items: [] },
-  setlistExpanded: false,
   rankingLimit: 50,
   rankingPeriod: 'all',
   rankingMonth: '',
@@ -275,8 +273,6 @@ export const state = {
   get setlist() { return get('setlist'); },
   set setlist(v) { set('setlist', v); },
 
-  get setlistExpanded() { return get('setlistExpanded'); },
-  set setlistExpanded(v) { set('setlistExpanded', v); },
 
   get rankingLimit() { return get('rankingLimit'); },
   set rankingLimit(v) { set('rankingLimit', v); },

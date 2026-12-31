@@ -1,0 +1,21 @@
+<obs-design name="流星群" group="宇宙・星" width="680" height="660" min-height="660" max-height="660" color="#8fc8ff" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px #171436, 0 0 3px #171436, 0 1px 6px #171436, 0 0 10px #171436; }
+.sky { position: absolute; left: 24px; right: 10px; top: 128px; transform: rotate(-11deg); }
+.now { position: relative; height: 126px; padding: 0 20px 0 74px; }
+.now::before { content: ""; position: absolute; left: -4px; top: 40px; width: 78px; height: 78px; background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+.now::after { content: ""; position: absolute; left: 24px; right: 0; top: 77px; height: 9px; border-radius: 9px; background: linear-gradient(90deg, #fff, var(--light) 30%, var(--mid) 60%, transparent); box-shadow: 0 0 14px color-mix(in srgb, var(--mid) 60%, transparent); }
+.title { font-size: 46px; font-weight: 800; line-height: 1.3; }
+.now .pill { line-height: 14px; } .now .sub { margin-top: 14px; font-size: 16px; } .now .cnt { position: absolute; right: 20px; top: -20px; }
+.list { margin-top: 34px; } .no-now .list { margin-top: 0; } .list [data-list] { height: 336px; }
+.rows li { position: absolute; left: calc(mod(var(--i) * 3, 5) * 26px + 8px); top: calc(var(--i) * 47px); width: 460px; padding: 0 10px 0 34px; font-size: 20px; }
+.rows li::before { content: ""; position: absolute; left: 0; bottom: -10px; width: 26px; height: 26px; background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+.rows li::after { content: ""; position: absolute; left: 13px; right: 0; bottom: 1px; height: 3px; border-radius: 3px; background: linear-gradient(90deg, #fff, var(--light) 35%, transparent); }
+.next { position: absolute; right: 6px; bottom: 4px; max-width: 400px; padding: 5px 22px; border-radius: 30px; background: color-mix(in srgb, #171436 62%, transparent); }
+</style>
+<div class="card"><div class="sky"><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><div class="list" data-part="list"><div data-list="stack" data-size="7"><template><li><b data-text="title" data-fit></b></li></template></div></div></div><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

@@ -1,0 +1,20 @@
+<obs-design name="天の川の湖" group="宇宙・星" width="460" height="720" min-height="720" max-height="720" color="#9fb4ff" alpha="100">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; border-radius: 16px; overflow: hidden; background: #171436; font-family: var(--mincho); text-shadow: 0 0 2px #171436, 0 0 3px #171436, 0 1px 6px #171436, 0 0 10px #171436; }
+.sky { position: absolute; left: 0; top: -8px; width: 100%; }
+.card::after { content: ""; position: absolute; inset: 14px; border: 1.500px solid #ffffff90; border-radius: 6px; }
+.now { position: absolute; right: 34px; top: 36px; height: 330px; display: flex; flex-direction: row-reverse; gap: 10px; }
+.now p { writing-mode: vertical-rl; padding: 0; margin: 0; overflow-x: visible; overflow-y: clip; max-height: 330px; }
+.title { font-size: 50px; font-weight: 700; line-height: 1.2; letter-spacing: .06em; }
+.now .sub { font-size: 18px; padding-top: 60px; } .now .cnt { position: absolute; right: 100%; top: 0; margin-right: 12px; padding: 0; }
+.list { position: absolute; left: 0; right: 0; bottom: 14px; padding: 46px 44px 56px; background: linear-gradient(transparent, #171436d0 50px); }
+.list [data-list] { height: 206px; }
+.rows li { display: flex; gap: 14px; padding: 5px 0; font-size: 19px; } .rows i { opacity: .8; }
+.next { position: absolute; z-index: 1; left: 44px; right: 44px; bottom: 34px; padding-top: 8px; border-top: 1px solid #ffffff80; }
+</style>
+<div class="card"><img class="sky" src="art/milkyway.webp" alt=""><section class="now" data-part="now"><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit=".6"></p><p class="sub cnt" data-text="count"></p></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div><section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

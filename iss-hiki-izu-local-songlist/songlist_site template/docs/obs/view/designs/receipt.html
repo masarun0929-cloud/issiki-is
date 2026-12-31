@@ -1,0 +1,31 @@
+<obs-design name="レシート" group="紙もの" width="380" height="640" min-height="480" max-height="1000" color="#ff6b6b" alpha="97">
+<style>
+.card { height: auto; max-height: 100%; display: flex; flex-direction: column; gap: 10px; padding: 26px 26px 28px; --p: color-mix(in srgb, #fdfcf8 var(--alpha), transparent); background: linear-gradient(90deg, #0000000d, transparent 6% 94%, #0000000d), var(--p); color: #33333b; font-family: "BIZ UDGothic", "MS Gothic", monospace;
+  mask: conic-gradient(from 135deg at 50% 0, #000 90deg, #0000 0) 0 0 / 14px 7px repeat-x, linear-gradient(#000 0 0) 0 7px / 100% calc(100% - 14px) no-repeat, conic-gradient(from -45deg at 50% 100%, #000 90deg, #0000 0) 0 100% / 14px 7px repeat-x; }
+.card > * { flex: none; }
+.shop { text-align: center; font-size: 14px; color: #60606b; }
+.shop b { display: block; font-size: 34px; line-height: 1.2; letter-spacing: .5em; text-indent: .5em; color: var(--deep); }
+.now { padding: 9px 0; border: dashed #60606b; border-width: 1.500px 0; }
+.now small { font-size: 14px; font-weight: 700; color: var(--deep); }
+.title { font-size: 29px; font-weight: 700; }
+.sub { font-size: 15px; color: #60606b; }
+.card > [data-list] { flex: 0 1 auto; }
+.rows li { display: flex; align-items: baseline; gap: 8px; padding: 3px 0; }
+.rows li i { font-style: normal; color: #60606b; }
+.rows li u { flex: 1; min-width: 14px; border-bottom: 1.500px dotted #9a9aa3; }
+.rows li em { flex: none; font-style: normal; font-size: 14px; }
+.total { display: flex; justify-content: space-between; align-items: baseline; padding-top: 7px; border-top: 1.500px dashed #60606b; font-weight: 700; }
+.total b { font-size: 29px; line-height: 1.2; }
+.next { display: flex; gap: 12px; padding: 6px 12px; border: 2px solid var(--deep); border-radius: 5px; color: var(--deep); }
+.next b { flex: 1; min-width: 0; }
+.code { height: 30px; margin: 2px 40px 0; background: repeating-linear-gradient(90deg, #33333b 0 2px, #0000 0 5px, #33333b 0 6px, #0000 0 11px, #33333b 0 15px, #0000 0 18px, #33333b 0 19px, #0000 0 23px); }
+</style>
+<div class="card">
+  <div class="shop"><b>歌枠</b>ご来場ありがとうございます</div>
+  <section class="now" data-part="now"><small data-text="state" data-now="★ ただいまの曲" data-next="★ つぎの曲"></small><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></section>
+  <div data-part="list" data-list="scroll"><template><li><i data-text="no"></i><span data-text="title"></span><u></u><em data-text="count"></em></li></template></div>
+  <div class="total">合計<b data-text="sung" data-after="曲"></b></div>
+  <section class="next" data-part="next"><span>次回</span><b data-text="next" data-fit></b></section>
+  <div class="code"></div>
+</div>
+</obs-design>

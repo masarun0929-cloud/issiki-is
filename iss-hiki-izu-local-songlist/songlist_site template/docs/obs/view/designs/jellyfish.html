@@ -1,0 +1,25 @@
+<obs-design name="くらげの灯り" group="海・水" width="520" height="700" min-height="660" max-height="800" color="#a99bff" alpha="60">
+<style>
+.card { color: #fff; text-shadow: 0 0 4px #1d1a52, 0 0 10px #1d1a52, 0 0 3px #1d1a52; }
+.card svg { position: absolute; left: 20px; top: 0; width: 480px; filter: drop-shadow(0 0 14px var(--light)); }
+.now { position: absolute; top: 58px; left: 84px; right: 84px; text-align: center; }
+.title { font-size: 40px; font-weight: 700; }
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { position: absolute; top: 236px; left: 90px; right: 90px; display: flex; justify-content: center; gap: 10px; }
+.next b { min-width: 0; }
+.next div { display: flex; gap: 10px; max-width: 100%; padding: 4px 20px; border-radius: 30px; background: var(--deep); box-shadow: inset 0 0 0 1.500px var(--light); }
+.list { position: absolute; left: 40px; top: 286px; }
+.list [data-list] { height: 400px; width: 440px; }
+.rows li { margin-top: calc(sin(var(--i) * 52deg) * 16px + 16px); }
+.rows li::before { content: ""; position: absolute; left: 50%; top: -74px; height: 74px; border-left: 2px solid color-mix(in srgb, var(--light) 80%, transparent); }
+.rows div { writing-mode: vertical-rl; display: flex; align-items: center; width: 46px; height: 330px; padding: 18px 0; border-radius: 26px; background: linear-gradient(color-mix(in srgb, var(--light) calc(var(--alpha) + 20%), transparent), color-mix(in srgb, var(--deep) var(--alpha), transparent) 60%, transparent); }
+.rows b { flex: 1; min-height: 0; overflow-x: visible; overflow-y: clip; padding: 0; margin: 0; font-size: 21px; }
+.is-moving .rows li { animation: bob 4s ease-in-out infinite; animation-delay: calc(var(--i) * -.6s); }
+</style>
+<div class="card">
+  <div class="list" data-part="list"><div data-list="path" data-size="8" data-gap="56" data-start="30" data-path="M-30 0H426"><template><li><div><b data-text="title" data-fit=".6"></b></div></li></template></div></div>
+  <svg viewBox="0 0 480 240"><defs><linearGradient id="b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".35" stop-color="var(--light)" stop-opacity=".85"/><stop offset="1" stop-color="var(--deep)" stop-opacity=".85"/></linearGradient></defs><path fill="url(#b)" d="M8 206C-10 90 100 4 240 4s250 86 232 202c-20 22-46 22-66 4-22 24-60 24-83 2-22 24-60 24-83 0-23 24-61 24-83 0-23 22-61 22-83-2-20 18-46 18-66-4z"/><path fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" d="M70 92c24-34 62-54 104-62"/></svg>
+  <section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p data-text="artist" data-fit></p><p data-text="count"></p></section>
+  <section class="next" data-part="next"><div><span>つぎ</span><b data-text="next" data-fit></b></div></section>
+</div>
+</obs-design>

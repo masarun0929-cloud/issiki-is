@@ -39,6 +39,13 @@ self.addEventListener('fetch', event => {
     return;
   }
 
+  // OBSに出すセトリ → 回線が切れていてもすぐ開けるよう、手元のものを先に返して裏で更新
+  // （表示ページと、そこから読むファイルだけ。操作画面はいつも最新を使う）
+  if (path.startsWith('/obs/view/') || (path.startsWith('/obs/') && request.referrer.includes('/obs/view/'))) {
+    event.respondWith(staleWhileRevalidate(request, ASSET_CACHE));
+    return;
+  }
+
   // JS/CSS はコード更新を確実に反映するため network-first（オフライン時のみキャッシュ）
   if (path.startsWith('/js/') || path.startsWith('/css/') || path.startsWith('/dist/')) {
     event.respondWith(networkFirst(request, ASSET_CACHE));

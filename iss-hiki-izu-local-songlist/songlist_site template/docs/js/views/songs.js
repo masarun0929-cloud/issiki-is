@@ -13,8 +13,7 @@ import {
   renderSetlistPlanner,
   handleSetlistAction,
   addCustomToSetlist,
-  toggleSetlistPlanner,
-  updateSetlistToggle,
+  showCurrentSong,
 } from './songs/setlist-planner.js';
 
 let searchInputEl, sortSelectEl, genreSelectEl, filterButtonsEl, genreChipsEl, listEl, countEl, moreBtnWrap;
@@ -52,26 +51,8 @@ function _setupInfinite(total) {
   _infiniteObserver.observe(sentinel);
 }
 
-export function renderSongs() {
-  _disconnectInfinite(); // タブ再描画時にリーク防止
-  initSetlistPlanner({
-    getCandidatePool: () => (currentFiltered.length ? currentFiltered : (state.data?.songs || [])),
-  });
-  loadSetlist();
-  restoreSetlistFromUrl();
-  ensureSongsTags(state.data?.songs || []);
-  const panel = $('#panel-songs');
-  panel.innerHTML = `
-    <div class="section-header">
-      <h2>${state.singerMode ? `${icon('mic')} 選曲ボード` : `${icon('music')} 全曲リスト`}</h2>
-      <span class="count-pill" id="songs-count">—</span>
-      ${state.singerMode
-        ? '<button class="btn ghost" type="button" data-audience-toggle data-tooltip="閲覧向けの表示に戻す" data-tooltip-pos="top">リスナー表示に戻す</button>'
-        : `<button class="btn primary" type="button" data-audience-toggle data-tooltip="キー確認・セトリ作成向けの表示に切り替える" data-tooltip-pos="top">${icon('mic')} 配信者モードで選曲</button>`}
-    </div>
-    <!-- 検索欄は絞り込みパネルの外に置く。
-         中に入れると、モバイルでパネルを閉じたときに検索欄まで消えてしまうため。 -->
-    <div class="songs-search-shell">
+function searchShellHtml() {
+  return `<div class="songs-search-shell">
       <div class="search-input-wrap">
         <span class="songs-search-icon" aria-hidden="true">${icon('search')}</span>
         <input id="songs-search" class="text-input songs-search-input" type="search" placeholder="曲名・アーティスト・雰囲気で検索" value="${escapeHtml(state.songsQuery)}">
@@ -79,8 +60,12 @@ export function renderSongs() {
         <div id="search-history-dropdown" class="search-history-dropdown" hidden></div>
       </div>
       <button class="songs-fav-toggle ${state.favoritesFilter ? 'is-active' : ''}" type="button" data-filter="favorites" aria-pressed="${state.favoritesFilter ? 'true' : 'false'}" aria-label="お気に入りだけ表示" data-tooltip="お気に入りだけ表示">${icon('heart')}</button>
-      ${state.singerMode ? '<button class="songs-setlist-mini btn primary" id="setlist-toggle-btn" type="button" aria-controls="setlist-planner" aria-expanded="' + (state.setlistExpanded ? 'true' : 'false') + '">' + (state.setlistExpanded ? 'セトリを閉じる' : 'セトリ制作') + '</button>' : ''}
-    </div>
+    </div>`;
+}
+
+/** 雰囲気のボタンと、折りたたみの絞り込み。リスナー用と配信者用で同じものを使う */
+function filterPanelHtml() {
+  return `
     <div id="songs-filter-panel" class="mobile-panel mobile-panel-filters is-open">
       <!-- 雰囲気サジェストチップ（常時表示・8種のみ） -->
       <div id="search-suggest" class="suggest-strip songs-suggest-strip" role="group" aria-label="雰囲気で素早く検索">
@@ -120,24 +105,135 @@ export function renderSongs() {
         <button class="btn ghost" data-filter="never">⚪ 未確認</button>
         ${state.singerMode ? '' : `<button class="btn ghost" id="recommend-btn" type="button">${icon('lightbulb')} おすすめ</button><button class="btn ghost" id="todays-song-btn" type="button">${icon('dice')} 今日の一曲</button>`}
       </div>
-      ${state.singerMode ? `
-        <div class="songs-tools">
-          <button class="btn ghost" data-singer-preset="keyed" type="button">キー確認済み</button>
-          <button class="btn ghost" data-singer-preset="classic" type="button">定番</button>
-          <button class="btn ghost" data-singer-preset="stale" type="button">久しぶり</button>
-          <button class="btn ghost" data-singer-preset="rare" type="button">レア</button>
-          <button class="btn ghost" data-singer-preset="chill" type="button">Chill</button>
-          <button class="btn ghost" data-singer-preset="energetic" type="button">激しい</button>
-          <button class="btn ghost" data-singer-preset="nostalgic" type="button">ノスタルジック</button>
-          <button class="btn ghost" id="compact-btn" type="button">表示: ${state.songsView === 'compact' ? 'コンパクト' : '詳細'}</button>
-          <button class="btn ghost" id="todays-song-btn" type="button">${icon('dice')} 今日の一曲</button>
-        </div>
-      ` : ''}
+      ${state.singerMode ? singerToolsHtml() : ''}
           <div class="genre-strip" id="songs-genre-chips">${genreChipsHtml()}</div>
         </div>
       </details>
+    </div>`;
+}
+
+/** 配信者モードだけの絞り込み */
+function singerToolsHtml() {
+  const presets = [
+    ...(state.data?.stats?.keyPublished ? [['keyed', 'キー確認済み']] : []),
+    ['classic', '定番'], ['stale', '久しぶり'], ['rare', 'レア'],
+    ['chill', 'Chill'], ['energetic', '激しい'], ['nostalgic', 'ノスタルジック'],
+  ];
+  return `
+        <div class="songs-tools">
+          ${presets.map(([id, label]) => `<button class="btn ghost" data-singer-preset="${id}" type="button">${label}</button>`).join('')}
+          <button class="btn ghost" id="compact-btn" type="button">表示: 詳細</button>
+          <button class="btn ghost" id="todays-song-btn" type="button">${icon('dice')} 今日の一曲</button>
+        </div>`;
+}
+
+/** 配信者モードの選曲ボード。左で曲を探し、右に今日のセトリ（スマホはタブで切り替え） */
+function boardHtml() {
+  return `
+    <div class="board" id="board" data-pane="${boardPane}">
+      <div class="board-head">
+        <h2>選曲ボード</h2>
+        <span class="board-total" id="songs-count">—</span>
+        <button class="btn ghost" type="button" data-audience-toggle>リスナー表示に戻す</button>
+      </div>
+      <div class="board-tabs" role="group" aria-label="表示の切り替え">
+        <button type="button" data-board-pane="songs">曲をさがす</button>
+        <button type="button" data-board-pane="setlist">今日のセトリ <span data-setlist-count></span></button>
+      </div>
+      <div class="board-songs">
+        ${searchShellHtml()}
+        ${filterPanelHtml()}
+        <div id="board-new" class="board-new" hidden></div>
+        <div id="todays-song-box" class="todays-song-box" hidden></div>
+        <div id="songs-list" class="song-list"></div>
+        <div class="timeline-controls" id="songs-more-wrap"></div>
+      </div>
+      <aside id="setlist-planner" class="setlist-planner" aria-label="今日のセトリ"></aside>
+    </div>`;
+}
+
+let boardPane = 'songs';   // スマホで開いているタブ
+
+function showBoardPane(pane) {
+  boardPane = pane;
+  const board = $('#board');
+  if (!board) return;
+  const changed = board.dataset.pane !== pane;
+  board.dataset.pane = pane;
+  for (const tab of board.querySelectorAll('[data-board-pane]')) tab.setAttribute('aria-pressed', String(tab.dataset.boardPane === pane));
+  if (!changed) return;
+  board.scrollIntoView({ block: 'start', behavior: 'instant' });
+  if (pane === 'setlist') showCurrentSong(true);
+}
+
+function initBoard(panel) {
+  showBoardPane(boardPane);
+  for (const tab of panel.querySelectorAll('[data-board-pane]')) tab.onclick = () => showBoardPane(tab.dataset.boardPane);
+}
+
+/** 探した言葉を、曲リストにない曲としてそのまま入れる欄 */
+function renderNewSong() {
+  const box = $('#board-new');
+  if (!box) return;
+  const q = state.songsQuery.trim();
+  // artist:〇〇 のような絞り込みの書き方は、曲名ではない
+  box.hidden = !q || /^[a-z]+:/i.test(q);
+  if (box.hidden || box.dataset.q === q) return;
+  box.dataset.q = q;
+  box.innerHTML = `<button type="button" data-new-song>${icon('plus')} <span>「${escapeHtml(q)}」を新しい曲として入れる</span></button>`;
+}
+
+function openNewSong() {
+  const box = $('#board-new');
+  box.innerHTML = `
+    <div class="setlist-custom-add">
+      <input id="setlist-custom-title" class="text-input" type="text" placeholder="曲名" aria-label="曲名" autocomplete="off" value="${escapeHtml(state.songsQuery.trim())}">
+      <input id="setlist-custom-artist" class="text-input" type="text" placeholder="アーティスト（なくてもOK）" aria-label="アーティスト" autocomplete="off">
+      <input id="setlist-custom-key" class="text-input" type="text" placeholder="キー" aria-label="キー" maxlength="5" autocomplete="off">
+      <button class="btn primary" type="button" data-new-song-add>入れる</button>
+    </div>`;
+  $('#setlist-custom-artist').focus();
+}
+
+/** 新しい曲を入れたら、検索を空にして次を探せるようにする */
+function addNewSong() {
+  if (!addCustomToSetlist()) return;
+  $('#board-new').dataset.q = '';
+  $('#songs-search-clear').click();
+  searchInputEl.blur();   // 選んだままだと検索の履歴が開いて、下のボタンが隠れる
+}
+
+/** 曲の一覧に「✓ 3曲目」の印を付ける。2回なら「✓ 3・9曲目」、もっと多ければ「✓ 3回」 */
+function markSetlistSongs(items) {
+  const at = new Map();
+  items.forEach((item, i) => at.set(item.key, [...(at.get(item.key) || []), i + 1]));
+  for (const mark of document.querySelectorAll('#songs-list [data-in-setlist]')) {
+    const places = at.get(mark.dataset.inSetlist);
+    mark.textContent = !places ? '' : places.length > 2 ? `✓ ${places.length}回` : `✓ ${places.join('・')}曲目`;
+  }
+}
+
+export function renderSongs() {
+  _disconnectInfinite(); // タブ再描画時にリーク防止
+  initSetlistPlanner({
+    getCandidatePool: () => (currentFiltered.length ? currentFiltered : (state.data?.songs || [])),
+    onItems: markSetlistSongs,
+  });
+  loadSetlist();
+  restoreSetlistFromUrl();
+  ensureSongsTags(state.data?.songs || []);
+  const panel = $('#panel-songs');
+  panel.innerHTML = state.singerMode ? boardHtml() : `
+    <div class="section-header">
+      <h2>${icon('music')} 全曲リスト</h2>
+      <span class="count-pill" id="songs-count">—</span>
+      <button class="btn primary" type="button" data-audience-toggle data-tooltip="キー確認・セトリ作成向けの表示に切り替える" data-tooltip-pos="top">${icon('mic')} 配信者モードで選曲</button>
     </div>
-    ${state.singerMode ? '<div id="setlist-planner" class="setlist-planner mobile-panel mobile-panel-setlist"></div>' : ''}
+    <!-- 検索欄は絞り込みパネルの外に置く。
+         中に入れると、モバイルでパネルを閉じたときに検索欄まで消えてしまうため。 -->
+    ${searchShellHtml()}
+    ${filterPanelHtml()}
+    <div id="recommend-box" class="recommend-box" hidden></div>
     <div id="todays-song-box" class="todays-song-box" hidden></div>
     <div id="songs-list" class="song-list"></div>
     <div class="timeline-controls" id="songs-more-wrap"></div>
@@ -282,11 +378,11 @@ export function renderSongs() {
       refresh();
     });
   }
+  if (state.singerMode) initBoard(panel);
   $('#compact-btn')?.addEventListener('click', () => {
     state.songsView = state.songsView === 'compact' ? 'comfortable' : 'compact';
     refresh();
   });
-  $('#setlist-toggle-btn')?.addEventListener('click', () => toggleSetlistPlanner());
   $('#recommend-btn')?.addEventListener('click', () => showRecommendation());
   $('#todays-song-btn')?.addEventListener('click', () => showTodaysSong());
   panel.onclick = (e) => {
@@ -361,6 +457,8 @@ export function renderSongs() {
       copySongLine(copySongBtn);
       return;
     }
+    if (e.target.closest('[data-new-song]')) { openNewSong(); return; }
+    if (e.target.closest('[data-new-song-add]')) { addNewSong(); return; }
     const artist = e.target.closest('[data-artist-search]');
     if (artist) {
       e.stopPropagation();
@@ -407,10 +505,10 @@ export function renderSongs() {
   };
   panel.onkeydown = (e) => {
     if (e.key !== 'Enter') return;
-    if (!e.target.closest('.setlist-custom-add') && !e.target.closest('.setlist-custom-details')) return;
-    if (e.target.tagName === 'BUTTON') return; // ボタンは通常動作
+    if (!e.target.closest('.setlist-custom-add')) return;
+    if (e.target.tagName === 'BUTTON' || e.isComposing) return; // ボタンは通常動作。変換の確定では入れない
     e.preventDefault();
-    addCustomToSetlist();
+    addNewSong();
   };
 
   refresh();
@@ -544,9 +642,12 @@ function refresh() {
   syncSearchClearButton();
   const { songs } = state.data;
   const genreFiltered = applyGenreFilter(songs, state.songsGenre, genreLabel);
-  const modeFiltered = applySingerMode(genreFiltered, {
+  const preset = state.singerPreset;
+  // 配信者モードでも、曲名を探した時と「最近」「未確認」などを選んだ時は、全部の曲から出す
+  const all = state.singerMode && preset === 'all' && (state.songsQuery.trim() || state.songsFilter !== 'all');
+  const modeFiltered = all ? genreFiltered : applySingerMode(genreFiltered, {
     singerMode: state.singerMode,
-    preset: state.singerPreset,
+    preset,
     keyPublished: state.data?.stats?.keyPublished,
   });
   const tagFiltered = applyTagFilter(modeFiltered, state.songsFilter);
@@ -563,21 +664,17 @@ function refresh() {
   currentFiltered = filtered;
 
   countEl.textContent = `${filtered.length} / ${songs.length}曲`;
+  if (state.singerMode) refreshBoard();
 
   if (!filtered.length) {
     listEl.innerHTML = `<div class="empty-state">該当する曲がありません 🐠</div>`;
     moreBtnWrap.innerHTML = '';
+    renderSetlistPlanner();
     return;
   }
 
   const limited = filtered.slice(0, state.songsLimit);
   listEl.classList.toggle('compact', state.songsView === 'compact');
-  for (const btn of document.querySelectorAll('[data-singer-preset]')) {
-    const active = state.singerMode && state.singerPreset === btn.dataset.singerPreset;
-    btn.classList.toggle('primary', active);
-    btn.classList.toggle('ghost', !active);
-  }
-  if ($('#compact-btn')) $('#compact-btn').textContent = `表示: ${state.songsView === 'compact' ? 'コンパクト' : '詳細'}`;
   listEl.innerHTML = limited.map(s => rowHtml(s, tokens)).join('');
   renderSetlistPlanner();
 
@@ -596,6 +693,18 @@ function refresh() {
     _disconnectInfinite();
     moreBtnWrap.innerHTML = '';
   }
+}
+
+/** 曲が1つも出ない時も、ボタンの色とセトリの欄は合わせておく */
+function refreshBoard() {
+  for (const btn of document.querySelectorAll('[data-singer-preset]')) {
+    const active = state.singerPreset === btn.dataset.singerPreset;
+    btn.classList.toggle('primary', active);
+    btn.classList.toggle('ghost', !active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  $('#compact-btn').textContent = `表示: ${state.songsView === 'compact' ? 'コンパクト' : '詳細'}`;
+  renderNewSong();
 }
 
 function showTodaysSong() {
@@ -693,18 +802,19 @@ function rowHtml(song, tokens) {
     <div class="song-row" data-songkey="${escapeHtml(song.key)}" data-songtitle="${escapeHtml(song.title)}" data-songartist="${escapeHtml(song.artist)}" title="クリックで曲詳細を表示">
       <div class="rank ${rankClass}">${song.rank}</div>
       <div class="info">
-        <div class="title song-title-line"><span class="song-title-text">${titleHtml}</span><button class="fav-btn ${favActive ? 'is-active' : ''}" type="button" data-fav-toggle="${escapeHtml(song.key)}" aria-label="お気に入り" aria-pressed="${favActive ? 'true' : 'false'}" data-tooltip="お気に入り">${icon('heart')}</button></div>
+        <div class="title song-title-line"><span class="song-title-text">${titleHtml}</span>${state.singerMode ? `<span class="board-in" data-in-setlist="${escapeHtml(song.key)}"></span>` : ''}<button class="fav-btn ${favActive ? 'is-active' : ''}" type="button" data-fav-toggle="${escapeHtml(song.key)}" aria-label="お気に入り" aria-pressed="${favActive ? 'true' : 'false'}" data-tooltip="お気に入り">${icon('heart')}</button></div>
         <button class="artist artist-search-btn" type="button" data-artist-search="${escapeHtml(song.artist)}">${artistHtml}</button>
         <div class="song-meta-line">
           <span class="genre-badge">${escapeHtml(genreLabel(song))}</span>
           ${tagBadges(song)}
           ${reasons.map(reason => `<span class="match-badge">${escapeHtml(reason)}一致</span>`).join('')}
         </div>
-        ${keyHtml(song)}
+        ${state.singerMode ? songKeysHtml(song) : ''}
       </div>
       <div class="song-row-side">
         <div class="count">${song.count}<small>回</small></div>
         <div class="last">${lastHtml}</div>
+        ${state.singerMode ? songActionsHtml(song) : ''}
       </div>
     </div>
   `;
@@ -721,19 +831,18 @@ function tagBadges(song) {
   `).join('');
 }
 
-function keyHtml(song) {
-  if (!state.singerMode) return '';
-  const addButton = `<button class="setlist-add-btn" type="button" data-setlist-action="add" data-songkey="${escapeHtml(song.key)}">${icon('plus')} セトリ</button>`;
-  const copyButton = `<button class="song-copy-btn" type="button" data-song-copy data-songkey="${escapeHtml(song.key)}" aria-label="${escapeHtml(song.title)}をコピー" data-tooltip="曲名 / アーティストをコピー">${icon('copy')}</button>`;
-  if (!state.data?.stats?.keyPublished) {
-    return `<div class="song-key-line song-key-actions">${addButton}${copyButton}</div>`;
-  }
+/** 配信者モードの行だけに付く、参考キー */
+function songKeysHtml(song) {
+  if (!state.data?.stats?.keyPublished) return '';
   const keys = String(song.displayKey || '').split(',').map(k => k.trim()).filter(Boolean);
-  if (!keys.length) {
-    return `<div class="song-key-line song-key-actions"><span class="song-key-empty">キー未登録</span>${addButton}${copyButton}</div>`;
-  }
   const badges = keys.map(k => `<button type="button" class="song-key-badge" data-tooltip="配信で使われた参考キー"><span>キー</span><strong>${escapeHtml(k)}</strong></button>`).join('');
-  return `<div class="song-key-line song-key-actions">${badges}${addButton}${copyButton}</div>`;
+  return `<div class="song-key-line song-key-actions">${badges || '<span class="song-key-empty">キー未登録</span>'}</div>`;
+}
+
+/** 配信者モードの行だけに付く「＋ セトリ」と曲名のコピー。どの行でも同じ右端に置く */
+function songActionsHtml(song) {
+  const key = escapeHtml(song.key);
+  return `<div class="song-acts"><button class="song-copy-btn" type="button" data-song-copy data-songkey="${key}" aria-label="${escapeHtml(song.title)}をコピー" data-tooltip="曲名 / アーティストをコピー">${icon('copy')}</button><button class="setlist-add-btn" type="button" data-setlist-action="add" data-songkey="${key}" aria-label="${escapeHtml(song.title)}をセトリに入れる">${icon('plus')} セトリ</button></div>`;
 }
 
 function songCopyText(song) {
@@ -781,7 +890,7 @@ function restoreCopiedSongButton(button) {
   }
 }
 
-async function copySongLine(button) {
+export async function copySongLine(button) {
   const song = (state.data?.songs || []).find(item => item.key === button.dataset.songkey);
   const text = songCopyText(song);
   if (!text) return;

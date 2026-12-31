@@ -1,0 +1,25 @@
+<obs-design name="オーロラの光柱" group="空・虹" width="760" height="460" min-height="440" max-height="560" color="#8fe08a" alpha="80">
+<style>
+.card { color: #fff; font-family: var(--mincho); text-shadow: 0 0 4px #0c2b45, 0 0 9px #0c2b45, 0 0 3px #0c2b45; }
+.list { position: absolute; right: 0; top: 0; left: 0; }
+.list [data-list] { height: 330px; }
+.rows li { position: absolute; top: calc(sin(var(--i) * 40deg) * 14px + 14px); writing-mode: vertical-rl; display: flex; align-items: center; width: 78px; height: 300px; padding: 22px 0 10px; }
+.rows li::before { content: ""; position: absolute; inset: 0; opacity: var(--alpha);
+  background: linear-gradient(90deg, transparent, oklch(from var(--c) .8 .13 calc(h + var(--i) * 18)) 50%, transparent); mask: linear-gradient(transparent, #000 18% 55%, #0009 82%, transparent); }
+.rows b { position: relative; flex: 1; min-height: 0; overflow-x: visible; overflow-y: clip; margin: 0; padding: 0; font-size: 23px; letter-spacing: .06em; }
+.now { position: absolute; left: 34px; right: 230px; bottom: 12px; }
+.now::before { content: ""; position: absolute; inset: -34px -60px -12px -34px; background: radial-gradient(closest-side, color-mix(in srgb, #0c2b45 calc(var(--alpha) - 20%), transparent) 20%, transparent); }
+.now > * { position: relative; }
+.title { font-size: 48px; font-weight: 700; line-height: 1.25; }
+.meta > [data-fit] { min-width: 0; }
+.meta { display: flex; gap: 14px; font-size: 18px; }
+.next { position: absolute; right: 0; bottom: 8px; width: 216px; text-align: right; }
+.next small { display: block; color: var(--light); font-size: 15px; }
+.next b { display: block; font-size: 19px; }
+</style>
+<div class="card">
+  <div class="list" data-part="list"><div data-list="path" data-size="9" data-gap="84" data-start="42" data-path="M724 0H-116"><template><li><b data-text="title" data-fit=".6"></b></li></template></div></div>
+  <section class="now" data-part="now"><p class="title" data-text="title" data-fit></p><div class="meta"><span data-text="artist" data-fit></span><span data-text="count"></span></div></section>
+  <section class="next" data-part="next"><small>つぎの曲</small><b data-text="next" data-fit></b></section>
+</div>
+</obs-design>

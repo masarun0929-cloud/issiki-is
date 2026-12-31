@@ -15,7 +15,7 @@ database_id = "replace_with_cloudflare_d1_database_id"
 #               年末投票の集計API(/api/year-end-vote/results)にも必要。
 #               未設定だと管理APIは全て 503 を返す（事故防止のため素通りさせない）。
 # STREAMER_TOKEN 配信者用(streamer.html)。曲リクエストの返事と、
-#               企画(投票・アンケート)の作成・集計にだけ通る。
+#               企画(投票・アンケート)の作成・集計、OBS用セトリの操作にだけ通る。
 #               歌枠の編集・削除や静的データ生成には通らない(401)。
 #               ADMIN_TOKEN とは別の値にすること。
 # VOTE_SALT     投票者ハッシュのソルト。未設定でも動くが、設定すると
@@ -24,3 +24,10 @@ database_id = "replace_with_cloudflare_d1_database_id"
 #               例: 2027-01-12T23:59:59+09:00
 #               未設定なら締切なしで受付し続ける。過ぎると投票は 403 になり、
 #               特設ページは「受付は終了しました」と表示する。
+
+# ── OBS用セトリの中継役 ──
+# 先に obs-relay/ を公開してから、ここでつなぐ（dashboard なら Settings > Bindings > Durable Object）。
+[[durable_objects.bindings]]
+name = "OBS_ROOM"
+class_name = "ObsRoom"
+script_name = "issiki-obs-relay"

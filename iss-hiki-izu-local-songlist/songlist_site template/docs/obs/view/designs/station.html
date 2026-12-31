@@ -1,0 +1,25 @@
+<obs-design name="駅名標" group="街と暮らし" width="760" height="470" min-height="470" max-height="560" color="#6fb7ff" alpha="98">
+<style>
+.card { color: #24262e; }
+.sign { position: absolute; inset: 0 0 auto; height: 232px; border: 5px solid #9aa3ad; border-radius: 8px; background: color-mix(in srgb, #fff var(--alpha), transparent); box-shadow: 0 5px 12px #0003; text-align: center; }
+.now { position: absolute; inset: 12px 110px auto; }
+.pill { font-size: 15px; font-weight: 700; color: var(--sub); }
+.title { font-size: 50px; font-weight: 800; line-height: 1.25; }
+.no { position: absolute; left: 22px; top: 20px; display: grid; place-content: center; width: 66px; height: 66px; border: 5px solid var(--deep); border-radius: 13px; font-size: 25px; font-weight: 800; line-height: 1; }
+.line { position: absolute; left: 0; right: 0; bottom: 48px; height: 28px; background: var(--deep); }
+.line::after { content: ""; position: absolute; left: 50%; top: 0; width: 28px; height: 28px; margin-left: -14px; background: #ffd34d; }
+.side { position: absolute; bottom: 9px; width: 330px; font-size: 21px; font-weight: 700; }
+.prev { left: 22px; text-align: left; } .next { right: 22px; text-align: right; }
+.map { position: absolute; left: 0; right: 0; top: 250px; padding: 10px 24px 0; border-radius: 8px; background: color-mix(in srgb, #fff var(--alpha), transparent); box-shadow: 0 5px 12px #0003; }
+.map [data-list] { height: 200px; }
+.map::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 9px; background: var(--deep); }
+.rows li { width: 64px; }
+.rows li::before { content: ""; display: block; position: relative; width: 23px; height: 23px; margin: 4px auto 7px; border: 5px solid var(--deep); border-radius: 50%; background: #fff; }
+.rows b { display: block; writing-mode: vertical-rl; height: 160px; margin: 0 auto; padding: 0; width: 30px; line-height: 30px; font-size: 18px; overflow-x: visible; overflow-y: clip; }
+</style>
+<div class="card"><div class="sign"><div class="no" data-text="sung"></div>
+   <section class="now" data-part="now"><p class="pill" data-text="state" data-now="ただいまの曲" data-next="まもなくの曲"></p><p class="title" data-text="title" data-fit=".6"></p><p data-text="artist" data-fit></p><p data-text="count"></p></section>
+   <i class="line"></i><div class="side prev" data-text="prev" data-before="◀ " data-fit></div><div data-part="next"><div class="side next" data-text="next" data-after=" ▶" data-fit></div></div></div>
+  <section class="map" data-part="list"><div data-list="path" data-size="10" data-gap="72" data-start="24" data-path="M-24 0H672"><template><li><b data-text="title" data-fit=".7"></b></li></template></div></section>
+</div>
+</obs-design>

@@ -1,0 +1,20 @@
+<obs-design name="ブラックホール" group="宇宙・星" width="760" height="640" min-height="640" max-height="640" color="#ffb070" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px #1a0d14, 0 0 3px #1a0d14, 0 1px 6px #1a0d14, 0 0 10px #1a0d14; }
+.hole { position: absolute; left: 0; top: 0; width: 760px; }
+.now { position: absolute; left: 252px; width: 226px; top: 74px; height: 180px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; }
+.now::before { content: ""; position: absolute; left: 50%; top: 50%; width: 236px; height: 236px; transform: translate(-50%, -50%); border-radius: 50%; background: radial-gradient(closest-side, #120910 82%, transparent); }
+.now > * { position: relative; }
+.title { font-size: 38px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; right: 10px; top: 330px; width: 330px; justify-content: flex-end; } .next span { color: var(--c); font-weight: 700; }
+.list { position: absolute; left: 0; right: 0; top: 376px; } .list [data-list] { height: 264px; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; }
+.rows li { --o: mod(var(--i), 2); min-width: 0; min-height: 52px; display: flex; align-items: center; gap: 13px; padding: 6px 24px; border-radius: 27px; font-size: 20px; background: linear-gradient(90deg, #1a0d14c8, #1a0d1480) padding-box, linear-gradient(calc(90deg + var(--o) * 180deg), transparent, var(--c) 60%, #fff2d8) border-box; border: 2.500px solid transparent; }
+.rows i { color: var(--c); font-weight: 700; } .rows b { flex: 1; }
+</style>
+<div class="card"><img class="hole" src="art/black-hole.webp" alt=""><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".5"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

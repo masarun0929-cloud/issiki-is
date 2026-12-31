@@ -1,4 +1,5 @@
 import { assertAdminAccess } from '../_lib/auth.js';
+import { readState, save, viewKey } from '../_lib/obs-state.js';
 
 function normalize(value) {
   return String(value == null ? '' : value).trim().replace(/\s+/g, ' ').normalize('NFKC');
@@ -315,6 +316,24 @@ async function addStream(env, input) {
   }
 
   return { streamId: stream.id, channel: channel.code, streamedOn, songCount: insertedSongs.length, songs: insertedSongs };
+}
+
+// ── OBS用セトリ（中身は _lib/obs-state.js） ──────────────────────────────────
+
+function badRequest(message) {
+  const error = new Error(message);
+  error.status = 400;
+  return error;
+}
+
+async function openObsState(env) {
+  return { ...await readState(env), key: await viewKey(env) };
+}
+
+async function saveObs(env, path, input) {
+  const result = await save(env, path, input);
+  if (!result) throw badRequest('保存できない内容です');
+  return result;
 }
 
 async function addLiveEvent(env, input) {
@@ -930,6 +949,9 @@ async function route(request, env, path) {
   if (request.method === 'POST' && streamUpdateMatch) return updateStreamInfo(env, Number(streamUpdateMatch[1]), await readJson(request));
   if (request.method === 'POST' && path === 'preview-stream') return { songs: await previewStream(env, await readJson(request)) };
   if (request.method === 'POST' && path === 'streams') return addStream(env, await readJson(request));
+  if (request.method === 'GET' && path === 'obs-state') return openObsState(env);
+  if (request.method === 'POST' && path === 'obs-state') return saveObs(env, '/state', await readJson(request));
+  if (request.method === 'POST' && path === 'obs-file') return saveObs(env, '/file', await readJson(request));
   if (request.method === 'POST' && path === 'live-events') return addLiveEvent(env, await readJson(request));
   if (request.method === 'POST' && path === 'songs/metadata') return saveSongMetadata(env, await readJson(request));
   if (request.method === 'POST' && path === 'key-reference/import-csv') return importKeyReferenceCsv(env, await readJson(request));

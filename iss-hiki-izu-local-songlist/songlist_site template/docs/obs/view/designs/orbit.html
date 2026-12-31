@@ -1,0 +1,28 @@
+<obs-design name="惑星の軌道" group="宇宙・星" width="520" height="640" min-height="600" max-height="760" color="#a99bff" alpha="0">
+<style>
+.card { color: #fff; text-shadow: 0 0 4px var(--night), 0 0 10px var(--night), 0 0 3px var(--night); }
+.planet { position: absolute; left: -190px; top: 170px; width: 380px; filter: drop-shadow(0 0 26px var(--light)); }
+.is-moving .planet { animation: spin 160s linear infinite; }
+.path { position: absolute; left: -240px; top: 120px; width: 480px; height: 480px; border: 2px solid #ffffffb0; border-radius: 50%; box-shadow: 0 0 10px var(--light), inset 0 0 10px var(--light); }
+.path::after { content: ""; position: absolute; inset: -26px; border: 1.500px dashed #ffffff80; border-radius: 50%; }
+.space { position: absolute; inset: -30px 0; mask: linear-gradient(90deg, transparent, #000 90px); }
+.space > * { margin-top: 30px; }
+.now { position: absolute; top: 6px; left: 26px; right: 10px; }
+.pill { font-size: 14px; font-weight: 700; letter-spacing: .24em; color: var(--light); }
+.title { font-size: 44px; font-weight: 800; line-height: 1.25; }
+.sub { font-size: 17px; }
+.list { position: absolute; inset: 160px 0 0 0; height: 400px; }
+.rows li { width: 268px; display: flex; align-items: center; gap: 12px; transform: translate(-13px, -50%); font-size: 20px; }
+.rows li::before { content: ""; flex: none; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 32% 30%, #fff, var(--light) 45%, var(--deep)); box-shadow: 0 0 12px var(--light); }
+.rows li:nth-child(3n + 2)::before { width: 18px; height: 18px; margin: 0 4px; filter: hue-rotate(80deg); }
+.rows li:nth-child(3n)::before { filter: hue-rotate(-60deg); }
+.rows b { flex: 1; min-width: 0; }
+.next { position: absolute; right: 6px; bottom: 0; display: flex; gap: 12px; max-width: 420px; padding: 5px 20px; border: 1.500px solid #ffffffa0; border-radius: 30px; background: color-mix(in srgb, var(--night) 60%, transparent); }
+.next b { min-width: 0; }
+</style>
+<div class="card"><div class="space"><img class="planet" src="art/planet-violet.webp" alt=""><i class="path"></i></div>
+  <section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></section>
+  <div class="list" data-part="list"><div data-list="path" data-size="7" data-gap="61" data-start="42" data-path="M133 0A240 240 0 0 1 133 400"><template><li><b data-text="title" data-fit></b></li></template></div></div>
+  <section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section>
+</div>
+</obs-design>

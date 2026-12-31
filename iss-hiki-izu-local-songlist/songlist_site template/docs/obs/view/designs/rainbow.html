@@ -1,0 +1,24 @@
+<obs-design name="七色のリボン" group="空・虹" width="500" height="640" min-height="620" max-height="740" color="#6fb7ff" alpha="92">
+<style>
+.card { color: #3a3a55; }
+.arch { position: absolute; top: 0; left: 0; width: 500px; opacity: var(--alpha); }
+.now { position: absolute; top: 116px; left: 88px; right: 88px; text-align: center; color: #fff; text-shadow: 0 0 4px #45568f, 0 0 9px #45568f, 0 0 3px #45568f; }
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .16em; }
+.title { font-size: 36px; font-weight: 800; }
+.next { position: absolute; top: 246px; left: 60px; right: 60px; display: flex; justify-content: center; align-items: center; gap: 10px; }
+.next div { display: flex; gap: 10px; max-width: 100%; padding: 5px 20px; border-radius: 30px; background: color-mix(in srgb, #fff var(--alpha), transparent); box-shadow: 0 2px 6px #45568f40; }
+.next span { color: #7383c2; font-weight: 700; }
+.next b { min-width: 0; }
+.list { position: absolute; left: 0; top: 302px; }
+.list [data-list] { height: 336px; width: 500px; }
+.rows li { position: absolute; top: calc(var(--i) * 47px); left: 0; right: calc(var(--i) * 12px); display: flex; align-items: center; gap: 14px; height: 41px; padding: 0 44px 0 22px; background: color-mix(in srgb, var(--r) var(--alpha), transparent); clip-path: polygon(0 0, 100% 0, calc(100% - 20px) 50%, 100% 100%, 0 100%); font-size: 19px; }
+.rows li:nth-child(1) { --r: #ffb3bd; } .rows li:nth-child(2) { --r: #ffcfa3; } .rows li:nth-child(3) { --r: #fff0a3; } .rows li:nth-child(4) { --r: #c0efb4; } .rows li:nth-child(5) { --r: #a9e3f7; } .rows li:nth-child(6) { --r: #b4c6ff; } .rows li:nth-child(7) { --r: #dcbcff; }
+.rows i { flex: none; width: 27px; font-style: normal; font-weight: 800; color: #fff; text-shadow: 0 0 2px #0005, 0 0 4px #0003; }
+.rows b { flex: 1; min-width: 0; }
+</style>
+<div class="card"><svg class="arch" viewBox="0 0 500 250" fill="none" stroke-width="12"><path stroke="#ffb3bd" d="M18 246a232 232 0 0 1 464 0"/><path stroke="#ffcfa3" d="M30 246a220 220 0 0 1 440 0"/><path stroke="#fff0a3" d="M42 246a208 208 0 0 1 416 0"/><path stroke="#c0efb4" d="M54 246a196 196 0 0 1 392 0"/><path stroke="#a9e3f7" d="M66 246a184 184 0 0 1 368 0"/><path stroke="#b4c6ff" d="M78 246a172 172 0 0 1 344 0"/><path stroke="#dcbcff" d="M90 246a160 160 0 0 1 320 0"/><g fill="#fff"><circle cx="30" cy="222" r="24"/><circle cx="62" cy="214" r="28"/><circle cx="94" cy="226" r="22"/><path d="M30 222h64v24H30z"/><circle cx="470" cy="222" r="24"/><circle cx="438" cy="214" r="28"/><circle cx="406" cy="226" r="22"/><path d="M406 222h64v24h-64z"/></g></svg>
+  <section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p data-text="artist" data-fit></p><p data-text="count"></p></section>
+  <section class="next" data-part="next"><div><span>NEXT</span><b data-text="next" data-fit></b></div></section>
+  <div class="list" data-part="list"><div data-list="stack" data-size="7"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></div>
+</div>
+</obs-design>

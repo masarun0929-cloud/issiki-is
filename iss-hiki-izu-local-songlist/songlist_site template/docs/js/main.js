@@ -576,6 +576,7 @@ function openSongDetail(key) {
     <div class="song-detail-actions">
       <button class="btn ${favActive ? 'primary' : 'ghost'}" type="button" data-detail-action="favorite" data-songkey="${escapeHtml(song.key)}">${icon('heart')} ${favActive ? 'お気に入り解除' : 'お気に入りに追加'}</button>
       <button class="btn primary" type="button" data-detail-action="timeline" data-songkey="${escapeHtml(song.key)}">歌枠を見る</button>
+      ${state.singerMode ? `<button class="btn ghost" type="button" data-detail-action="copy" data-songkey="${escapeHtml(song.key)}">${icon('copy')} 曲名をコピー</button>` : ''}
       <button class="btn ghost" type="button" data-detail-action="close">閉じる</button>
     </div>
     <div class="song-detail-history">
@@ -609,6 +610,7 @@ function initSongModal() {
     if (!action) return;
     event.stopPropagation();
     if (action.dataset.detailAction === 'close') close();
+    if (action.dataset.detailAction === 'copy') import('./views/songs.js').then(m => m.copySongLine(action));
     if (action.dataset.detailAction === 'favorite') {
       const key = action.dataset.songkey;
       toggleFavorite(key);

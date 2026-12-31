@@ -1,0 +1,20 @@
+<obs-design name="重なるガラス板" group="ガラス・水・泡" width="600" height="660" min-height="660" max-height="660" color="#9db8ff" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px oklch(from var(--c) .3 .08 h), 0 0 3px oklch(from var(--c) .3 .08 h), 0 1px 6px oklch(from var(--c) .3 .08 h), 0 0 10px oklch(from var(--c) .3 .08 h); }
+.now, .next, .rows li { transform: skewY(-5deg); }
+.now { position: absolute; z-index: 1; left: 6px; top: 46px; width: 520px; height: 164px; display: grid; align-content: center; grid-template-columns: 100%; padding: 0 36px; border-radius: 14px; background: radial-gradient(ellipse 90px 2.500px at 90px 3px, #fff, transparent), radial-gradient(ellipse 2.500px 46px at 3px 54px, #fff, transparent), radial-gradient(ellipse 70px 2.500px at calc(100% - 74px) calc(100% - 3px), #fff, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe0, inset 2.500px 2.500px 0 -.5px #ffffffb0, inset 0 0 0 6px #ffffff0a, inset 0 0 0 7px #ffffff3a, inset 9px 0 7px -8px #7df4ffb0, inset -9px 0 7px -8px #ff9fe0b0, 0 6px 14px color-mix(in srgb, var(--deep) 18%, transparent); }
+.now::after { content: ""; position: absolute; z-index: -1; inset: -14px -22px 14px 22px; border-radius: 14px; box-shadow: inset 0 0 0 1.500px #ffffff90; }
+.title { font-size: 42px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; right: 8px; top: 206px; width: 330px; padding: 8px 20px; border-radius: 10px; background: radial-gradient(ellipse 90px 2.500px at 90px 3px, #fff, transparent), radial-gradient(ellipse 2.500px 46px at 3px 54px, #fff, transparent), radial-gradient(ellipse 70px 2.500px at calc(100% - 74px) calc(100% - 3px), #fff, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe0, inset 2.500px 2.500px 0 -.5px #ffffffb0, inset 0 0 0 6px #ffffff0a, inset 0 0 0 7px #ffffff3a, inset 9px 0 7px -8px #7df4ffb0, inset -9px 0 7px -8px #ff9fe0b0, 0 6px 14px color-mix(in srgb, var(--deep) 18%, transparent); }
+.next b { flex: 1; }
+.list { position: absolute; left: 0; right: 0; top: 262px; } .list [data-list] { height: 398px; }
+.rows li { position: absolute; left: calc(6px + var(--i) * 30px); top: calc(20px + var(--i) * 46px); width: 376px; height: 58px; display: flex; align-items: start; gap: 12px; padding: 9px 22px; border-radius: 11px; font-size: 19px; background: radial-gradient(ellipse 90px 2.500px at 90px 3px, #fff, transparent), radial-gradient(ellipse 2.500px 46px at 3px 54px, #fff, transparent), radial-gradient(ellipse 70px 2.500px at calc(100% - 74px) calc(100% - 3px), #fff, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe0, inset 2.500px 2.500px 0 -.5px #ffffffb0, inset 0 0 0 6px #ffffff0a, inset 0 0 0 7px #ffffff3a, inset 9px 0 7px -8px #7df4ffb0, inset -9px 0 7px -8px #ff9fe0b0, 0 6px 14px color-mix(in srgb, var(--deep) 18%, transparent); }
+.rows i { opacity: .85; font-size: 15px; line-height: 27px; }
+.rows b { flex: 1; }
+</style>
+<div class="card"><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="stack" data-size="7"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></div></div>
+</obs-design>

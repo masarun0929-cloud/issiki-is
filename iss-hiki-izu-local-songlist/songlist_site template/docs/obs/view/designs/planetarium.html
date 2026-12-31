@@ -1,0 +1,21 @@
+<obs-design name="プラネタリウム" group="宇宙・星" width="740" height="680" min-height="680" max-height="680" color="#ffe08a" alpha="100">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; }
+.dome { position: absolute; left: 0; top: 0; width: 740px; height: 390px; border-radius: 370px 370px 0 0; overflow: hidden; background: #141a4a; box-shadow: 0 0 0 6px #39407c inset; }
+.dome img { position: absolute; left: -10px; top: -10px; width: 760px; }
+.dome svg { position: absolute; left: 0; top: 0; width: 740px; height: 390px; }
+.now { position: absolute; left: 130px; right: 130px; top: 92px; height: 170px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; text-shadow: 0 0 2px #0e1238, 0 0 3px #0e1238, 0 1px 6px #0e1238, 0 0 10px #0e1238; }
+.now .pill { color: var(--c); } .title { font-size: 52px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; left: 180px; right: 180px; top: 274px; justify-content: center; text-shadow: 0 0 2px #0e1238, 0 0 3px #0e1238, 0 1px 6px #0e1238, 0 0 10px #0e1238; } .next span { color: var(--c); }
+.seats { position: absolute; left: 0; top: 344px; width: 740px; height: 60px; }
+.list { position: absolute; left: 0; right: 0; top: 396px; bottom: 0; padding: 20px 28px; border-radius: 0 0 22px 22px; background: linear-gradient(#0b0e2e, #1a2058); }
+.list [data-list] { height: 244px; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+.rows li { min-width: 0; display: flex; gap: 12px; padding: 9px 4px; border-bottom: 1px solid #ffffff30; font-size: 19px; } .rows i { color: var(--c); } .rows b { flex: 1; }
+</style>
+<div class="card"><div class="dome"><img src="art/starry.webp" alt=""><svg viewBox="0 0 740 390" fill="none" stroke="#ffffff48" stroke-width="1.500"><path d="M370 0v390M370 0C200 60 120 240 116 390M370 0c170 60 250 240 254 390M20 260q350-90 700 0"/></svg></div><svg class="seats" viewBox="0 0 740 60" fill="#0b0e2e"><path d="M-20 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M54 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M128 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M202 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M276 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M350 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M424 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M498 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M572 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M646 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M720 60V18q0-18 18-18h26q18 0 18 18v42z"/><path d="M0 46h740v14H0z"/></svg><section class="now" data-part="now"><p class="pill" data-text="state" data-now="ただいま投影中" data-next="まもなく投影"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

@@ -1,0 +1,32 @@
+<obs-design name="音ゲーの選曲画面" group="ゲーム" width="480" height="640" min-height="440" max-height="960" color="#6fb7ff" alpha="90">
+<style>
+.card { display: flex; flex-direction: column; gap: 10px; padding: 14px 26px; color: var(--ink); --d2: oklch(from var(--c) .6 min(c * 1.2, .16) calc(h + 45)); --panel: color-mix(in srgb, #fff var(--alpha), transparent); }
+.now { flex: none; position: relative; }
+.pic { width: 350px; height: 190px; margin-left: auto; overflow: hidden; border: 4px solid #fff; border-radius: 9px; transform: skewX(-9deg); box-shadow: 0 3px 10px #1b254455; }
+.pic img { width: 100%; height: 100%; object-fit: cover; transform: skewX(9deg) scale(1.18); }
+.plate { position: relative; margin: -46px 10px 0 0; padding: 9px 26px 11px; border-radius: 9px; border-left: 9px solid #fff; background: linear-gradient(100deg, var(--deep), var(--d2)); color: #fff; transform: skewX(-9deg); box-shadow: 0 3px 9px #1b254455; }
+.plate > div { transform: skewX(9deg); }
+.pill { width: fit-content; padding: 1px 10px; border-radius: 5px; background: #fff; color: var(--deep); font: italic 800 13px/1.5 var(--gothic); }
+.title { font-size: 31px; font-weight: 700; }
+.sub b { margin-left: .7em; }
+.score { position: absolute; top: 4px; left: -8px; text-align: center; color: var(--deep); font: italic 800 54px/1 var(--gothic); letter-spacing: -.05em; -webkit-text-stroke: 7px #fff; paint-order: stroke fill; }
+.score small { display: block; font-size: 14px; letter-spacing: 0; -webkit-text-stroke-width: 5px; }
+.next, .rows li { transform: skewX(-9deg); border-radius: 6px; background: var(--panel); box-shadow: 0 1.500px 5px #1b25442e; }
+.next > *, .rows li > * { transform: skewX(9deg); }
+.next { flex: none; display: flex; align-items: center; gap: 14px; margin-left: 26px; padding: 7px 18px; border: 2.500px solid #ffd34d; }
+.next span { padding: 0 9px; border-radius: 4px; background: #ffd34d; color: #4a3300; font-style: italic; font-weight: 800; }
+.next b { flex: 1; min-width: 0; }
+[data-list] { margin: 0 -14px; padding: 0 14px; }
+.rows li { display: flex; align-items: center; gap: 12px; min-height: 42px; margin: 0 6px 7px; padding-right: 16px; overflow: hidden; border-left: 5px solid var(--deep); }
+.rows .mini { align-self: stretch; position: relative; flex: none; width: 58px; margin-left: -7px; overflow: hidden; transform: none; }
+.mini img { position: absolute; width: 100%; height: 100%; object-fit: cover; }
+.rows i { min-width: 1.3em; text-align: right; font-weight: 800; color: var(--deep); }
+.rows b { padding: 4px 0; }
+</style>
+<div class="card">
+  <section class="now" data-part="now"><div class="pic"><img data-img></div><div class="score"><span data-text="sung"></span><small>SONGS</small></div>
+    <div class="plate"><div><div class="pill" data-text="state"></div><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></div></div></section>
+  <section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section>
+  <div data-part="list" data-list="scroll"><template><li><div class="mini"><img data-img></div><i data-text="n"></i><b data-text="title"></b></li></template></div>
+</div>
+</obs-design>

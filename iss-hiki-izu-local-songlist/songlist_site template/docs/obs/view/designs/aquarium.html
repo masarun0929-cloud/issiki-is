@@ -1,0 +1,28 @@
+<obs-design name="アクアリウム" group="海・水" width="480" height="640" min-height="600" max-height="760" color="#6fb7ff" alpha="70">
+<style>
+.card { color: #fff; }
+.lid { position: absolute; z-index: 2; top: 0; left: 14px; right: 14px; padding: 12px 24px 14px; border-radius: 18px 18px 8px 8px; background: linear-gradient(#fff, #e8f1fa); color: var(--ink); box-shadow: 0 5px 0 #b9cfe2, 0 9px 14px #0d2b4c55; }
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .1em; color: var(--deep); }
+.title { font-size: 32px; font-weight: 700; line-height: 1.3; }
+.sub { color: var(--sub); }
+.tank { position: absolute; inset: 60px 0 0; border: 5px solid #ffffffd0; border-top: 0; border-radius: 10px 10px 34px 34px; overflow: hidden; background: linear-gradient(color-mix(in srgb, oklch(from var(--c) .8 .1 h) calc(var(--alpha) - 15%), transparent), color-mix(in srgb, oklch(from var(--c) .42 .13 h) calc(var(--alpha) + 15%), transparent)); box-shadow: inset 0 0 30px #ffffff60; }
+.tank::before { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, #ffffff50 4%, transparent 5% 9%, #ffffff30 10% 13%, transparent 14%); }
+.coral { position: absolute; left: -10px; bottom: -28px; width: 500px; }
+.fish { position: absolute; width: 84px; }
+.f1 { right: 26px; top: 104px; } .f2 { left: 24px; bottom: 190px; width: 68px; }
+.is-moving .fish { animation: bob 3s ease-in-out infinite; } .is-moving .f2 { animation-delay: -1.3s; }
+.list { position: absolute; left: 24px; right: 24px; top: 186px; }
+.no-now .list { top: 100px; }
+.list [data-list] { height: 330px; }
+.rows li { position: absolute; top: calc(var(--i) * 54px); left: calc(mod(var(--i), 2) * 66px); display: flex; align-items: center; gap: 10px; max-width: 366px; padding: 8px 22px 8px 12px; border-radius: 30px; background: radial-gradient(circle at 20px 12px, #ffffffd0, transparent 14px), #ffffff38; box-shadow: inset 0 0 0 1.500px #ffffffb0, inset 0 -5px 12px #ffffff50; text-shadow: 0 0 4px #0c3a66, 0 0 6px #0c3a66; font-size: 19px; }
+.rows i { font-style: normal; font-size: 15px; }
+.rows b { min-width: 0; }
+.next { position: absolute; bottom: 14px; left: 50px; right: 50px; display: flex; justify-content: center; gap: 12px; padding: 7px 20px; border-radius: 9px; background: #fffbe9; color: #5d4526; box-shadow: 0 3px 7px #0006; }
+.next b { min-width: 0; }
+</style>
+<div class="card"><div class="tank"><img class="fish f1" src="art/fish-blue.webp" alt=""><img class="coral" src="art/coral.webp" alt=""><img class="fish f2" src="art/fish-pink.webp" alt=""></div>
+  <section class="lid" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></section>
+  <div class="list" data-part="list"><div data-list="stack" data-size="6"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></div>
+  <section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section>
+</div>
+</obs-design>

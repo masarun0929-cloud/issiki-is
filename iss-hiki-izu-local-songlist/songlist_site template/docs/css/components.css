@@ -1525,11 +1525,6 @@ button.official-link {
 .songs-fav-toggle:hover {
   transform: translateY(-1px);
 }
-.songs-setlist-mini {
-  min-height: 42px;
-  border-radius: 12px;
-  white-space: nowrap;
-}
 .songs-suggest-strip {
   margin-bottom: 8px;
 }
@@ -1600,10 +1595,6 @@ button.official-link {
   .songs-search-shell {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 6px;
-  }
-  .songs-setlist-mini {
-    grid-column: 1 / -1;
-    justify-content: center;
   }
   .songs-suggest-strip {
     flex-wrap: nowrap;

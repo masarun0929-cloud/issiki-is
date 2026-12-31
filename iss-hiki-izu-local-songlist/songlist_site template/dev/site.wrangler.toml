@@ -1,0 +1,14 @@
+# 手元で試す時だけの設定。start.mjs が リポジトリ直下の .dev/site/wrangler.toml として置く。本番には使わない
+name = "songlist-dev"
+pages_build_output_dir = "docs"
+compatibility_date = "2026-05-23"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "songlist-dev"
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[durable_objects.bindings]]
+name = "OBS_ROOM"
+class_name = "ObsRoom"
+script_name = "issiki-obs-relay"

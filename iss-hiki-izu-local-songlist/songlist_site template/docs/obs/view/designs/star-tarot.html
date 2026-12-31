@@ -1,0 +1,23 @@
+<obs-design name="星のタロット" group="宇宙・星" width="660" height="600" min-height="600" max-height="600" color="#ffd98a" alpha="100">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; font-family: var(--mincho); }
+.now, .list { position: absolute; top: 6px; bottom: 6px; border-radius: 18px; background: radial-gradient(circle at 20% 30%, #fff 1px, transparent 2px) 0 0 / 83px 97px, radial-gradient(circle at 70% 65%, #ffffffc0 1.200px, transparent 2.200px) 0 0 / 131px 113px, radial-gradient(circle at 45% 85%, #ffffff90 .8px, transparent 1.800px) 0 0 / 59px 67px, linear-gradient(#2b2566, #171240); box-shadow: 0 8px 16px #0d0a2a70, inset 0 0 0 7px #171240, inset 0 0 0 9px var(--c); }
+.now { left: 6px; width: 318px; text-align: center; }
+.now::after { content: ""; position: absolute; inset: 16px; border: 1px solid var(--c); border-radius: 10px; }
+.now svg { position: absolute; left: 24px; top: 58px; width: 270px; }
+.now .pill { position: absolute; left: 0; right: 0; top: 28px; color: var(--c); }
+.plate { position: absolute; left: 17px; right: 17px; bottom: 17px; height: 192px; display: grid; align-content: center; grid-template-columns: 100%; padding: 0 22px; border-top: 1.500px solid var(--c); border-radius: 0 0 9px 9px; background: #f8efd9; color: #2b2150; }
+.title { font-size: 36px; font-weight: 700; line-height: 1.35; }
+.list { left: 344px; right: 6px; top: 46px; bottom: 46px; padding: 62px 30px 30px; }
+.list::before { content: "うたった星"; position: absolute; left: 0; right: 0; top: 24px; text-align: center; color: var(--c); letter-spacing: .2em; }
+.no-now .list { left: 180px; }
+.list [data-list] { height: 100%; }
+.rows li { display: flex; gap: 12px; padding: 7px 2px; border-bottom: 1px solid color-mix(in srgb, var(--c) 40%, transparent); font-size: 18px; } .rows i { color: var(--c); }
+.next { position: absolute; left: 356px; right: 12px; bottom: 2px; justify-content: center; padding: 6px 18px; border-radius: 30px; background: var(--c); color: #2b2150; }
+</style>
+<div class="card"><section class="now" data-part="now"><p class="pill" data-text="state" data-now="いまの歌" data-next="つぎの歌"></p><svg viewBox="-135 -145 270 310" fill="none" stroke="var(--c)" stroke-width="2.500"><g><path d="M0-92V-56" transform="rotate(0.0)"/><path d="M0-74V-56" transform="rotate(22.5)"/><path d="M0-92V-56" transform="rotate(45.0)"/><path d="M0-74V-56" transform="rotate(67.5)"/><path d="M0-92V-56" transform="rotate(90.0)"/><path d="M0-74V-56" transform="rotate(112.5)"/><path d="M0-92V-56" transform="rotate(135.0)"/><path d="M0-74V-56" transform="rotate(157.5)"/><path d="M0-92V-56" transform="rotate(180.0)"/><path d="M0-74V-56" transform="rotate(202.5)"/><path d="M0-92V-56" transform="rotate(225.0)"/><path d="M0-74V-56" transform="rotate(247.5)"/><path d="M0-92V-56" transform="rotate(270.0)"/><path d="M0-74V-56" transform="rotate(292.5)"/><path d="M0-92V-56" transform="rotate(315.0)"/><path d="M0-74V-56" transform="rotate(337.5)"/></g><path fill="var(--c)" stroke="none" d="M0-54 11-15 50-24 22 0 50 24 11 15 0 54-11 15-50 24-22 0-50-24-11-15z"/><circle r="104" stroke-dasharray="2 9"/><g fill="var(--c)" stroke="none"><path d="M-96 84a34 34 0 1 0 34 44 28 28 0 0 1-34-44z"/><path d="M92 82l5 15 15 5-15 5-5 15-5-15-15-5 15-5zM-104-112l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM104-116l4 11 11 4-11 4-4 11-4-11-11-4 11-4z"/></g><path d="M-44 134q22-16 44 0t44 0"/></svg><div class="plate"><p class="title" data-text="title" data-fit=".6"></p><p data-text="artist" data-fit></p><p data-text="count"></p></div></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div><section class="next" data-part="next"><span>つぎの札</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

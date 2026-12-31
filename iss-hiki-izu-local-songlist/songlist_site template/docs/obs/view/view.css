@@ -1,0 +1,44 @@
+/* どのデザインにも共通の下地。見た目は designs/ の各ファイルが持つ */
+html, body { height: 100%; margin: 0; background: transparent; overflow: hidden; }
+*, ::before, ::after { box-sizing: border-box; }
+#view { position: absolute; transform-origin: 0 0; transition: opacity .25s;
+  --gothic: "Noto Sans JP", "BIZ UDPGothic", "Yu Gothic UI", "Meiryo", sans-serif;
+  --mincho: "Noto Serif JP", "BIZ UDPMincho", "Yu Mincho", serif;
+  --hand: "UD Digi Kyokasho NK-B", "UD Digi Kyokasho NP-B", "BIZ UDPGothic", sans-serif;
+  font: 16px/1.4 var(--gothic); }
+#hint { position: absolute; inset: 0 auto auto 0; margin: 16px; padding: 12px 20px; border-radius: 12px; background: #1d2430e6; color: #fff; font: 700 20px/1.5 "Yu Gothic UI", "Meiryo", sans-serif; }
+#hint[hidden] { display: none; }
+#view.is-hidden { opacity: 0; transition-duration: .1s; }
+#view img { display: block; }
+:where(#view) :where(i) { font-style: normal; }
+:where(#view) :where(ol, p, h1) { margin: 0; padding: 0; list-style: none; }
+
+/* 色は配信者が選んだ --c から作る */
+.card { position: relative; height: 100%;
+  --deep: oklch(from var(--c) .5 min(c, .15) h); --mid: oklch(from var(--c) .66 min(c, .14) h);
+  --light: oklch(from var(--c) .84 min(c, .1) h); --pale: oklch(from var(--c) .94 min(c * .3, .035) h);
+  --night: oklch(from var(--c) .24 min(c * .6, .07) h); --ink: #23242e; --sub: #666875; }
+
+:where(b, i, span, small, em, strong):where([data-fit]) { display: inline-block; max-width: 100%; vertical-align: bottom; }   /* 行の中に置いた文字にも、枠の幅を持たせる */
+[data-fit] { white-space: nowrap; overflow-x: clip; padding-inline: .12em; margin-inline: -.12em; }
+.run { display: inline-block; position: relative; }
+.char { display: inline-block; white-space: pre; }
+.spark { position: absolute; left: -.35em; top: calc(50% - .35em); width: .7em; height: .7em; background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+:where([data-part="next"], [data-part="next"] > div) { align-items: center; }
+:where([data-part="next"]) :where(span, small), :where([data-text="count"]) { flex: none; white-space: nowrap; }
+[data-list] { position: relative; min-height: 0; min-width: 0; overflow: hidden; }
+/* scroll は枠の中を上へ、across は枠の中を横へ流す。stack と path は枠の外へはみ出してよく、端の行は薄れて消える */
+[data-list="stack"], [data-list="path"] { overflow: visible; }
+[data-list="stack"] > .rows { position: absolute; inset: 0; height: 100%; }
+[data-list="path"] > .rows { position: absolute; left: 0; top: 0; }
+[data-list="path"] > .rows > li { position: absolute; left: 0; top: 0; }
+[data-list="across"] > .rows { display: flex; width: max-content; }
+[data-list="across"] > .rows > li { flex: none; }
+[data-list="scroll"].is-long { mask-image: linear-gradient(transparent, #000 8px calc(100% - 22px), transparent); }
+[data-list="across"].is-long { mask-image: linear-gradient(90deg, transparent, #000 14px calc(100% - 28px), transparent); }
+[data-scrollbar] { visibility: hidden; }
+.is-long + [data-scrollbar] { visibility: visible; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes beat { 50% { transform: scaleY(.35); } }
+@keyframes bob { 50% { transform: translateY(var(--bob, -6px)); } }   /* 枠の上端に接する絵は --bob: 6px で下へ揺らす */

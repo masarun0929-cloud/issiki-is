@@ -1,0 +1,20 @@
+<obs-design name="手紙のガラス瓶" group="ガラス・水・泡" width="460" height="780" min-height="780" max-height="780" color="#8fdcd8" alpha="3">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; font-family: var(--mincho); text-shadow: 0 0 2px oklch(from var(--c) .3 .07 h), 0 0 3px oklch(from var(--c) .3 .07 h), 0 1px 6px oklch(from var(--c) .3 .07 h), 0 0 10px oklch(from var(--c) .3 .07 h); }
+.card > svg { position: absolute; left: 0; top: 0; width: 460px; height: 780px; filter: drop-shadow(0 9px 12px color-mix(in srgb, var(--deep) 40%, transparent)); }
+.now { position: absolute; left: 46px; right: 46px; top: 236px; height: 170px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; }
+.title { font-size: 42px; font-weight: 700; line-height: 1.3; }
+.list { position: absolute; left: 60px; right: 60px; top: 424px; } .no-now .list { top: 260px; } .list [data-list] { height: 300px; }
+.rows li { display: flex; gap: 14px; padding: 7px 0; border-bottom: 1px solid #ffffff70; font-size: 19px; }
+.next { position: absolute; right: 0; top: 96px; width: 236px; align-items: center; padding: 10px 16px 10px 44px; clip-path: polygon(24px 0, 100% 0, 100% 100%, 24px 100%, 0 50%); background: radial-gradient(circle at 26px 50%, transparent 5px, #fff8e4 6px); color: #5d4526; text-shadow: none; }
+.next b { flex: 1; }
+</style>
+<div class="card"><svg viewBox="0 0 460 780"><path d="M182 66q30 40 66 52" fill="none" stroke="#e8d9b4" stroke-width="3"/><path d="M112 8h72q8 0 8 8v50h-88V16q0-8 8-8z" fill="#c99a63"/><path d="M118 24h60M124 40h54" stroke="#a87b48" stroke-width="3" stroke-dasharray="9 6"/>
+<path d="M94 50h108v84c0 54 246 36 246 156v416q0 66-66 66H78q-66 0-66-66V290c0-78 82-90 82-156z" fill="color-mix(in srgb, var(--c) var(--alpha), transparent)" stroke="#ffffffd8" stroke-width="4"/>
+<path d="M22 640q104-26 208 0t208 0v62q0 58-58 58H80q-58 0-58-58z" fill="var(--c)" opacity=".2"/><path d="M22 640q104-26 208 0t208 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7"/>
+<path d="M86 74h124" stroke="#ffffffc0" stroke-width="8" stroke-linecap="round"/><path d="M112 92v40c0 60-78 82-78 160v300" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".72"/><path d="M428 330v120M428 470v26" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"/></svg><section class="now" data-part="now"><p class="pill" data-text="state" data-now="いまの歌" data-next="つぎの歌"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div><section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

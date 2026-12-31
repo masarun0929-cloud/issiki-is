@@ -1,0 +1,27 @@
+<obs-design name="波打ちぎわの帯" group="海・水" width="1280" height="260" max-width="1920" align="bottom" color="#6fb7ff" alpha="85">
+<style>
+.card { color: #fff; --sea: color-mix(in srgb, oklch(from var(--c) .52 min(c * 1.2, .14) h) var(--alpha), transparent); }
+.w { position: absolute; left: 0; right: 0; height: 60px; background: var(--fill); mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 60' preserveAspectRatio='none'%3E%3Cpath d='M0 34C60 34 80 4 140 4s90 40 180 30v30H0z'/%3E%3C/svg%3E") var(--x) 0 / 320px 100%, linear-gradient(#000 60%, transparent); mask-composite: intersect; }
+.w1 { top: 34px; --fill: color-mix(in srgb, var(--light) 60%, transparent); --x: 150px; }
+.w2 { top: 52px; --fill: #ffffffe0; --x: 40px; }
+.w3 { top: 60px; bottom: 0; height: auto; --fill: var(--sea); mask-composite: add; mask-position: 40px 0, 0 59px; mask-size: 320px 60px, 100% 100%; mask-repeat: repeat-x, no-repeat; mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 60' preserveAspectRatio='none'%3E%3Cpath d='M0 34C60 34 80 4 140 4s90 40 180 30v30H0z'/%3E%3C/svg%3E"), linear-gradient(#000, #000); }
+.whale { position: absolute; right: 40px; top: 0; width: 250px; }
+.is-moving .whale { --bob: 6px; animation: bob 4s ease-in-out infinite; }
+.now { position: absolute; left: 60px; right: 640px; top: 104px; display: flex; flex-direction: column; justify-content: center; height: 96px; }
+.title { font-size: 50px; font-weight: 800; line-height: 1.2; text-shadow: 0 2px 8px var(--deep), 0 0 3px var(--deep); }
+.sub { font-size: 20px; }
+.meta > [data-fit] { min-width: 0; }
+.meta { display: flex; gap: 14px; }
+.next { position: absolute; right: 320px; top: 128px; width: 300px; padding: 7px 20px; border-left: 4px solid #fff; }
+.next small { display: block; font-size: 14px; font-weight: 700; letter-spacing: .14em; }
+.next b { display: block; font-size: 22px; }
+.list { position: absolute; left: 0; right: 0; bottom: 0; padding: 9px 60px; background: linear-gradient(90deg, #ffffffe8, #ffffffd0); color: oklch(from var(--c) .35 .1 h); font-size: 20px; }
+.rows li { flex: none; display: flex; gap: 9px; margin-right: 36px; white-space: nowrap; }
+.rows i { font-style: normal; color: var(--mid); font-weight: 700; }
+</style>
+<div class="card"><i class="w w1"></i><img class="whale" src="art/whale.webp" alt=""><i class="w w2"></i><i class="w w3"></i>
+  <section class="now" data-part="now"><p class="title" data-text="title" data-fit></p><div class="meta sub"><span data-text="artist" data-fit></span><span data-text="count"></span></div></section>
+  <section class="next" data-part="next"><small>NEXT</small><b data-text="next" data-fit></b></section>
+  <section class="list" data-part="list"><div data-list="across"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></section>
+</div>
+</obs-design>

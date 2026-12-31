@@ -1,0 +1,16 @@
+<obs-design name="ガラスのカプセル" group="ガラス・水・泡" width="460" height="640" min-height="640" max-height="640" color="#8fe3ff" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px oklch(from var(--c) .36 .1 h), 0 0 3px oklch(from var(--c) .36 .1 h), 0 1px 6px oklch(from var(--c) .36 .1 h), 0 0 10px oklch(from var(--c) .36 .1 h); }
+.now { height: 150px; display: grid; align-content: center; grid-template-columns: 100%; padding: 0 52px; border-radius: 80px; background: radial-gradient(ellipse 34% 3px at 32% 6px, #fff, transparent), radial-gradient(ellipse 20% 2.500px at 70% calc(100% - 5px), #ffffffd0, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe8, inset 0 5px 5px -4px #ffffffc0, inset 0 -6px 6px -5px #ffffffb0, inset 9px 0 7px -8px #7df4ffc0, inset -9px 0 7px -8px #ff9fe0c0, 0 4px 9px color-mix(in srgb, var(--deep) 24%, transparent); }
+.title { font-size: 36px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; top: 164px; right: 0; max-width: 380px; padding: 6px 24px; border-radius: 40px; background: radial-gradient(ellipse 34% 3px at 32% 6px, #fff, transparent), radial-gradient(ellipse 20% 2.500px at 70% calc(100% - 5px), #ffffffd0, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe8, inset 0 5px 5px -4px #ffffffc0, inset 0 -6px 6px -5px #ffffffb0, inset 9px 0 7px -8px #7df4ffc0, inset -9px 0 7px -8px #ff9fe0c0, 0 4px 9px color-mix(in srgb, var(--deep) 24%, transparent); }
+.list { position: absolute; top: 222px; left: 0; right: 0; } .list [data-list] { height: 418px; }
+.rows li { display: flex; align-items: center; gap: 12px; width: fit-content; max-width: 100%; min-height: 42px; margin-bottom: 10px; padding: 5px 26px 5px 8px; border-radius: 22px; font-size: 19px; background: radial-gradient(ellipse 34% 3px at 32% 6px, #fff, transparent), radial-gradient(ellipse 20% 2.500px at 70% calc(100% - 5px), #ffffffd0, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe8, inset 0 5px 5px -4px #ffffffc0, inset 0 -6px 6px -5px #ffffffb0, inset 9px 0 7px -8px #7df4ffc0, inset -9px 0 7px -8px #ff9fe0c0, 0 4px 9px color-mix(in srgb, var(--deep) 24%, transparent); }
+.rows i { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; font-size: 14px; font-weight: 700; box-shadow: inset 0 0 0 1.500px #ffffffc0; background: #ffffff38; }
+</style>
+<div class="card"><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

@@ -1,0 +1,23 @@
+<obs-design name="音楽番組のテロップ" group="画面全体" width="1200" height="240" max-width="1800" align="bottom" color="#ff8fc4" alpha="80">
+<style>
+.card { color: #fff; }
+.line { position: absolute; left: 0; top: 34px; width: 14px; height: 142px; background: linear-gradient(var(--light), var(--mid)); transform: skewX(-14deg); left: 26px; }
+.line::after { content: ""; position: absolute; left: 20px; top: 0; bottom: 0; width: 5px; background: #fff; }
+.now { position: absolute; left: 78px; top: 14px; right: 380px; }
+.artist { min-width: 0; font-size: 25px; font-weight: 700; text-shadow: 0 0 5px #000a, 0 1px 3px #000c; }
+.title { font-size: 74px; font-weight: 800; line-height: 1.25; -webkit-text-stroke: 11px var(--deep); paint-order: stroke fill; padding-inline: .15em; margin-inline: -.1em; filter: drop-shadow(0 3px 5px #0005); }
+.count { position: absolute; left: 0; top: 0; }
+.next { position: absolute; right: 30px; top: 74px; width: 320px; padding: 10px 30px 12px; background: linear-gradient(90deg, color-mix(in srgb, var(--deep) var(--alpha), transparent), color-mix(in srgb, var(--mid) var(--alpha), transparent)); transform: skewX(-14deg); }
+.next > * { display: block; transform: skewX(14deg); }
+.next small { font-weight: 800; letter-spacing: .16em; }
+.next b { font-size: 24px; }
+.list { position: absolute; left: 0; right: 0; bottom: 0; padding: 8px 40px 9px; background: color-mix(in srgb, #14161f var(--alpha), transparent); border-top: 3px solid var(--mid); font-size: 20px; }
+.rows li { flex: none; display: flex; gap: 10px; margin-right: 38px; white-space: nowrap; }
+.rows i { font-style: normal; color: var(--light); font-weight: 700; }
+</style>
+<div class="card">
+  <section data-part="now"><i class="line"></i><div class="now"><div style="display:flex;gap:16px"><p class="artist" data-text="artist" data-fit></p><p class="artist" data-text="count"></p></div><p class="title" data-text="title" data-fit=".5"></p></div></section>
+  <section class="next" data-part="next"><small>NEXT</small><b data-text="next" data-fit></b></section>
+  <section class="list" data-part="list"><div data-list="across"><template><li><i data-text="n"></i><b data-text="title" data-fit></b></li></template></div></section>
+</div>
+</obs-design>

@@ -1,0 +1,23 @@
+<obs-design name="ガラスの帯" group="ガラス・水・泡" width="1280" height="170" min-height="170" max-height="170" color="#bfe4ff" alpha="0" align="bottom">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px oklch(from var(--c) .3 .08 h), 0 0 3px oklch(from var(--c) .3 .08 h), 0 1px 6px oklch(from var(--c) .3 .08 h), 0 0 10px oklch(from var(--c) .3 .08 h); }
+.plate { position: absolute; inset: 14px 8px 8px 60px; border-radius: 26px; background: radial-gradient(ellipse 90px 2.500px at 90px 3px, #fff, transparent), radial-gradient(ellipse 2.500px 46px at 3px 54px, #fff, transparent), radial-gradient(ellipse 70px 2.500px at calc(100% - 74px) calc(100% - 3px), #fff, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe0, inset 2.500px 2.500px 0 -.5px #ffffffb0, inset 0 0 0 6px #ffffff0a, inset 0 0 0 7px #ffffff3a, inset 9px 0 7px -8px #7df4ffb0, inset -9px 0 7px -8px #ff9fe0b0, 0 6px 14px color-mix(in srgb, var(--deep) 18%, transparent); }
+.lens { position: absolute; left: 0; top: 0; width: 166px; height: 166px; border-radius: 50%; overflow: hidden; box-shadow: 0 6px 18px color-mix(in srgb, var(--deep) 40%, transparent); }
+.lens img { width: 100%; height: 100%; object-fit: cover; opacity: .62; }
+.lens::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(ellipse 60% 34% at 40% 16%, #ffffffd0, transparent), radial-gradient(circle, transparent 58%, #ffffff90 70%); box-shadow: inset 0 0 0 3px #ffffffd0, inset 0 -10px 22px #ffffff90; }
+.now { position: absolute; left: 190px; top: 24px; width: 610px; }
+.title { font-size: 36px; font-weight: 800; line-height: 1.2; }
+.pill { font-size: 12px; } .cnt { position: absolute; right: 0; top: 0; font-size: 14px; }
+.sub { font-size: 15px; }
+.next { position: absolute; left: 836px; right: 40px; top: 44px; flex-direction: column; align-items: start; gap: 0; padding-left: 20px; border-left: 1.500px solid #ffffffa0; font-size: 19px; }
+.next span { font-size: 12px; font-weight: 700; letter-spacing: .2em; } .next b { width: 100%; }
+.list { position: absolute; left: 190px; right: 34px; bottom: 16px; }
+.rows li { display: flex; gap: 8px; padding-right: 30px; white-space: nowrap; font-size: 16px; }
+.rows i { opacity: .8; }
+</style>
+<div class="card"><i class="plate"></i><i class="lens"><img data-img alt=""></i><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="across"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></div></div>
+</obs-design>

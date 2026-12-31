@@ -1,0 +1,17 @@
+<obs-design name="ほうき星" group="宇宙・星" width="1280" height="210" min-height="210" max-height="210" color="#8fe6ff" alpha="55" align="bottom">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px #10204e, 0 0 3px #10204e, 0 1px 6px #10204e, 0 0 10px #10204e; }
+.card > svg { position: absolute; left: 0; top: 0; width: 1280px; height: 210px; }
+.now { position: absolute; left: 196px; width: 600px; top: 26px; height: 122px; display: grid; align-content: center; grid-template-columns: 100%; }
+.title { font-size: 46px; font-weight: 800; line-height: 1.2; } .cnt { position: absolute; right: 0; top: 4px; }
+.next { position: absolute; left: 830px; right: 30px; top: 58px; } .next span { font-weight: 700; }
+.list { position: absolute; left: 196px; right: 20px; bottom: 12px; }
+.rows li { display: flex; align-items: center; gap: 9px; padding-right: 30px; white-space: nowrap; font-size: 18px; }
+.rows li::before { content: ""; width: 17px; height: 17px; background: #fff; clip-path: polygon(50% 0, 58% 42%, 100% 50%, 58% 58%, 50% 100%, 42% 58%, 0 50%, 42% 42%); }
+</style>
+<div class="card"><svg viewBox="0 0 1280 210" preserveAspectRatio="none"><defs><linearGradient id="t"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".12" stop-color="var(--c)" stop-opacity=".8"/><stop offset=".5" stop-color="oklch(from var(--c) .55 .16 calc(h + 50))" stop-opacity=".62"/><stop offset="1" stop-color="oklch(from var(--c) .6 .17 calc(h + 110))" stop-opacity="0"/></linearGradient><radialGradient id="h"><stop offset="0" stop-color="#fff"/><stop offset=".42" stop-color="#fff"/><stop offset=".6" stop-color="var(--light)" stop-opacity=".8"/><stop offset="1" stop-color="var(--c)" stop-opacity="0"/></radialGradient></defs><g fill="url(#t)"><path d="M92 40C420 6 820 40 1280 4V60C880 96 700 120 92 146z" opacity=".55"/><path d="M80 30C420 34 900 60 1280 44V130C900 130 460 160 80 148z" opacity=".8"/><path d="M92 90C500 120 900 110 1280 150V180C900 150 500 176 92 150z" opacity=".45"/></g><circle cx="98" cy="92" r="92" fill="url(#h)"/><path d="M98 14l11 60 68 18-68 18-11 72-11-72-68-18 68-18z" fill="#fff"/><g fill="#fff"><circle cx="1010" cy="24" r="3"/><circle cx="1150" cy="96" r="4"/><circle cx="860" cy="130" r="2.500"/><circle cx="700" cy="20" r="3"/></g></svg><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="across"><template><li><b data-text="title" data-fit></b></li></template></div></div></div>
+</obs-design>

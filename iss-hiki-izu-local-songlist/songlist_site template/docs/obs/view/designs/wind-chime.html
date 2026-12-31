@@ -1,0 +1,22 @@
+<obs-design name="風鈴" group="ガラス・水・泡" width="500" height="760" min-height="760" max-height="760" color="#86d3f5" alpha="2">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; font-family: var(--mincho); text-shadow: 0 0 2px oklch(from var(--c) .32 .08 h), 0 0 3px oklch(from var(--c) .32 .08 h), 0 1px 6px oklch(from var(--c) .32 .08 h), 0 0 10px oklch(from var(--c) .32 .08 h); }
+.card > svg { position: absolute; left: 40px; top: 0; width: 420px; filter: drop-shadow(0 8px 12px color-mix(in srgb, var(--deep) 36%, transparent)); }
+.fish { position: absolute; width: 74px; opacity: .85; left: 336px; top: 70px; }
+.now { position: absolute; left: 92px; right: 92px; top: 104px; height: 144px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; }
+.title { font-size: 40px; font-weight: 700; line-height: 1.3; }
+.next { position: absolute; left: 90px; right: 90px; top: 318px; justify-content: center; }
+.next div { display: flex; gap: 12px; max-width: 100%; padding: 5px 24px; border-radius: 30px; background: radial-gradient(ellipse 90px 2.500px at 90px 3px, #fff, transparent), radial-gradient(ellipse 2.500px 46px at 3px 54px, #fff, transparent), radial-gradient(ellipse 70px 2.500px at calc(100% - 74px) calc(100% - 3px), #fff, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe0, inset 2.500px 2.500px 0 -.5px #ffffffb0, inset 0 0 0 6px #ffffff0a, inset 0 0 0 7px #ffffff3a, inset 9px 0 7px -8px #7df4ffb0, inset -9px 0 7px -8px #ff9fe0b0, 0 6px 14px color-mix(in srgb, var(--deep) 18%, transparent); }
+.list { position: absolute; left: 70px; right: 70px; top: 396px; height: 356px; padding: 18px 26px; border-radius: 6px; background: radial-gradient(ellipse 90px 2.500px at 90px 3px, #fff, transparent), radial-gradient(ellipse 2.500px 46px at 3px 54px, #fff, transparent), radial-gradient(ellipse 70px 2.500px at calc(100% - 74px) calc(100% - 3px), #fff, transparent), color-mix(in srgb, var(--c) var(--alpha), transparent); box-shadow: inset 0 0 0 1.500px #ffffffe0, inset 2.500px 2.500px 0 -.5px #ffffffb0, inset 0 0 0 6px #ffffff0a, inset 0 0 0 7px #ffffff3a, inset 9px 0 7px -8px #7df4ffb0, inset -9px 0 7px -8px #ff9fe0b0, 0 6px 14px color-mix(in srgb, var(--deep) 18%, transparent); }
+.list::before { content: ""; position: absolute; left: 50%; bottom: 100%; height: 30px; border-left: 2px solid #ffffffd0; }
+.list [data-list] { height: 100%; }
+.rows li { display: flex; gap: 14px; padding: 6px 0; font-size: 19px; }
+.rows i { opacity: .85; }
+.is-moving .list, .is-moving .next div { transform-origin: 50% -30px; animation: bob 4s ease-in-out infinite; }
+</style>
+<div class="card"><svg viewBox="0 0 420 330"><path d="M210 0v28M210 262v56" stroke="#ffffffd8" stroke-width="3"/><circle cx="210" cy="22" r="9" fill="none" stroke="#fff" stroke-width="4"/><path d="M96 272C-30 210-10 30 210 30s240 180 114 242q-16 8-30 0-12-8-28 0-14 8-28 0-14-8-28 0-14 8-28 0-14-8-28 0-14 8-28 0-14-8-30 0-14 8-30 0z" fill="color-mix(in srgb, var(--c) var(--alpha), transparent)" stroke="#ffffffe0" stroke-width="4"/><path d="M60 214C22 160 50 84 122 60" fill="none" stroke="#fff" stroke-width="13" stroke-linecap="round" opacity=".7"/><path d="M364 196q10-24 6-52" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".6"/><g fill="none" stroke="var(--mid)" stroke-width="4" opacity=".75"><path d="M76 238q26-14 50 0t50 0 50 0 50 0 50 0"/><path d="M110 254q22-12 44 0t44 0 44 0 44 0" opacity=".7"/></g></svg><img class="fish" src="art/fish-pink.webp" alt=""><section class="now" data-part="now"><p class="pill" data-text="state" data-now="いまの歌" data-next="つぎの歌"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><div><span>つぎ</span><b data-text="next" data-fit></b></div></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

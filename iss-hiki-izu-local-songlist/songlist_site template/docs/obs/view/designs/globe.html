@@ -1,0 +1,27 @@
+<obs-design name="浮遊城のスノードーム" group="ファンタジー" width="480" height="720" min-height="660" max-height="960" color="#a99bff" alpha="92">
+<style>
+.card { display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.dome { flex: none; position: relative; width: 300px; height: 288px; overflow: hidden; isolation: isolate; border-radius: 50% 50% 46% 46%; box-shadow: 0 0 0 4px #ffffffc0, 0 0 26px var(--light); }
+.dome img { position: absolute; left: -106px; top: 0; height: 300px; max-width: none; }
+.dome::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: radial-gradient(circle at 27% 21%, #ffffffd0 0 5%, transparent 13%), radial-gradient(circle at 50% 50%, transparent 58%, #ffffff90 71%); }
+.snow { position: absolute; inset: 0; z-index: 1; background: radial-gradient(circle at 20% 30%, #fff 2px, transparent 3px) 0 0 / 71px 83px, radial-gradient(circle at 70% 60%, #fff 2.500px, transparent 3.500px) 0 0 / 97px 109px, radial-gradient(circle at 40% 80%, #ffffffc0 1.500px, transparent 2.500px) 0 0 / 53px 61px; }
+.is-moving .snow { animation: bob 4s ease-in-out infinite; }
+.base { flex: none; position: relative; width: 400px; margin-top: -30px; padding: 14px 34px 16px; text-align: center; color: #fff; background: linear-gradient(var(--mid), var(--deep)); border-radius: 20px 20px 12px 12px; box-shadow: inset 0 0 0 2px #ffffff90, inset 0 0 0 7px #ffffff18, 0 6px 12px #0003; }
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .16em; }
+.title { font-size: 34px; font-weight: 700; line-height: 1.3; }
+.foot { flex: none; width: 440px; height: 14px; margin-bottom: 14px; background: var(--deep); border-radius: 5px 5px 9px 9px; box-shadow: inset 0 2px 0 #ffffff70; }
+.no-now .base, .no-now .foot { display: none; }
+.next { flex: none; display: flex; gap: 12px; max-width: 440px; margin-bottom: 12px; padding: 6px 24px; border-radius: 30px; background: color-mix(in srgb, #fff var(--alpha), transparent); }
+.next span { color: var(--deep); font-weight: 700; }
+.next b { min-width: 0; }
+.list { width: 440px; min-height: 0; display: flex; padding: 10px 24px; border-radius: 18px; background: color-mix(in srgb, #fff var(--alpha), transparent); }
+.list [data-list] { flex: 1; }
+.rows li { display: flex; gap: 14px; padding: 5px 0; font-size: 17px; }
+.rows i { font-style: normal; color: var(--mid); font-weight: 700; }
+</style>
+<div class="card"><div class="dome"><img src="art/castle.webp" alt=""><i class="snow"></i></div>
+  <section class="base" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p data-text="artist" data-fit></p><p data-text="count"></p></section><i class="foot"></i>
+  <section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section>
+  <section class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></section>
+</div>
+</obs-design>

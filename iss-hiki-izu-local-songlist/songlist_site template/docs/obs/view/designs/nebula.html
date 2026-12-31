@@ -1,0 +1,26 @@
+<obs-design name="星雲のゲート" group="宇宙・星" width="640" height="560" min-height="540" max-height="700" color="#ff8fc4" alpha="60">
+<style>
+.card { color: #fff; text-align: center; text-shadow: 0 0 4px #22123f, 0 0 10px #22123f, 0 0 3px #22123f; }
+.gate { position: absolute; top: -14px; left: 0; width: 640px; filter: drop-shadow(0 0 12px #6a3fae90); }
+.now { position: absolute; inset: 96px 120px auto; display: grid; place-content: center; height: 150px; grid-template-columns: 100%; }
+.now::before { content: ""; position: absolute; inset: -20px -30px; background: radial-gradient(closest-side, color-mix(in srgb, #22123f var(--alpha), transparent) 55%, transparent); }
+.now > * { position: relative; }
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .3em; }
+.title { font-size: 44px; font-weight: 800; line-height: 1.25; }
+.sub { font-size: 17px; }
+.next { position: absolute; top: 326px; left: 60px; right: 60px; display: flex; justify-content: center; gap: 12px; font-size: 18px; }
+.next span { color: var(--light); font-weight: 700; }
+.next div { display: flex; gap: 12px; max-width: 100%; padding: 3px 22px; border-radius: 30px; background: color-mix(in srgb, #22123f calc(var(--alpha) + 10%), transparent); }
+.next b { min-width: 0; }
+.list { position: absolute; left: 20px; right: 20px; top: 366px; }
+.list [data-list] { height: 176px; }
+.rows li { position: absolute; left: calc(mod(var(--i), 2) * 304px); top: calc(round(down, var(--i) / 2) * 44px); display: flex; gap: 11px; width: 296px; padding: 6px 16px; border-radius: 30px; background: linear-gradient(90deg, color-mix(in srgb, #4b2a86 calc(var(--alpha) + 20%), transparent), color-mix(in srgb, #b2468f var(--alpha), transparent)); text-align: left; font-size: 17px; }
+.rows i { font-style: normal; color: #ffd9ef; }
+.rows b { flex: 1; min-width: 0; }
+</style>
+<div class="card"><img class="gate" src="art/nebula.webp" alt="">
+  <section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></section>
+  <section class="next" data-part="next"><div><span>NEXT</span><b data-text="next" data-fit></b></div></section>
+  <div class="list" data-part="list"><div data-list="stack" data-size="8"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></div>
+</div>
+</obs-design>

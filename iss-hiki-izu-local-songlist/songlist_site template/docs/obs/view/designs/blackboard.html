@@ -1,0 +1,24 @@
+<obs-design name="放課後の黒板" group="街と暮らし" width="760" height="460" min-height="440" max-height="560" color="#ffe575" alpha="97">
+<style>
+.card { padding: 16px 16px 26px; border-radius: 8px; background: color-mix(in srgb, #b88a56 var(--alpha), transparent); box-shadow: inset 0 0 0 2px #8a6236, 0 6px 14px #0004; color: #f6f5ea; font-family: var(--hand); }
+.bd { position: relative; height: 100%; padding: 20px 28px; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1.05fr) minmax(0, 1fr); gap: 34px; border-radius: 3px; background: radial-gradient(ellipse at 28% 30%, #ffffff16, transparent 46%), radial-gradient(ellipse at 76% 74%, #ffffff12, transparent 42%), color-mix(in srgb, #2d5a4a var(--alpha), transparent); box-shadow: inset 0 0 12px #0006; }
+.tray { position: absolute; left: 50px; bottom: 9px; width: 56px; height: 9px; border-radius: 4px; background: #fff; box-shadow: 72px 0 0 #ffb3c8, 144px 0 0 #ffe575; }
+.now { align-self: center; }
+.pill { display: inline-block; padding: 1px 16px; border: 2px solid #f6f5ea; border-radius: 30px; font-size: 17px; }
+.title { font-size: 48px; line-height: 1.35; color: var(--light); }
+.title .run { border-bottom: 4px double #f6f5eab0; }
+.sub { font-size: 21px; }
+.next { position: absolute; left: 28px; bottom: 14px; width: 330px; display: flex; gap: 12px; font-size: 19px; }
+.next span { color: #ffb3c8; }
+.next b { flex: 1; min-width: 0; }
+.list { min-height: 0; display: flex; flex-direction: column; padding-left: 28px; border-left: 2.500px dashed #f6f5ea70; }
+.head { flex: none; font-size: 22px; color: #a8e6ff; }
+.rows li { display: flex; gap: 13px; padding: 5px 0; font-size: 20px; }
+.rows i { font-style: normal; color: #ffb3c8; }
+</style>
+<div class="card"><div class="bd">
+  <section class="now" data-part="now"><p class="pill" data-text="state" data-now="いまの曲" data-next="つぎの曲"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></section>
+  <section class="list" data-part="list"><p class="head">きょう歌った曲</p><div data-list="scroll"><template><li><i data-text="n"></i><b data-text="title"></b></li></template></div></section>
+  <section class="next" data-part="next"><span>つぎの曲</span><b data-text="next" data-fit></b></section></div><i class="tray"></i>
+</div>
+</obs-design>

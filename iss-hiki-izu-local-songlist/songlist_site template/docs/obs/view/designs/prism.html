@@ -1,0 +1,20 @@
+<obs-design name="プリズム" group="ガラス・水・泡" width="740" height="570" min-height="570" max-height="570" color="#dfe9ff" alpha="40">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px #1d2348, 0 0 3px #1d2348, 0 1px 6px #1d2348, 0 0 10px #1d2348; }
+.card > svg { position: absolute; left: 0; top: 0; width: 740px; height: 570px; }
+.rays { opacity: calc(var(--alpha) + 16%); mask: linear-gradient(90deg, #000 78%, transparent); }
+.now { position: absolute; left: 10px; right: 20px; top: 0; }
+.title { font-size: 48px; font-weight: 800; line-height: 1.2; }
+.cnt { position: absolute; right: 0; top: 0; }
+.list { position: absolute; left: 352px; right: 6px; top: 150px; } .list [data-list] { height: 392px; }
+.rows li { display: flex; align-items: center; gap: 14px; height: 56px; font-size: 21px; font-weight: 700; }
+.rows b { flex: 1; }
+.next { position: absolute; left: 10px; width: 300px; top: 500px; flex-direction: column; align-items: start; gap: 0; }
+.next b { width: 100%; font-size: 19px; } .next span { font-size: 13px; letter-spacing: .2em; }
+</style>
+<div class="card"><svg class="rays" viewBox="0 0 740 570"><path d="M196 236C270 236 270 150 350 150H760V206H350C270 206 270 249 199 249z" fill="#ff8a9a"/><path d="M199 249C270 249 270 206 350 206H760V262H350C270 262 270 262 202 262z" fill="#ffb36b"/><path d="M202 262C270 262 270 262 350 262H760V318H350C270 318 270 275 205 275z" fill="#ffe272"/><path d="M205 275C270 275 270 318 350 318H760V374H350C270 374 270 288 208 288z" fill="#93e6a0"/><path d="M208 288C270 288 270 374 350 374H760V430H350C270 430 270 301 211 301z" fill="#7fdcf5"/><path d="M211 301C270 301 270 430 350 430H760V486H350C270 486 270 314 214 314z" fill="#8fa8ff"/><path d="M214 314C270 314 270 486 350 486H760V542H350C270 542 270 327 217 327z" fill="#cf9bff"/></svg><svg viewBox="0 0 740 570"><defs><linearGradient id="p" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".62"/><stop offset=".45" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".42"/></linearGradient></defs><path d="M0 372 116 304" stroke="#fff" stroke-width="9"/><path d="M116 304 196 236 217 327z" fill="#ffffff70"/><path d="M164 148 306 418H22z" fill="url(#p)" stroke="#fff" stroke-width="4" stroke-linejoin="round"/><path d="M164 148 186 370 306 418M186 370 22 418" fill="none" stroke="#ffffffa0" stroke-width="2"/><path d="M150 196 66 356" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".8"/></svg><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><div class="list" data-part="list"><div data-list="stack" data-size="7"><template><li><i data-text="no"></i><b data-text="title" data-fit></b></li></template></div></div><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

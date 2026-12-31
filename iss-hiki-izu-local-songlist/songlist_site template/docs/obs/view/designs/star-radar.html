@@ -1,0 +1,20 @@
+<obs-design name="航行モニター" group="宇宙・星" width="680" height="560" min-height="560" max-height="560" color="#6ff0ff" alpha="40">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px #06263a, 0 0 3px #06263a, 0 1px 6px #06263a, 0 0 10px #06263a; --k: #06263a; }
+.radar { position: absolute; left: 0; top: 176px; width: 270px; height: 270px; border-radius: 50%; background: conic-gradient(from 20deg, transparent 72%, color-mix(in srgb, var(--c) 65%, transparent)), radial-gradient(circle, transparent 32%, var(--c) 32.500% 33.200%, transparent 33.700% 49%, var(--c) 49.500% 50.200%, transparent 50.700%), linear-gradient(90deg, transparent 49.700%, var(--c) 0 50.300%, transparent 0), linear-gradient(transparent 49.700%, var(--c) 0 50.300%, transparent 0), color-mix(in srgb, var(--k) calc(var(--alpha) + 15%), transparent); box-shadow: 0 0 0 3px var(--c), 0 0 16px color-mix(in srgb, var(--c) 60%, transparent); }
+.radar::after { content: ""; position: absolute; left: 176px; top: 74px; width: 12px; height: 12px; border-radius: 50%; background: #fff; box-shadow: 0 0 10px #fff, -98px 40px 0 -2px var(--light), -52px 116px 0 -3px #fff, 30px 82px 0 -3px var(--light), -84px -22px 0 -3px #fff; }
+.is-moving .radar { animation: spin 24s linear infinite; }
+.now { position: absolute; left: 0; right: 0; top: 0; height: 156px; padding: 14px 30px; background: linear-gradient(90deg, color-mix(in srgb, var(--k) calc(var(--alpha) + 10%), transparent), transparent); }
+.now::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--c), var(--c)) 0 0 / 40px 3px, linear-gradient(var(--c), var(--c)) 0 0 / 3px 40px, linear-gradient(var(--c), var(--c)) 100% 0 / 40px 3px, linear-gradient(var(--c), var(--c)) 100% 0 / 3px 40px, linear-gradient(var(--c), var(--c)) 0 100% / 40px 3px, linear-gradient(var(--c), var(--c)) 0 100% / 3px 40px, linear-gradient(var(--c), var(--c)) 100% 100% / 40px 3px, linear-gradient(var(--c), var(--c)) 100% 100% / 3px 40px; background-repeat: no-repeat; }
+.now .pill { color: var(--c); } .title { font-size: 46px; font-weight: 800; line-height: 1.3; } .cnt { position: absolute; right: 30px; top: 12px; }
+.next { position: absolute; left: 0; width: 270px; top: 474px; flex-direction: column; align-items: start; gap: 0; padding-left: 14px; border-left: 4px solid var(--c); } .next span { font-size: 13px; letter-spacing: .16em; color: var(--c); } .next b { width: 100%; font-size: 20px; }
+.list { position: absolute; left: 306px; right: 0; top: 178px; } .list [data-list] { height: 382px; }
+.rows li { display: flex; gap: 14px; margin-bottom: 8px; padding: 8px 16px; font-size: 18px; background: linear-gradient(90deg, color-mix(in srgb, var(--k) calc(var(--alpha) + 20%), transparent), transparent); border-left: 3px solid var(--c); border-bottom: 1px solid color-mix(in srgb, var(--c) 60%, transparent); }
+.rows i { color: var(--c); font-weight: 700; }
+</style>
+<div class="card"><section class="now" data-part="now"><p class="pill" data-text="state" data-now="CURRENT POSITION" data-next="NEXT POSITION"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><i class="radar"></i><section class="next" data-part="next"><span>NEXT TARGET</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

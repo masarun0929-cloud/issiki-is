@@ -1,0 +1,26 @@
+<obs-design name="雲のうえ" group="空・虹" width="480" height="640" min-height="610" max-height="740" color="#6fb7ff" alpha="92">
+<style>
+.card { color: oklch(from var(--c) .36 min(c, .09) h); --w: color-mix(in srgb, #fff var(--alpha), transparent); }
+.big { position: absolute; top: 0; left: 0; width: 480px; opacity: var(--alpha); filter: drop-shadow(0 6px 10px #5b86b855); }
+.now { position: absolute; top: 84px; left: 62px; right: 62px; text-align: center; }
+.pill { font-size: 14px; font-weight: 700; color: var(--mid); }
+.title { font-size: 36px; font-weight: 800; line-height: 1.3; }
+.next { position: absolute; top: 246px; right: 4px; display: flex; align-items: center; gap: 10px; max-width: 400px; color: #fff; font-size: 18px; text-shadow: 0 0 4px var(--deep), 0 0 7px var(--deep); }
+.next svg { flex: none; width: 46px; filter: drop-shadow(0 2px 4px #0003); }
+.next b { min-width: 0; }
+.list { position: absolute; left: 0; top: 312px; }
+.list [data-list] { height: 320px; width: 480px; }
+.rows li { position: absolute; top: calc(var(--i) * 52px); left: calc(20px + mod(var(--i) * 2, 3) * 32px); display: flex; align-items: center; gap: 11px; max-width: 390px; min-height: 40px; padding: 6px 30px 6px 24px; border-radius: 30px; background: #fff; opacity: .97; font-size: 19px; box-shadow: 0 5px 8px #5b86b840; }
+.rows li::before, .rows li::after { content: ""; position: absolute; z-index: -1; border-radius: 50%; background: inherit; }
+.rows li::before { left: 26px; top: -11px; width: 40px; height: 40px; }
+.rows li::after { left: 56px; top: -7px; width: 28px; height: 28px; }
+.rows i { font-style: normal; color: var(--mid); font-weight: 700; font-size: 15px; }
+.rows b { min-width: 0; }
+.is-moving .rows li { animation: bob 5s ease-in-out infinite; animation-delay: calc(var(--i) * -.9s); }
+</style>
+<div class="card"><svg class="big" viewBox="0 0 480 240"><path fill="#fff" d="M92 226c-54 0-88-32-88-72 0-38 30-66 68-68C80 44 118 22 156 32 178 6 212-2 244 4c34 6 58 26 68 54 20-12 48-10 66 6 14 12 20 26 20 42 44 0 78 26 78 62 0 34-32 58-76 58z"/><path fill="none" stroke="var(--light)" stroke-width="3" stroke-linecap="round" opacity=".7" d="M36 176c10 22 32 32 58 32M392 208c30 0 52-14 58-36M150 44c-10 2-20 8-26 16"/></svg>
+  <section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p data-text="artist" data-fit></p><p data-text="count"></p></section>
+  <section class="next" data-part="next"><svg viewBox="0 0 48 40"><path fill="#fff" d="M2 20 46 2 34 36 22 27z"/><path fill="#cfe0f2" d="M46 2 16 24l2 13 6-9z"/></svg><b data-text="next" data-before="つぎは " data-fit></b></section>
+  <div class="list" data-part="list"><div data-list="stack" data-size="6"><template><li><i data-text="n"></i><b data-text="title" data-fit></b></li></template></div></div>
+</div>
+</obs-design>

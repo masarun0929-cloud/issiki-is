@@ -1,0 +1,32 @@
+<obs-design name="ゆめかわデスクトップ" group="ガジェット" width="560" height="680" min-height="620" max-height="860" color="#ff8fc4" alpha="95">
+<style>
+.card { color: #5b4a78; --ln: #8f7ac0; --bar: linear-gradient(90deg, var(--light), oklch(from var(--c) .84 .09 calc(h - 70))); }
+.win { position: absolute; border: 2.500px solid var(--ln); border-radius: 9px; background: color-mix(in srgb, #fffafd var(--alpha), transparent); box-shadow: 5px 5px 0 color-mix(in srgb, var(--ln) 45%, transparent); overflow: hidden; }
+.bar { display: flex; align-items: center; justify-content: space-between; height: 30px; padding: 0 9px; border-bottom: 2.500px solid var(--ln); background: var(--bar); color: #fff; font-size: 14px; font-weight: 800; text-shadow: 0 0 3px var(--ln), 0 0 3px var(--ln); }
+.bar i { width: 46px; height: 12px; background: radial-gradient(circle, #fff 5px, transparent 5.500px) 0 0 / 16px 12px; }
+.pic { left: 0; top: 0; width: 300px; height: 212px; }
+.pic img { width: 100%; height: 100%; object-fit: cover; }
+.no-now .pic { display: none; }
+.now { left: 120px; top: 162px; width: 432px; padding-bottom: 12px; }
+.now > p, .now > .pg { margin-left: 22px; margin-right: 22px; }
+.title { font-size: 35px; font-weight: 800; line-height: 1.35; margin-top: 8px !important; color: var(--deep); }
+.pg { height: 15px; margin-top: 8px; border: 2px solid var(--ln); border-radius: 4px; background: repeating-linear-gradient(90deg, transparent 0 9px, #fffafd 9px 12px), linear-gradient(90deg, var(--mid) calc(var(--ratio) * 100%), #fff 0); }
+.list { left: 0; top: 344px; bottom: 56px; width: 452px; display: flex; flex-direction: column; height: fit-content; max-height: calc(100% - 400px); }
+.list .bar { flex: none; }
+.list [data-list] { margin: 6px 20px; }
+.rows li { display: flex; gap: 12px; padding: 4px 0; font-size: 17px; }
+.rows i { font-style: normal; color: var(--mid); font-weight: 700; }
+.heart { position: absolute; right: 6px; top: 392px; width: 84px; text-align: center; font-size: 13px; font-weight: 700; color: #fff; text-shadow: 0 0 3px var(--ln), 0 0 3px var(--ln), 0 0 3px var(--ln); }
+.heart svg { display: block; width: 58px; margin: 0 auto 3px; }
+.task { position: absolute; left: 0; right: 0; bottom: 5px; display: flex; align-items: center; gap: 14px; height: 40px; padding: 0 12px; border: 2.500px solid var(--ln); border-radius: 9px; background: color-mix(in srgb, #fffafd var(--alpha), transparent); }
+.task > span { flex: none; padding: 1px 12px; border-radius: 6px; background: var(--mid); color: #fff; font-weight: 800; font-size: 14px; }
+.next { flex: 1; min-width: 0; display: flex; gap: 10px; }
+.next b { flex: 1; min-width: 0; }
+</style>
+<div class="card"><div class="win pic"><div class="bar">now.png<i></i></div><img data-img></div>
+  <section class="win list" data-part="list"><div class="bar">setlist.txt<i></i></div><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></section>
+  <div class="heart"><svg viewBox="0 0 16 15"><path fill="var(--light)" stroke="#fff" d="M8 14C3 10 1 8 1 5a3.500 3.500 0 0 1 7-1.500A3.500 3.500 0 0 1 15 5c0 3-2 5-7 9z"/></svg>うた</div>
+  <section class="win now" data-part="now"><div class="bar"><span data-text="state" data-now="いま歌っている曲" data-next="つぎに歌う曲"></span><i></i></div><p class="title" data-text="title" data-fit=".65"></p><p data-text="artist" data-fit></p><p data-text="count"></p><div class="pg"></div></section>
+  <div class="task"><span>START</span><section class="next" data-part="next">つぎ<b data-text="next" data-fit></b></section></div>
+</div>
+</obs-design>

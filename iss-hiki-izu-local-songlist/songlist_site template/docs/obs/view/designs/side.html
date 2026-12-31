@@ -1,0 +1,27 @@
+<obs-design name="縦帯" group="シンプル" width="320" height="760" min-height="520" max-height="1100" color="#ff6b6b" alpha="90">
+<style>
+.card { display: flex; flex-direction: column; padding: 20px; background: color-mix(in srgb, #2b3848 var(--alpha), transparent); color: #fff; text-shadow: 0 0 4px #2b3848; }
+.card::after { content: ""; position: absolute; inset: 9px; border: 1.500px solid #ffffff30; border-radius: 14px; pointer-events: none; }
+.card > * { flex: none; }
+.now img { width: 100%; height: 157px; object-fit: cover; border-radius: 9px 9px 0 0; }
+.bar { height: 4px; margin-top: 4px; background: #ffffff26; }
+.bar i { display: block; height: 100%; width: calc(var(--ratio) * 100%); background: var(--light); }
+.meta { padding: 14px 6px 12px; }
+.title { font-size: 28px; font-weight: 700; }
+.sub { color: #c3cad5; }
+.next { display: flex; gap: 10px; padding: 12px 6px; border: solid #ffffff30; border-width: 1.500px 0; }
+.next span { color: #c3cad5; }
+.next b { flex: 1; min-width: 0; }
+.list { flex: 0 1 auto !important; min-height: 0; display: flex; gap: 10px; padding: 12px 2px 6px 6px; }
+.list [data-list] { flex: 1; }
+.rows li { display: flex; gap: 14px; padding: 7px 0; font-size: 17px; }
+.rows i { font-style: normal; color: #aab3c0; }
+[data-scrollbar] { width: 5px; border-radius: 9px; background: #ffffff20; }
+[data-scrollbar] i { display: block; border-radius: 9px; background: #ffffff70; }
+</style>
+<div class="card">
+  <section class="now" data-part="now"><img data-img><div class="bar"><i></i></div><div class="meta"><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p></div></section>
+  <section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section>
+  <section class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div><div data-scrollbar><i></i></div></section>
+</div>
+</obs-design>

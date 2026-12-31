@@ -1,0 +1,39 @@
+<obs-design name="携帯プレイヤー" group="ガジェット" width="320" height="740" min-height="640" max-height="860" color="#ff8fc4" alpha="100">
+<style>
+.card { padding: 10px 16px 18px 6px; --line: oklch(from var(--c) .74 min(c * .6, .07) h); --frame: oklch(from var(--c) .84 min(c * .55, .07) h); --lcd: oklch(from var(--c) .955 min(c * .22, .025) h); color: oklch(from var(--c) .33 min(c * .4, .05) h); }
+.top { position: absolute; top: 2px; right: 54px; width: 50px; height: 12px; border-radius: 6px 6px 0 0; background: var(--frame); }
+.strap { position: absolute; right: 0; bottom: 2px; width: 46px; height: 46px; border: 10px solid var(--frame); border-radius: 50%; }
+.shell { position: relative; height: 100%; display: flex; flex-direction: column; gap: 14px; padding: 18px; border: 2px solid var(--line); border-radius: 32px; background: linear-gradient(100deg, #ffffff90, transparent 12% 92%, #0000000a), color-mix(in srgb, oklch(from var(--c) .975 min(c * .1, .012) h) var(--alpha), transparent); box-shadow: inset 0 0 9px 1px color-mix(in srgb, var(--line) 45%, transparent); }
+.screen { flex: none; padding: 8px; border-radius: 18px; background: var(--frame); }
+.lcd { padding: 8px 10px 10px; border: 2px solid #4a4048; border-radius: 11px; background: var(--lcd); }
+.status { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; font-size: 12px; }
+.status b { color: #c8354f; }
+.bat { width: 20px; height: 10px; border: 1px solid currentColor; border-radius: 3px; background: linear-gradient(90deg, currentColor 70%, transparent 0) content-box; padding: 1px; }
+.lcd img { width: 100%; height: 122px; object-fit: cover; border-radius: 8px; }
+.pill { width: fit-content; margin-top: 8px; padding: 1px 8px; border-radius: 5px; background: var(--mid); color: #fff; font-size: 12px; font-weight: 700; }
+.title { font-size: 23px; font-weight: 700; }
+.sub { font-size: 13px; opacity: .85; }
+.bar { height: 5px; margin: 8px 0; border-radius: 9px; background: var(--frame); }
+.bar i { display: block; height: 100%; width: calc(var(--ratio) * 100%); border-radius: 9px; background: var(--mid); }
+.next { display: flex; gap: 8px; padding: 4px 8px; border-radius: 6px; background: oklch(from var(--c) .91 min(c * .35, .045) h); font-size: 14px; }
+.next b { flex: 1; min-width: 0; }
+.list { flex: 1 1 0; min-height: 0; display: flex; gap: 8px; padding: 6px 10px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--lcd); }
+.list [data-list] { flex: 1; }
+.rows li { display: flex; gap: 7px; padding: 4px 0; border-bottom: 1px solid oklch(from var(--c) .87 min(c * .4, .05) h); font-size: 15px; }
+.rows li::before { content: "♥"; color: var(--mid); font-size: 12px; line-height: 21px; }
+.rows li:nth-child(even)::before { opacity: .45; }
+.rows i { font-style: normal; color: var(--mid); }
+[data-scrollbar] { width: 6px; border-radius: 9px; background: var(--frame); }
+[data-scrollbar] i { display: block; border-radius: 9px; background: var(--mid); }
+.wheel { flex: none; width: 136px; margin: auto auto 0; }
+</style>
+<div class="card"><i class="top"></i><i class="strap"></i>
+ <div class="shell">
+  <div class="screen"><div class="lcd"><div class="status"><span data-text="tally"></span><b>● LIVE</b><i class="bat"></i></div><img data-img>
+   <div data-part="now"><div class="pill" data-text="state"></div><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit=".85"></p><p class="sub" data-text="count"></p><div class="bar"><i></i></div></div>
+   <div class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit=".85"></b></div></div></div>
+  <div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div><div data-scrollbar><i></i></div></div>
+  <svg class="wheel" viewBox="0 0 120 120"><circle cx="60" cy="60" r="58" fill="var(--frame)" stroke="var(--line)" stroke-width="1.5"/><circle cx="60" cy="60" r="24" fill="#fff" stroke="var(--line)" stroke-width="1.5"/><text x="60" y="22" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">MENU</text><path fill="#fff" d="M27 55v10l-8-5zm-9 0v10l-8-5zM93 55v10l8-5zm9 0v10l8-5zM51 97v10l8-5zM63 97h3v10h-3zM69 97h3v10h-3z"/></svg>
+ </div>
+</div>
+</obs-design>

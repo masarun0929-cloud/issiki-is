@@ -1,0 +1,22 @@
+<obs-design name="深海ダイブ" group="海・水" width="420" height="720" min-height="560" max-height="1000" color="#18dcd6" alpha="75">
+<style>
+.card { overflow: hidden; display: grid; grid-template: auto auto minmax(0, 1fr) / 64px minmax(0, 1fr); padding: 26px 24px 24px 0; color: #fff; border-radius: 30px; background: linear-gradient(color-mix(in srgb, oklch(from var(--c) .78 .1 h) calc(var(--alpha) - 25%), transparent), color-mix(in srgb, oklch(from var(--c) .45 .1 calc(h + 30)) var(--alpha), transparent) 45%, color-mix(in srgb, #0a1238 calc(var(--alpha) + 12%), transparent)); text-shadow: 0 0 5px #06213f, 0 0 3px #06213f; }
+.jelly { position: absolute; right: -60px; bottom: -40px; width: 300px; opacity: .5; }
+.gauge { grid-row: 1 / 4; position: relative; margin: 6px 0; background: repeating-linear-gradient(#ffffffb0 0 2px, transparent 0 22px) 0 0 / 14px 100% no-repeat, repeating-linear-gradient(#fff 0 2px, transparent 0 110px) 0 0 / 26px 100% no-repeat; }
+.mark { position: absolute; left: 0; top: calc(var(--ratio) * 92%); width: 56px; padding: 2px 0 2px 6px; background: #ffd34d; color: #3b2b00; font-size: 14px; font-weight: 800; text-shadow: none; clip-path: polygon(0 0, 82% 0, 100% 50%, 82% 100%, 0 100%); white-space: nowrap; }
+.now { position: relative; }
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.title { font-size: 34px; font-weight: 700; }
+.next { position: relative; display: flex; gap: 12px; margin-top: 14px; padding: 8px 16px; border: 1.500px dashed #ffffffc0; border-radius: 12px; }
+.next b { flex: 1; min-width: 0; }
+.list { position: relative; grid-column: 2; min-height: 0; margin-top: 16px; display: flex; }
+.list [data-list] { flex: 1; }
+.rows li { display: flex; align-items: baseline; gap: 14px; padding: 8px 0; font-size: 18px; border-bottom: 1px solid #ffffff30; }
+.rows i { flex: none; width: 46px; text-align: right; font-style: normal; font-size: 14px; color: #bff5ff; }
+</style>
+<div class="card"><img class="jelly" src="art/jelly.webp" alt=""><div class="gauge"><span class="mark" data-text="sung" data-after="0m"></span></div>
+  <section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p data-text="artist" data-fit></p><p data-text="count"></p></section>
+  <section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section>
+  <div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="n" data-after="0m"></i><b data-text="title"></b></li></template></div></div>
+</div>
+</obs-design>

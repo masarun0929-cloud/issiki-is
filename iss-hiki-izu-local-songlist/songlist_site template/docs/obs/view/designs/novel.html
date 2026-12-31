@@ -1,0 +1,27 @@
+<obs-design name="ノベルゲーム" group="ゲーム" width="560" height="560" min-height="330" max-height="800" color="#ff8fc4" alpha="90">
+<style>
+.card { display: flex; flex-direction: column; gap: 16px; padding: 8px; color: var(--ink); font-family: var(--mincho); --gold: oklch(from var(--c) .74 min(c * .8, .1) h); --panel: color-mix(in srgb, #fffdf9 var(--alpha), transparent); }
+.now { flex: none; position: relative; padding-top: 24px; }
+.talk { position: relative; padding: 32px 34px 24px; border: 2px solid var(--gold); border-radius: 18px; outline: 1px solid var(--gold); outline-offset: -8px; background: linear-gradient(color-mix(in srgb, var(--pale) var(--alpha), transparent), transparent 70%), var(--panel); }
+.name { position: absolute; z-index: 1; top: 0; left: 30px; padding: 6px 32px; border: 2px solid #fff; border-radius: 40px; background: var(--deep); color: #fff; font-size: 19px; font-weight: 700; letter-spacing: .14em; box-shadow: 0 2px 7px #0000002e; }
+.title { font-size: 38px; font-weight: 700; margin-left: -.5em; }
+.sub { font-size: 18px; color: var(--sub); }
+.cue { position: absolute; right: 26px; bottom: 20px; border: solid transparent; border-width: 11px 8px 0; border-top-color: var(--mid); }
+.is-moving .cue { animation: bob 1.2s ease-in-out infinite; }
+.menu { display: flex; justify-content: flex-end; gap: 16px; margin-top: 7px; padding-right: 20px; font: 600 12px/1 var(--gothic); color: #fff; text-shadow: 0 0 3px #0009, 0 0 3px #0009; letter-spacing: .08em; }
+.next { flex: none; align-self: flex-end; display: flex; align-items: center; gap: 16px; max-width: 88%; padding: 7px 26px; border: 1.500px solid var(--gold); border-radius: 40px; background: var(--panel); }
+.next span { flex: none; color: var(--deep); font-weight: 700; }
+.next b { min-width: 0; }
+.list { min-height: 0; display: flex; flex-direction: column; padding: 14px 24px; border: 1.500px solid var(--gold); border-radius: 18px; background: var(--panel); }
+.head { flex: none; display: flex; justify-content: space-between; padding-bottom: 6px; border-bottom: 1.500px solid var(--gold); color: var(--deep); font-weight: 700; letter-spacing: .14em; }
+.rows li { display: flex; gap: 16px; padding: 6px 0; font-size: 18px; }
+.rows i { font-style: normal; color: var(--mid); }
+</style>
+<div class="card">
+  <section class="now" data-part="now"><div class="name" data-text="state" data-now="いまの曲" data-next="つぎの曲"></div>
+    <div class="talk"><p class="title" data-text="title" data-before="「" data-after="」" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub" data-text="count"></p><i class="cue"></i></div>
+    <div class="menu"><span>AUTO</span><span>SKIP</span><span>LOG</span><span>SAVE</span><span>LOAD</span></div></section>
+  <section class="next" data-part="next"><span>つぎの曲</span><b data-text="next" data-fit></b></section>
+  <section class="list" data-part="list"><div class="head">うたった曲<span data-text="tally"></span></div><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></section>
+</div>
+</obs-design>

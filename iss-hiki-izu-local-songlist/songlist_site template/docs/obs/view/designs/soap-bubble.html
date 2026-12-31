@@ -1,0 +1,21 @@
+<obs-design name="しゃぼん玉" group="ガラス・水・泡" width="560" height="680" min-height="680" max-height="680" color="#a9dcff" alpha="0">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px oklch(from var(--c) .34 .1 h), 0 0 3px oklch(from var(--c) .34 .1 h), 0 1px 6px oklch(from var(--c) .34 .1 h), 0 0 10px oklch(from var(--c) .34 .1 h); }
+.big { position: absolute; left: 95px; top: 0; width: 370px; }
+.is-moving .big { --bob: 6px; animation: bob 6s ease-in-out infinite; }
+.now { position: absolute; left: 132px; right: 132px; top: 112px; height: 150px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; }
+.title { font-size: 40px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; left: 60px; right: 60px; top: 372px; justify-content: center; font-size: 18px; }
+.list { position: absolute; left: 0; right: 0; top: 414px; } .list [data-list] { height: 266px; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; padding: 4px; }
+.rows li { --s: calc(46px + mod(var(--i) * 5, 3) * 7px); min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 9px; font-size: 18px; }
+.rows i { display: grid; place-items: center; flex: none; width: var(--s); height: var(--s); border-radius: 50%; font-size: 15px; font-weight: 700; background: radial-gradient(circle at 30% 24%, #fff 0 5%, #ffffff70 9%, transparent 22%), radial-gradient(circle, transparent 52%, #ffc8f060 62%, #b8f5ff90 68%, #fff 71%); box-shadow: 0 0 8px #ffffff60; }
+.is-moving .rows li { animation: bob 5s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); }
+.rows b { flex: 1; }
+</style>
+<div class="card"><img class="big" src="art/bubble.webp" alt=""><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="n"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

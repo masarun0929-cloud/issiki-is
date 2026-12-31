@@ -1,0 +1,24 @@
+<obs-design name="銀河のレコード" group="宇宙・星" width="640" height="680" min-height="680" max-height="680" color="#b7a2ff" alpha="100">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; }
+.disc { position: absolute; left: 270px; top: 12px; width: 356px; height: 356px; border-radius: 50%; overflow: hidden; box-shadow: 0 7px 14px #0d0a2a70; background: #0f0c2a; }
+.disc img { position: absolute; left: -210px; top: -44px; width: 776px; max-width: none; }
+.is-moving .disc { animation: spin 14s linear infinite; }
+.disc::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle, #fff 0 9px, var(--c) 9.500px 44px, #ffffffc0 44.500px 46px, transparent 47px), conic-gradient(#ffffff40, transparent 12% 38%, #ffffff40 50%, transparent 62% 88%, #ffffff40), repeating-radial-gradient(circle, transparent 0 5px, #0f0c2a60 5.500px 6.500px); }
+.sleeve { position: absolute; left: 0; top: 0; width: 380px; height: 380px; border-radius: 6px; background: #211c52; box-shadow: 6px 6px 16px #0d0a2a80; overflow: hidden; }
+.sleeve img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 60% 30%; }
+.sleeve::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, #ffffff50, transparent 3%), linear-gradient(transparent 35%, #120e36e0 80%); }
+.now { position: absolute; left: 24px; width: 332px; bottom: calc(100% - 362px); text-shadow: 0 0 2px #120e36, 0 0 3px #120e36, 0 1px 6px #120e36, 0 0 10px #120e36; }
+.title { font-size: 44px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; right: 8px; top: 390px; max-width: 420px; padding: 6px 22px; border-radius: 30px; background: var(--c); color: #1d1748; } .next span { font-weight: 700; }
+.list { position: absolute; left: 0; right: 0; top: 440px; bottom: 0; padding: 16px 26px; border-radius: 10px; background: #1a1546; box-shadow: inset 0 0 0 1.500px var(--c); }
+.list [data-list] { height: 208px; }
+.rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
+.rows li { min-width: 0; display: flex; gap: 12px; padding: 7px 0; font-size: 18px; } .rows i { color: var(--c); } .rows b { flex: 1; }
+</style>
+<div class="card"><i class="disc"><img src="art/galaxy.webp" alt=""></i><i class="sleeve"><img src="art/starry.webp" alt=""></i><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

@@ -1,0 +1,23 @@
+<obs-design name="星の砂時計" group="宇宙・星" width="500" height="780" min-height="780" max-height="780" color="#ffc6e8" alpha="22">
+<style>
+.pill { font-size: 13px; font-weight: 700; letter-spacing: .2em; }
+.next { display: flex; gap: 12px; }
+.next b { min-width: 0; }
+.rows b { min-width: 0; text-wrap-style: balance; }
+.card { color: #fff; text-shadow: 0 0 2px #33205c, 0 0 3px #33205c, 0 1px 6px #33205c, 0 0 10px #33205c; }
+.card > svg { position: absolute; left: 30px; top: 0; width: 440px; height: 780px; filter: drop-shadow(0 8px 12px #33205c60); }
+.now { position: absolute; left: 88px; right: 88px; top: 60px; height: 164px; display: grid; align-content: center; grid-template-columns: 100%; text-align: center; }
+.title { font-size: 40px; font-weight: 800; line-height: 1.25; }
+.next { position: absolute; left: 130px; right: 130px; top: 236px; flex-direction: column; align-items: center; gap: 0; } .next span { font-size: 13px; } .next b { max-width: 100%; }
+.list { position: absolute; left: 124px; right: 104px; top: 508px; } .list [data-list] { height: 224px; }
+.rows li { display: flex; gap: 10px; align-items: center; padding: 5px 0; font-size: 19px; }
+.rows li::before { content: ""; flex: none; width: 20px; height: 20px; background: oklch(.88 .12 calc(var(--i) * 63)); clip-path: polygon(50% 0, 63% 34%, 100% 37%, 71% 60%, 81% 96%, 50% 76%, 19% 96%, 29% 60%, 0 37%, 37% 34%); }
+</style>
+<div class="card"><svg viewBox="0 0 440 780"><defs><linearGradient id="w" x1="0" x2="1"><stop offset="0" stop-color="#b88a5c"/><stop offset=".3" stop-color="#f4d9ae"/><stop offset="1" stop-color="#a87647"/></linearGradient><linearGradient id="s" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe9a8" stop-opacity=".1"/><stop offset="1" stop-color="#d987d8" stop-opacity=".85"/></linearGradient></defs>
+<path d="M46 40V740M394 40V740" stroke="url(#w)" stroke-width="13"/>
+<path d="M62 34H378V214C378 318 236 334 236 388S378 462 378 562V746H62V562C62 462 204 442 204 388S62 318 62 214z" fill="color-mix(in srgb, #6a4fb8 calc(var(--alpha) + 22%), transparent)" stroke="#ffffffe0" stroke-width="4"/>
+<path d="M66 744V600q80-60 154-60t154 60v144z" fill="url(#s)" opacity=".6"/><path d="M220 330V560" stroke="#ffeaa6" stroke-width="5" stroke-dasharray="2 9" stroke-linecap="round"/>
+<g fill="#ffeaa6"><path d="M220 360l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM204 424l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM238 448l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/></g>
+<path d="M84 60V206c0 40 22 62 50 82M82 716V570c0-30 10-46 26-60" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round" opacity=".7"/>
+<rect x="18" y="4" width="404" height="34" rx="12" fill="url(#w)"/><rect x="18" y="742" width="404" height="34" rx="12" fill="url(#w)"/></svg><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>つぎの星</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><b data-text="title"></b></li></template></div></div></div>
+</obs-design>

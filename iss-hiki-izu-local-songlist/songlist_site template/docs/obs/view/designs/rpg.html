@@ -1,0 +1,29 @@
+<obs-design name="レトロRPG" group="ゲーム" width="520" height="640" min-height="480" max-height="900" color="#6fb7ff" alpha="92">
+<style>
+.card { display: flex; flex-direction: column; gap: 10px; color: #fff; font-family: "BIZ UDGothic", "MS Gothic", monospace; font-weight: 700; }
+.w { position: relative; flex: none; padding: 16px 22px; border: 4px solid #fff; border-radius: 9px; background: linear-gradient(color-mix(in srgb, oklch(from var(--c) .42 min(c * 1.4, .16) h) var(--alpha), transparent), color-mix(in srgb, oklch(from var(--c) .2 .08 h) var(--alpha), transparent)); box-shadow: 0 0 0 2px #1a2140, inset 0 0 0 2px #1a2140; }
+.st { display: flex; justify-content: space-between; align-self: flex-start; gap: 28px; padding: 9px 20px; }
+.st b { color: #ffe575; }
+.msg { min-height: 142px; }
+.title { font-size: 33px; color: #ffe575; line-height: 1.4; }
+.msg p { font-size: 19px; }
+.msg .title { font-size: 33px; }
+.cur { position: absolute; right: 22px; bottom: 10px; font-size: 16px; }
+.is-moving .cur { animation: bob 1s steps(2) infinite; }
+.next { display: flex; gap: 12px; padding: 9px 20px; }
+.next b { flex: 1; min-width: 0; }
+.list { flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; padding-top: 20px; }
+.head { position: absolute; top: -13px; left: 22px; padding: 0 10px; background: oklch(from var(--c) .36 min(c * 1.4, .15) h); }
+.rows li { display: flex; gap: 12px; padding: 5px 0; font-size: 19px; }
+.rows li::before { content: "　"; } .rows li:last-child::before { content: "▶"; }
+.rows b { flex: 1; min-width: 0; }
+.rows i { font-style: normal; color: #bfe0ff; }
+.list { margin-top: 8px; }
+</style>
+<div class="card">
+  <div class="w st"><span>うたびと</span><span>うた <b data-text="tally"></b></span><span data-part="now"><b data-text="count"></b></span></div>
+  <section class="w msg" data-part="now"><p data-text="state" data-now="うたびとは　うたっている！" data-next="つぎの　うたが　あらわれた！"></p><p class="title" data-text="title" data-before="＊" data-fit></p><p data-text="artist" data-fit></p><i class="cur">▼</i></section>
+  <section class="w next" data-part="next"><span>つぎ</span><b data-text="next" data-fit></b></section>
+  <section class="w list" data-part="list"><p class="head">おぼえた　うた</p><div data-list="scroll"><template><li><b data-text="title"></b><i data-text="n"></i></li></template></div></section>
+</div>
+</obs-design>
