@@ -1,0 +1,28 @@
+<obs-design name="再生画面" group="ガラスのプレイヤー" width="480" height="800" min-height="640" max-height="800" color="#c8b8ff" alpha="66" enter="rise">
+<style>
+.now, .next b, .meta span { min-width: 0; }
+.state, .next span { font-size: 13px; font-weight: 700; letter-spacing: .16em; }
+.title { font-weight: 700; line-height: 1.3; }
+.meta { display: flex; align-items: baseline; gap: 12px; font-size: 17px; }
+.meta small { flex: none; font-size: 14px; }
+.next { display: flex; align-items: baseline; gap: 12px; font-size: 18px; }
+.next b { flex: 1; }
+.rows li { display: flex; align-items: flex-start; gap: 12px; font-size: 19px; }
+.rows b { min-width: 0; font-weight: 500; text-wrap-style: balance; }
+.rows b, .rows i { line-height: 27px; }
+.rows i { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; opacity: .85; }
+.card { display: flex; flex-direction: column; height: auto; max-height: 100%; }
+.card > * { flex: none; }
+.list { flex: 0 1 auto !important; min-height: 0; display: flex; }
+.list [data-list] { flex: 1; min-width: 0; }
+.card { --veil: linear-gradient(160deg, #ffffff40, #ffffff14 34%, #ffffff0a), color-mix(in srgb, #14171f var(--alpha), transparent); --soft: oklch(from var(--c) .9 min(c, .08) h); --rim: inset 0 0 0 1px #ffffff66, inset 0 1.500px 0 #ffffffa6, 0 0 0 1px #0000001f; color: #fff; text-shadow: 0 0 2px #000a, 0 1px 4px #000a; }
+.state, .next span { color: var(--soft); font-size: 12px; } .next { width: fit-content; max-width: 100%; padding: 8px 20px; border-radius: 22px; background: var(--veil); box-shadow: var(--rim); font-size: 17px; } .next b { flex: 0 1 auto; }
+.eq { display: flex; align-items: flex-end; gap: 3px; height: 18px; } .eq i { width: 4px; border-radius: 2px; background: #fff; transform-origin: bottom; } .is-moving .eq i { animation: beat 1.200s steps(6) infinite; } .is-moving .eq i:nth-child(2n) { animation-delay: -.5s; }
+.card { gap: 14px; padding: 26px 34px; border-radius: 36px; background: var(--veil); box-shadow: var(--rim); }
+.now { text-align: center; } .now > img { width: 210px; height: 210px; margin: 0 auto 16px; border-radius: 20px; object-fit: cover; box-shadow: 0 3px 12px #0007; } .meta { justify-content: center; } .title { font-size: 32px; }
+.bar { display: block; position: relative; height: 5px; margin: 16px 0 12px; border-radius: 5px; background: linear-gradient(90deg, #fff calc(var(--ratio) * 100%), #ffffff4d 0); } .bar::after { content: ""; position: absolute; left: calc(var(--ratio) * 100% - 7px); top: -4px; width: 13px; height: 13px; border-radius: 50%; background: #fff; box-shadow: 0 0 3px #0007; }
+.keys { display: block; width: 150px; margin: 0 auto; filter: drop-shadow(0 0 2px #0009); }
+.next { align-self: center; background: #ffffff26; } .rows li { padding: 6px 0; border-top: 1px solid #ffffff33; }
+</style>
+<div class="card"><section class="now" data-part="now"><img data-img alt=""><p class="state" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="meta"><span data-text="artist" data-fit></span><small data-text="count"></small></p><i class="bar"></i><svg class="keys" viewBox="0 0 150 28" fill="#fff"><path d="M4 5h4v18H4zM28 5v18L10 14zM68 3h5v22h-5zM78 3h5v22h-5zM122 5v18l18-9zM142 5h4v18h-4z"/></svg></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><section class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></section></div>
+</obs-design>

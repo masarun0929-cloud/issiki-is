@@ -1,0 +1,25 @@
+<obs-design name="細い線" group="半透明" width="480" height="640" min-height="640" max-height="800" color="#ffffff" alpha="44" enter="rise">
+<style>
+.now, .next b, .meta span { min-width: 0; }
+.state, .next span { font-size: 13px; font-weight: 700; letter-spacing: .16em; }
+.title { font-weight: 700; line-height: 1.3; }
+.meta { display: flex; align-items: baseline; gap: 12px; font-size: 17px; }
+.meta small { flex: none; font-size: 14px; }
+.next { display: flex; align-items: baseline; gap: 12px; font-size: 18px; }
+.next b { flex: 1; }
+.rows li { display: flex; align-items: flex-start; gap: 12px; font-size: 19px; }
+.rows b { min-width: 0; font-weight: 500; text-wrap-style: balance; }
+.rows b, .rows i { line-height: 27px; }
+.rows i { flex: none; font-size: 14px; font-variant-numeric: tabular-nums; opacity: .85; }
+.card { display: flex; flex-direction: column; height: auto; max-height: 100%; }
+.card > * { flex: none; }
+.list { flex: 0 1 auto !important; min-height: 0; display: flex; }
+.list [data-list] { flex: 1; min-width: 0; }
+.card { --veil: color-mix(in srgb, oklch(from var(--c) .2 min(c * .4, .045) h) var(--alpha), transparent); --soft: oklch(from var(--c) .92 min(c, .07) h); color: #fff; text-shadow: 0 0 2px #000a, 0 1px 4px #000a; }
+.card { gap: 18px; padding: 30px 32px; background: var(--veil); text-shadow: 0 0 2px #000c, 0 0 5px #000a, 0 1px 8px #0008;
+  --l: linear-gradient(#fff 0 0); }
+.card::before { content: ""; position: absolute; inset: 9px; pointer-events: none; background: var(--l) 0 0 / 46px 2px, var(--l) 0 0 / 2px 46px, var(--l) 100% 0 / 46px 2px, var(--l) 100% 0 / 2px 46px, var(--l) 0 100% / 46px 2px, var(--l) 0 100% / 2px 46px, var(--l) 100% 100% / 46px 2px, var(--l) 100% 100% / 2px 46px; background-repeat: no-repeat; filter: drop-shadow(0 0 1px #0008); }
+.title { font-size: 35px; } .rows li { padding: 6px 0; } .rows b { font-weight: 700; }
+</style>
+<div class="card"><section class="now" data-part="now"><p class="state" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="meta"><span data-text="artist" data-fit></span><small data-text="count"></small></p></section><section class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section></div>
+</obs-design>

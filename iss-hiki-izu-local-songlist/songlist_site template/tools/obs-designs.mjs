@@ -6,7 +6,7 @@ import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const VIEW = fileURLToPath(new URL('../docs/obs/view/', import.meta.url));
-const GROUPS = ['宇宙・星', 'ガラス・水・泡', 'デフォルメ', '海・水', '空・虹', 'ファンタジー', 'ガジェット', 'ゲーム', '紙もの', '街と暮らし', '和', 'シンプル', '画面全体'];
+const GROUPS = ['半透明', '月と星の枠', 'ネオンの枠', 'ガラスのプレイヤー', '宇宙・星', 'ガラス・水・泡', 'デフォルメ', '海・水', '空・虹', 'ファンタジー', 'ガジェット', 'ゲーム', '紙もの', '街と暮らし', '和', 'シンプル', '画面全体'];
 const FIELDS = new Set(['title', 'artist', 'count', 'state', 'next', 'next-artist', 'prev', 'sung', 'tally', 'no', 'n']);
 
 export function inspect(id, html) {
