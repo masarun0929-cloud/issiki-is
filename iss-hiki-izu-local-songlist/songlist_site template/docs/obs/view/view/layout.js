@@ -120,10 +120,12 @@ export function pathFrames({ lines, fade, total, point }, spot, dist) {
 export function flow(box) {
   const kind = box.dataset.list;
   const pages = [...box.querySelectorAll('.rows')];
-  const items = pages.flatMap(ol => [...ol.children]);
+  const all = pages.flatMap(ol => [...ol.children]);
+  const items = all.filter(li => !li.classList.contains('blank'));   // 高さを空けるだけの行は、流す曲に数えない
   const across = kind === 'across';
   const axis = across ? 'X' : 'Y';
   let dist, room, over, spots, path;
+  if (!items.length) { ctx.lists.get(box)?.stop(); ctx.lists.delete(box); box.classList.remove('is-long'); return; }   // 枠だけ
 
   box.classList.remove('is-long');
   if (kind === 'path') {
@@ -142,7 +144,7 @@ export function flow(box) {
         : { at: li.offsetTop + (kind === 'stack' ? li.parentElement.offsetTop : 0), size: li.offsetHeight }));
       return Math.max(0, ...spots.map(p => p.at + p.size));
     };
-    const end = Math.max(measure(), kind === 'stack' ? 0 : across ? pages[0].offsetWidth : pages[0].offsetHeight);
+    const end = Math.max(measure(), kind === 'stack' || all.length > items.length ? 0 : across ? pages[0].offsetWidth : pages[0].offsetHeight);
     over = end > room + 1;
     dist = end - room + (EDGE[kind] || 0);
     if (kind === 'stack') {     // 傾けた行は、角が枠の下へ出る分だけ余分に流す

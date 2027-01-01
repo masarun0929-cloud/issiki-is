@@ -36,6 +36,7 @@ html, body { height: 100%; margin: 0; background: transparent; overflow: hidden;
 [data-list="across"] > .rows > li { flex: none; }
 [data-list="scroll"].is-long { mask-image: linear-gradient(transparent, #000 8px calc(100% - 22px), transparent); }
 [data-list="across"].is-long { mask-image: linear-gradient(90deg, transparent, #000 14px calc(100% - 28px), transparent); }
+.rows > .blank { visibility: hidden; }
 [data-scrollbar] { visibility: hidden; }
 .is-long + [data-scrollbar] { visibility: visible; }
 

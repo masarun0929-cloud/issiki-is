@@ -99,3 +99,21 @@ test('操作パネルにサイトで曲を選ぶリンクがあり、合言葉�
   assert.match(storage, /<a href="obs\/">操作パネル<\/a>/);
   assert.doesNotMatch(storage, /配信者ページ/);
 });
+
+test('view/layout: 曲がまだない一覧は、枠だけにして流さない', async () => {
+  await withGlobals({ location: { search: '' }, document: fakeDocument }, async () => {
+    const { flow } = await import('../docs/obs/view/view/layout.js');
+    const { ctx } = await import('../docs/obs/view/view/state.js');
+    const blank = { classList: { contains: (c) => c === 'blank' } };
+    for (const kind of ['scroll', 'across', 'stack', 'path']) {
+      const removed = [];
+      const box = { dataset: { list: kind }, classList: { remove: (c) => removed.push(c) }, querySelectorAll: () => [{ children: [blank, blank, blank] }] };
+      let stopped = 0;
+      ctx.lists.set(box, { stop: () => { stopped++; } });
+      flow(box);
+      assert.equal(stopped, 1);            // 空にした時、前の流れは止まる
+      assert.equal(ctx.lists.has(box), false);
+      assert.deepEqual(removed, ['is-long']);
+    }
+  });
+});

@@ -23,16 +23,15 @@ if (params.has('demo')) {
   let line = null;
   let trouble = viewKey ? '' : '操作画面に出ているURLを、OBSに貼り直してください';
 
-  /** 準備中の人にだけ見える案内。配信中は出さない */
+  /** うまくいっていない時の案内。準備中の人にだけ見せ、配信中は出さない */
   const hint = () => {
     const el = document.getElementById('hint');
-    const empty = !now.state?.items.length && now.state?.visible !== false;
-    el.textContent = trouble || (now.rev && empty ? 'つながりました。ここにセトリが出ます' : '');
+    el.textContent = trouble;
     el.hidden = streaming || !el.textContent;
   };
   const apply = next => {
     now = next;
-    if (now.state) draw(now.state);
+    if (now.state || now.rev) draw(now.state || cleanState(null));   // 曲がなくても、枠は出す
     hint();
   };
   const setStreaming = (on, at) => { streaming = on; if (at) { start = at; write('start', at); line?.send({ start }); } hint(); };

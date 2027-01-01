@@ -1,5 +1,5 @@
 // OBS表示のファイル構成やキャッシュ対象を変えた時は、ここを上げて古いキャッシュを捨てる
-const CACHE_VERSION = 'v25';
+const CACHE_VERSION = 'v26';
 const ASSET_CACHE = `isshiki-izu-assets-${CACHE_VERSION}`;
 const DATA_CACHE  = `isshiki-izu-data-${CACHE_VERSION}`;
 
