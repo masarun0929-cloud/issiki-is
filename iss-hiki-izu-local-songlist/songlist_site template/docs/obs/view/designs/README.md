@@ -39,10 +39,10 @@
 | `data-now` `data-next` | `state` に出す文字（歌っている時／曲間） |
 | `data-fit` | 1行に収める。まず縮め、足りなければ流す。`data-fit=".6"` で縮める下限を変えられる |
 | `<img data-img>` | 配信者が選んだ画像。なければ、曲ごとの絵 |
-| `data-list="scroll"` | 歌った曲の一覧。入りきらない時だけ、枠の中を上へ流れ続ける（最後の曲の次に1曲目が続く） |
-| `data-list="across"` | 横1列。入りきらない時だけ、左へ流れ続ける |
+| `data-list="scroll"` | 歌った曲の一覧。入りきらない時だけ、枠の中を上へ流れる。最後の曲が下に出たら少し止まり、切り替わって1曲目に戻る（下の3つも同じ） |
+| `data-list="across"` | 横1列。入りきらない時だけ、左へ流れる |
 | `data-list="stack"` | 行を `--i` や nth-child で絶対配置する時に使う。`data-size` 曲ごとに同じ並びをくり返し、上へ流れる |
-| `data-list="path"` | 線に沿って流れる（軌道、縦書きの横流れなど）。`data-path`＝線（SVGのpathの書き方。`\|` で区切ると、端で消えて次の線から出る）、`data-gap`＝曲の間隔、`data-start`＝1曲目の位置、`data-size`＝流さずに置ける曲数。行の左上が線の上に来る |
+| `data-list="path"` | 線に沿って流れる（軌道、縦書きの横流れなど）。`data-path`＝線（SVGのpathの書き方。`\|` で区切ると、端で消えて次の線から出る）、`data-gap`＝曲の間隔、`data-start`＝1曲目の位置、`data-size`＝流さずに置ける曲数（流れ終わった時、最後の曲はこの数の位置に来る）。行の左上が線の上に来る |
 | `<obs-design enter="rise">` | 曲が替わる時の、曲名の出し方。`rise` `pop` `float` `star` `ink` `flip`。書かなければ `group` に合わせる |
 | 一覧の行 | `<template><li>…</li></template>`。使えるのは `no`（01）`n`（1）`title` `artist` `count` |
 

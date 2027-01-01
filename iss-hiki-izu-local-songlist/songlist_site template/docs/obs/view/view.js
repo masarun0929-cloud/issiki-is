@@ -10,7 +10,9 @@ const FADE_MS = 100;     // 前の曲を消す時間。view.css の is-hidden �
 const HOLD_MS = 2500;    // 流し始める前と、端に着いた後の間
 const REST_MS = 6000;    // 頭に戻ってから、次に流し始めるまで
 const LIST_HOLD_MS = 4000;   // 一覧が流れ始めるまで。1曲目に戻るたびに、また止まる
-const SEAM = 34;         // 流れる一覧の、最後の曲と1曲目の間
+const LIST_END_MS = 3000;    // 最後の曲が見えてから、1曲目に戻るまで
+const SWITCH_MS = 300;       // 1曲目に戻る時の、消える時間と現れる時間
+const EDGE = { scroll: 16, across: 28 };   // 端のぼかし（view.css の mask）が、最後の曲に掛からないように空ける幅
 const FADE_PX = 24;      // 枠の無い一覧で、端の行が消えるまでの距離
 const LEAVE_MS = 260;    // 前の曲名が抜ける時間
 const TICK_MS = 100 / 3; // 文字送りは毎秒30コマ。60コマにすると、描き直しの負荷が倍になる
@@ -194,27 +196,14 @@ function fitOnce(el) {
   return job;
 }
 
-/* 一覧は、行を1つずつ動かす。端から出た行は反対側へ回すので、最後の曲の次に1曲目が続く。
- * 1周の長さを period、流れた距離を offset とし、どの行も同じ時計で動かす */
+/* 一覧は、行を1つずつ動かす。最後の曲が端に着いたら止まり、切り替わって1曲目に戻る。
+ * 流す距離を dist とし、どの行も同じ時計で動かす */
 
 /** 並びに沿った行の動き。at は止まっている時の位置、size は行の長さ */
-function rowFrames(axis, at, size, room, period, clipped) {
-  const p = d => (axis === 'X' ? `${d}px 0px` : `0px ${d}px`);
-  const out = at + (clipped ? size : FADE_PX);      // ここまで流れたら、反対側へ回す
+function rowFrames(axis, at, size, room, dist, clipped) {
   const alpha = y => (clipped ? 1 : Math.max(0, Math.min(1, 1 + y / FADE_PX, 1 + (room - y - size) / FADE_PX)));
-  const frames = [];
-  const add = (gone, wrapped) => {
-    const d = (wrapped ? period : 0) - gone;
-    frames.push({ offset: Math.min(1, Math.max(0, gone / period)), translate: p(d), opacity: alpha(at + d) });
-  };
-  const marks = [at + size - room - FADE_PX, at + size - room, at].filter(g => g > 0 && g < out);
-  add(0, false);
-  if (!clipped) marks.sort((a, b) => a - b).forEach(g => add(g, false));
-  add(out, false);
-  add(out, true);
-  if (!clipped) marks.concat(at + size - room - FADE_PX, at + size - room).map(g => g + period).filter(g => g > out && g < period).sort((a, b) => a - b).forEach(g => add(g, true));
-  add(period, true);
-  return frames;
+  const marks = clipped ? [] : [at + size - room - FADE_PX, at + size - room, at, at + FADE_PX].filter(g => g > 0 && g < dist).sort((a, b) => a - b);
+  return [0, ...marks, dist].map(g => ({ offset: g / dist, translate: axis === 'X' ? `${-g}px 0px` : `0px ${-g}px`, opacity: alpha(at - g) }));
 }
 
 /** data-path の線に沿った動き。線が | で分かれていれば、端で消えて次の線の端から出る */
@@ -236,38 +225,40 @@ function pathOf(box) {
   return { lines, gap, start, fade, total, point, place };
 }
 
-function pathFrames({ lines, fade, total, point }, period) {
+/** spot は止まっている時の、線の端からの距離。そこから dist だけ、線の端へ向かって動く */
+function pathFrames({ lines, fade, total, point }, spot, dist) {
   const frames = [];
   let before = total;
   for (const l of [...lines].reverse()) {
     before -= l.length;
-    const stops = new Set([0, fade, l.length - fade, l.length]);
+    const stops = new Set([0, fade, l.length - fade, l.length, spot - before, spot - dist - before]);
     const straight = !/[acqst]/i.test(l.line.getAttribute('d'));
     if (!straight) for (let d = 0; d < l.length; d += 14) stops.add(d);
-    for (const d of [...stops].filter(x => x >= 0 && x <= l.length).sort((a, b) => b - a)) {
-      frames.push({ offset: (total - before - d) / period, translate: point(l, d), opacity: Math.max(0, Math.min(1, d / fade, (l.length - d) / fade)) });
+    for (const d of [...stops].filter(x => x >= 0 && x <= l.length && before + x <= spot && before + x >= spot - dist).sort((a, b) => b - a)) {
+      frames.push({ offset: Math.min(1, Math.max(0, (spot - before - d) / dist)), translate: point(l, d), opacity: Math.max(0, Math.min(1, d / fade, (l.length - d) / fade)) });
     }
   }
-  frames.push({ ...frames.at(-1), offset: 1 });
-  return frames;
+  if (!frames.length) return [{ opacity: 0 }, { opacity: 0 }];     // 線の上を一度も通らない
+  return [{ ...frames[0], offset: 0 }, ...frames, { ...frames.at(-1), offset: 1 }];
 }
 
-/** 一覧が入りきらない時だけ、しばらく止めてから1周流す。これをくり返す。曲が増えたら、今の位置から続ける */
+/** 一覧が入りきらない時だけ、しばらく止めてから最後の曲まで流し、1曲目に戻す。これをくり返す。曲が増えたら、今の位置から続ける */
 function flow(box) {
   const kind = box.dataset.list;
   const pages = [...box.querySelectorAll('.rows')];
   const items = pages.flatMap(ol => [...ol.children]);
   const across = kind === 'across';
   const axis = across ? 'X' : 'Y';
-  let period, room, over, spots, path;
+  let dist, room, over, spots, path;
 
   box.classList.remove('is-long');
   if (kind === 'path') {
     path = pathOf(box);
     spots = items.map((_, i) => path.start + i * path.gap);
     items.forEach((li, i) => { li.style.translate = path.place(spots[i]); li.style.opacity = spots[i] > path.total ? 0 : ''; });
-    over = items.length > (Number(box.dataset.size) || 8);
-    period = Math.max(items.length * path.gap + path.gap * .6, path.total + path.gap);
+    const size = Number(box.dataset.size) || 8;
+    over = items.length > size;
+    dist = (items.length - size) * path.gap;      // 最後の曲が、流さない時の最後の位置に来るまで
     room = path.total;
   } else {
     room = across ? box.clientWidth : box.clientHeight;
@@ -277,52 +268,69 @@ function flow(box) {
         : { at: li.offsetTop + (kind === 'stack' ? li.parentElement.offsetTop : 0), size: li.offsetHeight }));
       return Math.max(0, ...spots.map(p => p.at + p.size));
     };
-    const end = measure();
-    over = kind === 'stack' ? pages.length > 1 || end > room + 1 : Math.max(end, across ? pages[0].offsetWidth : pages[0].offsetHeight) > room + 1;
-    period = Math.max(end + SEAM, room + Math.max(0, ...spots.map(p => p.size)) + FADE_PX);
+    const end = Math.max(measure(), kind === 'stack' ? 0 : across ? pages[0].offsetWidth : pages[0].offsetHeight);
+    over = end > room + 1;
+    dist = end - room + (EDGE[kind] || 0);
+    if (kind === 'stack') {     // 傾けた行は、角が枠の下へ出る分だけ余分に流す
+      const scale = root.getBoundingClientRect().width / root.offsetWidth || 1;
+      dist += Math.max(0, items.at(-1).getBoundingClientRect().height / scale - spots.at(-1).size) / 2;
+    }
   }
 
   const known = lists.get(box);
-  const key = over ? JSON.stringify([spots, period, room]) : '';
+  const key = over ? JSON.stringify([spots, dist, room]) : '';
   box.classList.toggle('is-long', over);
   if (known && known.key === key && known.count === items.length) return;
-  const from = known?.offset() || 0;
+  const from = Math.min(known?.offset() || 0, Math.max(0, dist));
   known?.stop();
   if (!over) { lists.set(box, { key, count: items.length, offset: () => 0, stop() {} }); return; }
 
-  const speed = Math.min(50, Math.max(28, period / 60));   // 曲が多い時は少し速め、1周が長くなりすぎないようにする
-  const count = Math.round(period / speed * 1000 / TICK_MS);
+  const speed = Math.min(50, Math.max(28, dist / 60));   // 曲が多い時は少し速め、最後までが長くなりすぎないようにする
+  const count = Math.max(1, Math.round(dist / speed * 1000 / TICK_MS));
   const duration = count * TICK_MS;
   const now = document.timeline.currentTime;
-  let startTime = Math.ceil((now + (from ? 0 : LIST_HOLD_MS)) / TICK_MS) * TICK_MS - Math.round(from / period * count) * TICK_MS;
-  const run = (target, frames, iterationStart = 0) => {
-    const a = target.animate(frames, { duration, iterationStart, easing: `steps(${count})`, fill: 'both' });
+  let startTime = Math.ceil((now + (from ? 0 : LIST_HOLD_MS)) / TICK_MS) * TICK_MS - Math.round(from / dist * count) * TICK_MS;
+  const run = (target, frames) => {
+    const a = target.animate(frames, { duration, easing: `steps(${count})`, fill: 'both' });
     a.startTime = startTime;
     return a;
   };
-  let anims;
-  if (path) {
-    const frames = pathFrames(path, period);
-    anims = items.map((li, i) => run(li, frames, Math.round((((path.total - spots[i]) / period) % 1 + 1) % 1 * count) / count));
-  } else anims = items.map((li, i) => run(li, rowFrames(axis, spots[i].at, spots[i].size, room, period, kind !== 'stack')));
+  const anims = items.map((li, i) => run(li, path ? pathFrames(path, spots[i], dist)
+    : rowFrames(axis, spots[i].at, spots[i].size, room, dist, kind !== 'stack')));
 
   const bar = box.parentElement.querySelector('[data-scrollbar]');
   if (bar) {
     const thumb = bar.firstElementChild;
-    const length = Math.max(20, bar.clientHeight * room / period);
+    const length = Math.max(20, bar.clientHeight * room / (room + dist));
     thumb.style.height = `${length}px`;
-    const end = `0px ${bar.clientHeight - length}px`;
-    anims.push(run(thumb, [{ translate: '0px 0px' }, { translate: end, offset: Math.max(.5, 1 - room / period) }, { translate: '0px 0px' }]));
+    anims.push(run(thumb, [{ translate: '0px 0px' }, { translate: `0px ${bar.clientHeight - length}px` }]));
   }
-  // 1周したら初めと同じ並びになっているので、そのまま止めておき、時間が来たらまた流す
-  anims[0].onfinish = () => {
-    startTime += duration + Math.round(LIST_HOLD_MS / TICK_MS) * TICK_MS;
+  // 最後の曲を見せたら、曲の並びだけを消し、1曲目に戻してから出す（枠は消さない）
+  let timer = 0;
+  let fades = [];
+  let leaving = false;
+  const fade = frames => pages.map(ol => ol.animate(frames, { duration: SWITCH_MS, easing: `steps(${Math.round(SWITCH_MS / TICK_MS)})`, fill: 'both' }));
+  const back = () => {
+    const gone = fades;
+    startTime = Math.ceil((document.timeline.currentTime + SWITCH_MS + LIST_HOLD_MS) / TICK_MS) * TICK_MS;
     anims.forEach(a => { a.startTime = startTime; });
+    leaving = false;
+    fades = fade([{ opacity: 0 }, {}]);
+    gone.forEach(a => a.cancel());
+    const shown = fades;
+    shown[0].onfinish = () => shown.forEach(a => a.cancel());
+  };
+  anims[0].onfinish = () => {
+    timer = setTimeout(() => {
+      leaving = true;
+      fades = fade([{}, { opacity: 0 }]);
+      fades[0].onfinish = back;
+    }, LIST_END_MS);
   };
   lists.set(box, {
     key, count: items.length,
-    offset: () => { const t = document.timeline.currentTime - startTime; return t > 0 && t < duration ? t / duration * period : 0; },
-    stop: () => anims.forEach(a => a.cancel()),
+    offset: () => (leaving ? 0 : Math.min(1, Math.max(0, (document.timeline.currentTime - startTime) / duration)) * dist),
+    stop: () => { clearTimeout(timer); [...anims, ...fades].forEach(a => a.cancel()); },
   });
 }
 

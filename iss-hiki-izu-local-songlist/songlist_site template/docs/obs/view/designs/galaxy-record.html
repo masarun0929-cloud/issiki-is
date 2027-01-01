@@ -18,7 +18,7 @@
 .list { position: absolute; left: 0; right: 0; top: 440px; bottom: 0; padding: 16px 26px; border-radius: 10px; background: #1a1546; box-shadow: inset 0 0 0 1.500px var(--c); }
 .list [data-list] { height: 208px; }
 .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
-.rows li { min-width: 0; display: flex; gap: 12px; padding: 7px 0; font-size: 18px; } .rows i { color: var(--c); } .rows b { flex: 1; }
+.rows li { min-width: 0; display: flex; gap: 12px; padding: 7px 0; font-size: 18px; } .rows i { color: var(--c); font-weight: 700; } .rows b { flex: 1; }
 </style>
 <div class="card"><i class="disc"><img src="art/galaxy.webp" alt=""></i><i class="sleeve"><img src="art/starry.webp" alt=""></i><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit=".6"></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p></section><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div></div>
 </obs-design>

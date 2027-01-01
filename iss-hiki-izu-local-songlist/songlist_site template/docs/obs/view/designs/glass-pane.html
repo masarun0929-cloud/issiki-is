@@ -11,7 +11,7 @@
 .bar { display: block; height: 3px; margin-top: 12px; border-radius: 3px; background: linear-gradient(90deg, #fff calc(var(--ratio) * 100%), #ffffff50 0); }
 .list { flex: 1; min-height: 0; } .list [data-list] { height: 100%; }
 .rows li { display: flex; gap: 14px; padding: 8px 0; font-size: 19px; }
-.rows i { opacity: .8; font-size: 15px; line-height: 27px; }
+.rows i { line-height: 27px; font-weight: 700; font-size: 17px; }
 .next { padding-top: 12px; border-top: 1px solid #ffffff80; font-size: 17px; }
 </style>
 <div class="card"><section class="now" data-part="now"><p class="pill" data-text="state"></p><p class="title" data-text="title" data-fit></p><p class="sub" data-text="artist" data-fit></p><p class="sub cnt" data-text="count"></p><i class="bar"></i></section><div class="list" data-part="list"><div data-list="scroll"><template><li><i data-text="no"></i><b data-text="title"></b></li></template></div></div><section class="next" data-part="next"><span>NEXT</span><b data-text="next" data-fit></b></section></div>

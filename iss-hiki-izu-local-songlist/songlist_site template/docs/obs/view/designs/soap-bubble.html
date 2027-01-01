@@ -13,7 +13,7 @@
 .list { position: absolute; left: 0; right: 0; top: 414px; } .list [data-list] { height: 266px; }
 .rows { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px; padding: 4px; }
 .rows li { --s: calc(46px + mod(var(--i) * 5, 3) * 7px); min-width: 0; min-height: 60px; display: flex; align-items: center; gap: 9px; font-size: 18px; }
-.rows i { display: grid; place-items: center; flex: none; width: var(--s); height: var(--s); border-radius: 50%; font-size: 15px; font-weight: 700; background: radial-gradient(circle at 30% 24%, #fff 0 5%, #ffffff70 9%, transparent 22%), radial-gradient(circle, transparent 52%, #ffc8f060 62%, #b8f5ff90 68%, #fff 71%); box-shadow: 0 0 8px #ffffff60; }
+.rows i { display: grid; place-items: center; flex: none; width: var(--s); height: var(--s); border-radius: 50%; background: radial-gradient(circle at 30% 24%, #fff 0 5%, #ffffff70 9%, transparent 22%), radial-gradient(circle, transparent 52%, #ffc8f060 62%, #b8f5ff90 68%, #fff 71%); box-shadow: 0 0 8px #ffffff60; font-weight: 700; font-size: 16px; }
 .is-moving .rows li { animation: bob 5s ease-in-out infinite; animation-delay: calc(var(--i) * -.7s); }
 .rows b { flex: 1; }
 </style>
