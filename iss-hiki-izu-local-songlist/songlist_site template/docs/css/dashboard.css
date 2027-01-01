@@ -1,0 +1,350 @@
+/* === Dashboard === */
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.dashboard-grid > .card {
+  min-width: 0;
+}
+.dashboard-overview-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas: "monthly heatmap";
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+}
+/* よく歌われた曲・TOP5・ジャンル分布の3列 */
+.dashboard-trio-grid {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 10px;
+  align-items: stretch;
+  min-width: 0;
+}
+.dashboard-trio-grid > .card {
+  grid-column: span 4;
+  min-width: 0;
+}
+.dashboard-card {
+  height: auto;
+  padding: 14px;
+  border-radius: 12px;
+}
+.dashboard-overview-grid > .dashboard-card {
+  min-width: 0;
+  height: 100%;
+}
+.dashboard-card .card-title {
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.dashboard-card .card-title .pill {
+  flex: 0 0 auto;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.dashboard-top-card .bar-list,
+.dashboard-card .bar-list {
+  display: grid;
+  gap: 2px;
+}
+/* display:grid が hidden 属性(UAのdisplay:none)を上書きしないように */
+.dashboard-card .bar-list[hidden] {
+  display: none;
+}
+.dashboard-heatmap-card { grid-area: heatmap; }
+.dashboard-monthly-card { grid-area: monthly; }
+.dashboard-monthly-card {
+  padding-bottom: 12px;
+}
+/* 月別とヒートマップの高さを揃える（ヒートマップ下の余白対策） */
+.dashboard-monthly-card .chart-wrap {
+  height: 150px;
+}
+.dashboard-heatmap-card {
+  display: flex;
+  flex-direction: column;
+}
+.dashboard-heatmap-card .heatmap-flex {
+  flex: 1 1 auto;
+  align-items: center;
+}
+.dashboard-heatmap-card .heatmap {
+  grid-template-rows: repeat(7, 14px);
+}
+.dashboard-heatmap-card .heatmap .heatmap-cell {
+  width: 14px;
+  height: 14px;
+}
+.dashboard-heatmap-card .heatmap-row-labels {
+  grid-template-rows: repeat(7, 14px);
+}
+/* 直近の歌枠は全幅 */
+.dashboard-recent-card { grid-column: 1 / -1; }
+/* ダッシュボード内のアナリティクス統合セクション */
+.dashboard-analytics-section {
+  grid-column: 1 / -1;
+  min-width: 0;
+  margin-top: 2px;
+}
+
+/* ── スライド式セグメント切替（今月/今年） ─────────────────── */
+.seg-control {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  flex: 0 0 auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 2px;
+  min-height: 28px;
+}
+.seg-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: 999px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  transition: transform 0.18s ease;
+  pointer-events: none;
+}
+.seg-control[data-active="year"] .seg-thumb {
+  transform: translateX(100%);
+}
+.seg-btn {
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink-mute);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  min-height: 22px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.seg-btn.is-active {
+  color: var(--primary-strong);
+}
+.seg-btn:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+}
+@media (min-width: 760px) {
+  .col-12 { grid-column: 1 / -1 !important; }
+  .col-6 { grid-column: span 6 !important; }
+}
+
+.analytics-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+.analytics-grid > .card {
+  min-width: 0;
+}
+
+@media (max-width: 980px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-overview-grid {
+    grid-column: 1 / -1;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas:
+      "monthly"
+      "heatmap";
+  }
+  .dashboard-trio-grid > .card,
+  .dashboard-recent-card {
+    grid-column: 1 / -1;
+  }
+  .analytics-grid {
+    grid-template-columns: 1fr;
+  }
+  .analytics-grid > .card {
+    grid-column: 1 / -1 !important;
+  }
+}
+
+@media (max-width: 700px) {
+  .dashboard-overview-grid {
+    grid-template-columns: 1fr;
+    grid-template-areas:
+      "monthly"
+      "heatmap";
+  }
+}
+
+/* ジャンル分布ドーナツ（左：円内％＋中央合計／右：色付き2行リスト） */
+.genre-doughnut {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 8px;
+  align-items: stretch;
+}
+.genre-doughnut .chart-wrap.genre-chart {
+  height: 215px;
+}
+.genre-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4px;
+  align-content: start;
+  min-width: 0;
+}
+.genre-trow {
+  display: grid;
+  grid-template-columns: 14px minmax(0, 1fr);
+  gap: 1px 6px;
+  min-width: 0;
+  padding: 3px 8px 4px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--gc) 9%, var(--surface));
+}
+.genre-tdot {
+  grid-row: 1 / 3;
+  align-self: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--gc);
+}
+.genre-tname {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+  font-size: 10.5px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+.genre-tvals {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  min-width: 0;
+}
+.genre-tpct {
+  /* ジャンル色そのままだと薄い背景に対してコントラスト比が 1.2〜3.0 しかない。
+     色味は残しつつ本文色を混ぜて濃くする。色の判別は左の丸が担っている */
+  color: color-mix(in srgb, var(--gc) 35%, var(--ink));
+  font-size: 13px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-feature-settings: var(--tnum);
+}
+.genre-tcount {
+  color: var(--ink-mute);
+  font-size: 10px;
+  white-space: nowrap;
+  font-feature-settings: var(--tnum);
+}
+
+/* Heatmap (calendar) */
+
+.heatmap-wrap {
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-bottom: 2px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.heatmap-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+.heatmap-wrap::-webkit-scrollbar-track {
+  background: transparent;
+}
+.heatmap-wrap::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 999px;
+}
+.heatmap {
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(7, 12px);
+  gap: 2px;
+  min-height: 96px;
+  width: max-content;
+}
+.heatmap-cell {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: var(--surface-3);
+  transition: transform 0.1s ease, outline 0.1s ease;
+  cursor: default;
+}
+.heatmap-cell.l1 { background: #a9ece8; }
+.heatmap-cell.l2 { background: #18dcd6; }
+.heatmap-cell.l3 { background: #08a9b2; }
+.heatmap-cell.l4 { background: #ff72b6; }
+:root[data-theme="dark"] .heatmap-cell { background: #1a2d44; }
+:root[data-theme="dark"] .heatmap-cell.l1 { background: #2d5a85; }
+:root[data-theme="dark"] .heatmap-cell.l2 { background: #4a8fbf; }
+:root[data-theme="dark"] .heatmap-cell.l3 { background: #18dcd6; }
+:root[data-theme="dark"] .heatmap-cell.l4 { background: #ff72b6; }
+
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .heatmap-cell { background: #1a2d44; }
+  :root[data-theme="auto"] .heatmap-cell.l1 { background: #2d5a85; }
+  :root[data-theme="auto"] .heatmap-cell.l2 { background: #4a8fbf; }
+  :root[data-theme="auto"] .heatmap-cell.l3 { background: #18dcd6; }
+  :root[data-theme="auto"] .heatmap-cell.l4 { background: #ff72b6; }
+}
+
+.heatmap-cell:hover { transform: scale(1.5); outline: 2px solid var(--ink); }
+
+.heatmap-legend {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+.heatmap-legend .scale {
+  display: flex;
+  gap: 3px;
+}
+.heatmap-legend .scale .heatmap-cell {
+  width: 12px; height: 12px;
+}
+
+.heatmap-row-labels {
+  display: grid;
+  grid-template-rows: repeat(7, 12px);
+  gap: 2px;
+  font-size: 9px;
+  color: var(--ink-soft);
+  text-align: right;
+  padding-right: 4px;
+}
+
+.heatmap-flex {
+  display: flex;
+  align-items: flex-start;
+  min-width: 0;
+}

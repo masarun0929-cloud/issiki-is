@@ -19,7 +19,19 @@ const wrangler = path.join(here, 'node_modules', 'wrangler', 'bin', 'wrangler.js
 const env = { ...process.env, CI: '1', WRANGLER_SEND_METRICS: 'false', WRANGLER_REGISTRY_PATH: path.join(run, 'registry') };
 
 const sleep = ms => new Promise(r => setTimeout(r, ms));
-const get = async p => { try { return await fetch(url + p, { signal: AbortSignal.timeout(5000), headers: { 'x-admin-token': TOKEN } }); } catch { return null; } };
+let session = '';
+const ask = (p, token, method = 'GET') => fetch(url + p, { method, signal: AbortSignal.timeout(5000), headers: { 'x-admin-token': token } });
+/** つながらなければ null。合言葉は、ログイン用のトークンに替えてから使う */
+const get = async p => {
+  try {
+    if (!session) {
+      const res = await ask('/api/admin/session', TOKEN, 'POST');
+      if (!res.ok) return res;
+      session = (await res.json()).token;
+    }
+    return await ask(p, session);
+  } catch { return null; }
+};
 const children = [];
 function stop(code = 0) {
   for (const c of children) if (c.exitCode === null) {
@@ -66,7 +78,7 @@ if (!existsSync(wrangler)) {
 mkdirSync(site, { recursive: true });
 copyFileSync(path.join(here, 'site.wrangler.toml'), path.join(site, 'wrangler.toml'));
 writeFileSync(path.join(site, 'package.json'), '{ "private": true }\n');   // これがないと、wrangler が設定を上のフォルダーで探してしまう
-writeFileSync(path.join(site, '.dev.vars'), `STREAMER_TOKEN=${TOKEN}\nADMIN_TOKEN=local-admin\n`);
+writeFileSync(path.join(site, '.dev.vars'), `STREAMER_TOKEN=${TOKEN}\nADMIN_TOKEN=local-admin\nLOGIN_FAIL_MAX=1000\n`);
 for (const dir of ['docs', 'functions']) if (!existsSync(path.join(site, dir))) symlinkSync(path.join(root, dir), path.join(site, dir), 'junction');
 
 const seeded = path.join(run, 'seeded');

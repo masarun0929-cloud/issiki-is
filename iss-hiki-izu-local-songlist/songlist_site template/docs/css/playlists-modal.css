@@ -1,0 +1,256 @@
+/* プレイリスト追加モーダル */
+#pl-add-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 400;
+}
+#pl-add-modal[hidden] { display: none; }
+
+.pl-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(31, 72, 97, 0.38);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.pl-modal-box {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(400px, calc(100vw - 32px));
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  overflow: hidden;
+  animation: fadeIn 0.15s ease;
+}
+
+.pl-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px 10px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+.pl-modal-close {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-mute);
+  font-size: 13px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.12s, color 0.12s;
+}
+.pl-modal-close:hover {
+  background: var(--surface-2);
+  color: var(--red);
+}
+
+.pl-modal-sub {
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  padding: 0 16px 10px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pl-modal-list {
+  border-top: 1px solid var(--border-soft);
+  border-bottom: 1px solid var(--border-soft);
+  max-height: 280px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.pl-modal-empty {
+  padding: 20px;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--ink-mute);
+}
+
+/* ── プレイリスト行 ──────────────────────────────────────────────────── */
+
+.pl-modal-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 8px 12px;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-soft);
+  color: var(--ink);
+  text-align: left;
+  font-family: inherit;
+  font-size: 13px;
+  gap: 12px;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.pl-modal-item:last-child { border-bottom: none; }
+.pl-modal-item:hover { background: var(--surface-2); }
+.pl-modal-item:active { background: color-mix(in srgb, var(--primary) 12%, var(--surface)); }
+.pl-modal-item.is-saved { background: var(--primary-soft); }
+
+/* 先頭動画のサムネ（カバー） */
+.pl-modal-item-cover {
+  flex: 0 0 auto;
+  width: 56px;
+  height: 38px;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pl-modal-item-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pl-modal-item-cover--empty { font-size: 16px; color: var(--ink-mute); }
+
+/* プレイリスト名 + 曲数 */
+.pl-modal-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.pl-modal-item-name {
+  font-weight: 700;
+  font-size: 13.5px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.pl-modal-item-count {
+  font-size: 11px;
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+
+/* 栞（ブックマーク）アイコン — 登録済みで色付き */
+.pl-modal-bookmark {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: var(--ink-mute);
+  transition: color 0.12s, background 0.12s;
+}
+.pl-modal-bookmark svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.pl-modal-item:hover .pl-modal-bookmark { background: color-mix(in srgb, var(--primary) 14%, transparent); color: var(--primary-strong); }
+.pl-modal-bookmark.is-saved { color: var(--primary-strong); }
+.pl-modal-bookmark.is-saved svg { fill: currentColor; stroke: currentColor; }
+
+/* 新規作成ボタン */
+.pl-modal-new {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  padding: 14px 16px;
+  background: transparent;
+  border: none;
+  color: var(--primary-strong);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.pl-modal-new:hover { background: var(--primary-soft); }
+
+.pl-modal-new-icon {
+  font-size: 16px;
+  line-height: 1;
+  font-weight: 400;
+}
+
+/* モーダルヘッダタイトル */
+.pl-modal-head-title {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+}
+
+/* トースト通知 */
+#pl-toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: #1a3252;
+  color: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(74, 178, 220, 0.35);
+  border-radius: 999px;
+  padding: 9px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  z-index: 500;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  white-space: nowrap;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+#pl-toast.pl-toast--show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* ── プレイリスト レスポンシブ ────────────────────────────────────────── */
+
+@media (max-width: 1100px) {
+  .pl-stream-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 760px) {
+  .pl-stream-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .pl-subtabs { padding: 0 12px; }
+  .pl-subtab { padding: 12px 12px 10px; font-size: 13px; }
+  .pl-subtab-body { padding: 14px; }
+  .pl-my-actions { margin-bottom: 14px; }
+}
+@media (max-width: 480px) {
+  .pl-stream-grid { gap: 8px; }
+  .pl-sg-title { font-size: 11.5px; }
+  .pl-page-btn { padding: 7px 16px; font-size: 12px; }
+  .pl-grid { grid-template-columns: 1fr; gap: 14px; }
+  .pl-new-btn { padding: 6px 14px; font-size: 12px; }
+  .pl-stream-row {
+    grid-template-columns: 26px minmax(0, 1fr) auto;
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .pl-drag-handle {
+    width: 24px;
+    height: 24px;
+    font-size: 14px;
+  }
+  .pl-play-stream-btn {
+    width: 24px;
+    height: 24px;
+  }
+  .pl-rm-btn {
+    width: 22px;
+    height: 22px;
+  }
+}

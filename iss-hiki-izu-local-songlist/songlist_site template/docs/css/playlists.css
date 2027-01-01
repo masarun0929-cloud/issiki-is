@@ -1,0 +1,298 @@
+/* ============================================================
+   Playlist Panel & Components
+   ============================================================ */
+
+/* パネルラッパー（グリッド幅を活かすため max-width を広めに） */
+.pl-wrap {
+  padding: 0;
+}
+
+/* ── サブタブナビ ─────────────────────────────────────────────────────── */
+
+.pl-subtabs {
+  display: flex;
+  align-items: stretch;
+  border-bottom: 2px solid var(--border-soft);
+  background: var(--surface);
+  padding: 0 20px;
+  gap: 2px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.pl-subtab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 18px 12px;
+  background: transparent;
+  border: none;
+  border-bottom: 3px solid transparent;
+  color: var(--ink-mute);
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s, border-color 0.15s;
+  margin-bottom: -2px;
+}
+.pl-subtab:hover { color: var(--ink); }
+.pl-subtab.active {
+  color: var(--primary-strong);
+  border-bottom-color: var(--primary);
+}
+
+.pl-subtab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ink-mute);
+}
+.pl-subtab.active .pl-subtab-count {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+
+.pl-subtab-body {
+  padding: 20px;
+}
+
+/* ── マイリスト ヘッダ行 ──────────────────────────────────────────────── */
+
+.pl-my-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 18px;
+}
+
+.pl-my-count {
+  font-size: 12px;
+  color: var(--ink-mute);
+  font-weight: 600;
+}
+
+/* 新規作成ボタン */
+.pl-new-btn {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 7px 18px;
+  border-radius: 999px;
+  border: 2px solid var(--primary-strong);
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  color: #fff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.15s, transform 0.15s;
+}
+.pl-new-btn:hover {
+  filter: brightness(1.07);
+  transform: translateY(-1px);
+}
+
+/* 空状態 */
+.pl-empty-state {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--ink-mute);
+  font-size: 14px;
+  line-height: 1.8;
+}
+.pl-empty-hint {
+  font-size: 12px;
+  color: var(--ink-mute);
+  margin-top: 6px;
+}
+.pl-empty-hint strong { color: var(--gold); }
+
+/* ── 歌枠一覧グリッド ─────────────────────────────────────────────────── */
+
+.pl-stream-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 24px;
+}
+
+/* カード（button にして全体クリック可能） */
+.pl-sg-card {
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  border: none;
+  border-radius: 10px;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  font-family: inherit;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+.pl-sg-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow);
+}
+.pl-sg-card:hover .pl-sg-thumb { filter: brightness(1.05); }
+
+/* サムネラッパー（16:9） */
+.pl-sg-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface-3);
+  flex-shrink: 0;
+}
+
+.pl-sg-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: filter 0.2s;
+}
+
+.pl-sg-thumb-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, var(--surface-2) 0%, var(--surface-3) 100%);
+}
+
+/* プレイリスト追加ボタン（右上・常時表示。保存済みは色付き） */
+.pl-sg-add {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  opacity: 0.9;
+  cursor: pointer;
+  z-index: 3;
+  transition: opacity 0.15s, background 0.15s, color 0.15s;
+}
+.pl-sg-add svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+.pl-sg-card:hover .pl-sg-add,
+.pl-sg-add:focus-visible { opacity: 1; }
+.pl-sg-add:hover { background: var(--primary-strong); }
+/* 保存済み: 栞を塗りつぶして色付き */
+.pl-sg-add.is-saved {
+  opacity: 1;
+  background: var(--primary-strong);
+  color: #fff;
+}
+.pl-sg-add.is-saved svg { fill: currentColor; stroke: currentColor; }
+
+/* 曲数バッジ（右下） */
+.pl-sg-song-badge {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  background: rgba(0, 0, 0, 0.72);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 4px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.pl-sg-badge-unit {
+  font-size: 9px;
+  font-weight: 500;
+  margin-left: 1px;
+  opacity: 0.85;
+}
+
+/* テキスト情報エリア */
+.pl-sg-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 2px 2px;
+}
+
+.pl-sg-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.pl-sg-date {
+  font-size: 11px;
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+
+/* ── ページネーション ─────────────────────────────────────────────────── */
+
+.pl-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 16px 0 8px;
+}
+
+.pl-page-btn {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 22px;
+  border-radius: 999px;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s, color 0.15s, background 0.15s, transform 0.12s;
+}
+.pl-page-btn:hover:not(:disabled) {
+  border-color: var(--primary);
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+.pl-page-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.pl-page-info {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--ink);
+  min-width: 60px;
+  text-align: center;
+  letter-spacing: 0.03em;
+}

@@ -1,0 +1,17 @@
+/* === Animations === */
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+@keyframes pulse {
+  0%, 100% { opacity: 0.4; }
+  50% { opacity: 0.25; }
+}
+
+/* ダッシュボード以外ではヒーロー非表示 */
+/* 属性未設定（JS起動前）はダッシュボード扱いにして初回ペイントのシフトを防ぐ */
+body[data-active-tab]:not([data-active-tab='dashboard']) #hero { display: none; }

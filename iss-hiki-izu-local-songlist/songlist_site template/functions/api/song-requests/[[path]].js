@@ -1,5 +1,6 @@
 // 投票者ハッシュは年末投票と共通（実装を二重に持たない）
 import { voterHash } from '../_lib/voter.js';
+import { safeEqual } from '../_lib/auth.js';
 
 function json(data, status = 200) {
   return new Response(JSON.stringify(data), {
@@ -192,7 +193,7 @@ async function deleteOwnRequest(env, id, payload) {
     throw error;
   }
 
-  if (!row.owner_token_hash || row.owner_token_hash !== await hashOwnerToken(token)) {
+  if (!row.owner_token_hash || !safeEqual(row.owner_token_hash, await hashOwnerToken(token))) {
     const error = new Error('このリクエストは取り消せません');
     error.status = 403;
     throw error;

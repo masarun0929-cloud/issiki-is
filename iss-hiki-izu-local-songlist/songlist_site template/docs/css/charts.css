@@ -1,0 +1,333 @@
+/* === Charts === */
+
+.chart-wrap {
+  position: relative;
+  width: 100%;
+  height: 280px;
+}
+.chart-wrap.short { height: 200px; }
+.chart-wrap.tall { height: 360px; }
+.chart-wrap canvas {
+  max-width: 100% !important;
+  height: 100% !important;
+}
+
+/* Recent activity list */
+.activity-row {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px dashed var(--border);
+  font-size: 12.5px;
+}
+.activity-row:last-child { border-bottom: none; }
+.activity-row .a-date {
+  font-weight: 700;
+  color: var(--primary-strong);
+  font-feature-settings: var(--tnum);
+}
+.activity-row .a-title {
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.activity-row .a-meta { color: var(--ink-mute); font-size: 11px; }
+.activity-row a { color: var(--ink); }
+
+/* Top-list with bars */
+.bar-list .bar-row {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 13px;
+  cursor: default;
+}
+.bar-list .bar-row.clickable { cursor: pointer; }
+.bar-list .bar-row.clickable:hover .bar-bar { filter: brightness(1.1); }
+.bar-list .bar-row.clickable:focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; border-radius: 4px; }
+/* 行そのものではなく曲名をボタンにしている。行を role="button" にすると
+   中のアーティスト名ボタンと入れ子になり、キーボードでも開けなかった */
+.bar-list .bar-label-title {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.bar-list .bar-label-title:focus-visible { outline: 2px solid var(--primary-strong); outline-offset: 2px; border-radius: 4px; }
+.bar-list .bar-rank {
+  font-weight: 700;
+  font-size: 12px;
+  color: var(--ink-mute);
+  text-align: center;
+  font-feature-settings: var(--tnum);
+}
+.bar-list .bar-content {
+  min-width: 0;
+}
+.bar-list .bar-label {
+  font-size: 12.5px;
+  color: var(--ink);
+  margin-bottom: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bar-list .bar-bar {
+  height: 8px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--primary), var(--primary-strong));
+  transition: filter 0.12s ease;
+}
+.bar-list .bar-bar.accent {
+  background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+}
+.bar-list .bar-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--primary-strong);
+  font-feature-settings: var(--tnum);
+}
+
+/* === Today's Song (今日の一曲) === */
+
+.todays-song-box {
+  margin: 8px 0 12px;
+}
+
+.todays-song-card {
+  background: linear-gradient(135deg, var(--accent-soft), var(--surface));
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+}
+
+.todays-song-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 8px;
+}
+
+.todays-song-label {
+  color: var(--accent-strong);
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+}
+
+.todays-song-dismiss {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 28px;
+  height: 28px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-mute);
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.todays-song-dismiss:hover {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.todays-song-info {
+  margin-bottom: 12px;
+}
+
+.todays-song-title {
+  font-size: 17px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+  word-break: break-word;
+}
+
+.todays-song-artist {
+  font-size: 13px;
+  color: var(--ink-soft);
+  margin-top: 2px;
+  word-break: break-word;
+}
+
+.todays-song-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.todays-song-count,
+.todays-song-last,
+.todays-song-key {
+  display: inline-flex;
+  align-items: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.todays-song-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (max-width: 600px) {
+  .todays-song-card {
+    padding: 12px;
+  }
+
+  .todays-song-title {
+    font-size: 15px;
+  }
+
+  .todays-song-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .todays-song-actions .btn {
+    justify-content: center;
+  }
+}
+
+/* ── ダッシュボード: 続きから見る ── */
+.dashboard-resume-card { grid-column: 1 / -1; }
+
+.dashboard-resume-card .card-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dashboard-resume-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: 0 0 auto;
+}
+
+.dashboard-resume-clear {
+  background: none;
+  border: none;
+  color: var(--ink-mute);
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 6px;
+  border-radius: 6px;
+}
+.dashboard-resume-clear:hover { color: var(--red); background: var(--surface-3); }
+.dashboard-resume-queue:hover { color: var(--primary); background: var(--primary-soft); }
+
+.dashboard-resume-list {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(190px, 230px);
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.dashboard-resume-item {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border-soft);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  padding: 0 0 9px;
+  text-align: left;
+  transition: border-color 0.15s, transform 0.15s, box-shadow 0.15s;
+}
+.dashboard-resume-item:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-sm);
+}
+.dashboard-resume-cell {
+  position: relative;
+  min-width: 0;
+}
+.dashboard-resume-remove {
+  appearance: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-mute);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--shadow-sm);
+}
+.dashboard-resume-remove:hover {
+  color: var(--red);
+  border-color: var(--red);
+}
+
+.dashboard-resume-thumb {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  display: block;
+  background: var(--surface-3);
+}
+
+.dashboard-resume-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.4;
+  padding: 0 9px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.dashboard-resume-meta {
+  font-size: 10px;
+  color: var(--ink-mute);
+  padding: 0 9px;
+}

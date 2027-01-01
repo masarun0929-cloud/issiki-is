@@ -18,6 +18,21 @@ database_id = "replace_with_cloudflare_d1_database_id"
 #               企画(投票・アンケート)の作成・集計、OBS用セトリの操作にだけ通る。
 #               歌枠の編集・削除や静的データ生成には通らない(401)。
 #               ADMIN_TOKEN とは別の値にすること。
+# OBS_TOKEN     操作パネル(/obs/)とサイトのOBS同期用の合言葉（任意）。
+#               設定すると STREAMER_TOKEN（配信者メニュー用）と別の値にできる。
+#               未設定なら STREAMER_TOKEN を兼用する（これまでと同じ）。
+#               ADMIN_TOKEN / STREAMER_TOKEN とは別の値にすること。
+# SESSION_TTL_MINUTES ログインの有効期限（分）。使うたびに延び、使わないと切れる。
+#               未設定なら 1440（24時間）。5〜10080 の範囲。
+#               ログインが漏れた時は、操作画面の「ほかの端末をログアウト＋OBSのURLも新しくする」で止められる。
+#               ブラウザには HttpOnly Cookie で保存され、JSからトークンは読めない。
+#               配信中に切れないよう、使っている途中では切らない。
+# SESSION_MAX_HOURS これを過ぎたログインは、次に12時間使わなかった時に切れる（時間）。
+#               未設定なら 168（7日）。1〜720。
+# LOGIN_FAIL_MAX / LOGIN_FAIL_WAIT_MINUTES ログイン失敗の回数上限と待ち時間（分）。
+#               未設定なら 10回 / 15分。手元開発では dev/start.mjs が 1000 にしている。
+#               合言葉そのものが漏れた時は、該当する OBS_TOKEN / STREAMER_TOKEN を変えて
+#               再デプロイする（管理者も切るなら ADMIN_TOKEN も変える）。
 # VOTE_SALT     投票者ハッシュのソルト。未設定でも動くが、設定すると
 #               IPからハッシュを逆算されにくくなる。設定・変更すると過去の票と紐づかなくなる。
 # VOTE_DEADLINE 年末ベストソング投票の締切。ISO8601 で書く。

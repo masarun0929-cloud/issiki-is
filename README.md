@@ -45,7 +45,7 @@ OBSの表示画面（`docs/obs/view/`）を書き換えた時は、OBSのソー�
 | セトリ操作の画面 | `docs/obs/index.html`・`control.js`・`control.css` |
 | サイトの配信者モード（曲選び） | `docs/js/views/songs.js` |
 | サイトの「今日のセトリ」 | `docs/js/views/songs/setlist-planner.js`・`obs-live.js` |
-| 配信者モードの見た目 | `docs/css/views.css` の「配信者モードの選曲ボード」 |
+| 配信者モードの見た目 | `docs/css/songs-setlist.css` の「配信者モードの選曲ボード」 |
 | OBSに出るデザイン | `docs/obs/view/`（1デザイン＝1HTML。足した後は `npm run obs:designs`） |
 | セトリの動き（次へ、戻る、追加、並べ替え） | `docs/obs/setlist.js` |
 | サイトとOBSをつなぐ中継役 | `obs-relay/`、`functions/api/_lib/obs-state.js` |
@@ -64,7 +64,7 @@ OBSの表示画面（`docs/obs/view/`）を書き換えた時は、OBSのソー�
 3. `iss-hiki-izu-local-songlist/songlist_site template` でテストを通す
    ```powershell
    npm run check
-   npm run test:obs
+   npm test
    ```
 4. push して、**`obs-setlist` 向け**のプルリクエストを出す（GitHub は最初 `main` を選んでいるので、変えてください）
 
@@ -88,3 +88,23 @@ OBSの表示画面（`docs/obs/view/`）を書き換えた時は、OBSのソー�
 5. 本番サイトのセトリ操作に出るURLを、OBSに貼り直す
 
 設定の書き方は `wrangler.example.toml` にあります。
+
+## 合言葉・ログインの運用
+
+合言葉（`STREAMER_TOKEN` / `ADMIN_TOKEN`、任意で `OBS_TOKEN`）はログインの交換にだけ使い、ブラウザには
+HttpOnly Cookie でログイン用トークンが保存されます（24時間使わないと失効。ログインから7日を過ぎた後は、12時間使わなかった時に失効。使っている途中では切れない）。
+
+### 普段
+- 配信者：操作パネル（`/obs/`）を開き、合言葉を1回入れる。デザインやセトリ操作はそのまま。
+  曲を探す時は操作パネルの「サイトで曲を選ぶ」から配信者モードを開く。
+  `OBS_TOKEN` を設定している場合、操作パネルの合言葉は `OBS_TOKEN`、配信者メニュー（`streamer.html`）は `STREAMER_TOKEN` と別になる。
+- 管理者：必要な時だけ管理画面（`/admin.html`）で `ADMIN_TOKEN` を入れる。
+  OBSのブラウザソースには、操作パネルの「OBSに入れる」に出ているURLを貼る。
+
+### 漏洩したかもしれない時
+- 配信者（操作パネル）：設定 →「OBSに入れる」→
+  「ほかの端末をログアウト＋OBSのURLも新しくする」を押し、OBSに新しいURLを貼り直す。
+  この端末も止めたい時は「この端末をログアウト」。
+- 管理者：Cloudflare Pages の環境変数で `OBS_TOKEN` / `STREAMER_TOKEN`（必要なら `ADMIN_TOKEN` も）を
+  新しい値に変えて再デプロイする。該当するログインとOBSのURLが無効になる。
+  `OBS_ROOM` の再公開は不要。 

@@ -75,16 +75,53 @@ theme-lavender-purple.css
 theme-night-navy.css
 ```
 
-[docs/index.html](docs/index.html) のCSS読み込みで、`css/theme.css` の直後に使いたいテーマを1つ追加してください。
+[docs/index.html](docs/index.html) のCSS読み込みで、`css/theme-tokens.css` 〜 `css/theme-animations.css` の直後に使いたいテーマを1つ追加してください。
 
 ```html
-<link rel="stylesheet" href="css/theme.css">
+<link rel="stylesheet" href="css/theme-tokens.css">
+<link rel="stylesheet" href="css/theme-base.css">
+<link rel="stylesheet" href="css/theme-modals.css">
+<link rel="stylesheet" href="css/theme-thumbs.css">
+<link rel="stylesheet" href="css/theme-animations.css">
 <link rel="stylesheet" href="css/color-themes/theme-sakura-pink.css">
-<link rel="stylesheet" href="css/components.css">
-<link rel="stylesheet" href="css/views.css">
+<link rel="stylesheet" href="css/ui-channel.css">
+<link rel="stylesheet" href="css/ui-buttons.css">
+<link rel="stylesheet" href="css/ui-tabs.css">
+<link rel="stylesheet" href="css/ui-cards.css">
+<link rel="stylesheet" href="css/ui-hero.css">
+<link rel="stylesheet" href="css/ui-search-history.css">
+<link rel="stylesheet" href="css/ui-responsive.css">
+<link rel="stylesheet" href="css/player.css">
+<link rel="stylesheet" href="css/stream-viewer.css">
+<link rel="stylesheet" href="css/stream-viewer-panel.css">
+<link rel="stylesheet" href="css/stream-viewer-setlist.css">
+<link rel="stylesheet" href="css/stream-viewer-mobile.css">
+<link rel="stylesheet" href="css/stream-viewer-dark.css">
+<link rel="stylesheet" href="css/share-modal.css">
+<link rel="stylesheet" href="css/search.css">
+<link rel="stylesheet" href="css/playlists.css">
+<link rel="stylesheet" href="css/playlists-cards.css">
+<link rel="stylesheet" href="css/playlists-modal.css">
+<link rel="stylesheet" href="css/community-timestamps.css">
+<link rel="stylesheet" href="css/stream-viewer-below.css">
+<link rel="stylesheet" href="css/music-bar.css">
+<link rel="stylesheet" href="css/music-library.css">
+<link rel="stylesheet" href="css/player-controls.css">
+<link rel="stylesheet" href="css/stream-viewer-misc.css">
+<link rel="stylesheet" href="css/topbar.css">
+<link rel="stylesheet" href="css/vote-banner.css">
+<link rel="stylesheet" href="css/dashboard.css">
+<link rel="stylesheet" href="css/songs.css">
+<link rel="stylesheet" href="css/songs-setlist.css">
+<link rel="stylesheet" href="css/songs-rows.css">
+<link rel="stylesheet" href="css/songs-tags.css">
+<link rel="stylesheet" href="css/timeline.css">
+<link rel="stylesheet" href="css/charts.css">
+<link rel="stylesheet" href="css/requests.css">
+<link rel="stylesheet" href="css/details.css">
 ```
 
-`theme.css` は消さず、色テーマCSSを後ろに追加します。詳しくは [docs/css/color-themes/README.md](docs/css/color-themes/README.md) を参照してください。
+`theme-*.css` は消さず、色テーマCSSを後ろに追加します。詳しくは [docs/css/color-themes/README.md](docs/css/color-themes/README.md) を参照してください。
 
 ## Google Sheetsの形
 

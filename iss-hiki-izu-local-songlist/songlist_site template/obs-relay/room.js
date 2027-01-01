@@ -8,11 +8,12 @@ const NAME = /^[a-z0-9-]{1,60}$/;
 const PARTS = 20;
 const PART_MAX = 600000;   // 1つの値は2MBまで。日本語は1文字で3バイトになる
 const STATE_MAX = 500000;
+const randomSecret = () => [...crypto.getRandomValues(new Uint8Array(24))].map((b) => b.toString(16).padStart(2, '0')).join('');
 
 export class Room {
-  /** storage は get / put / delete / list。send(文字列) は全員に送り、views() はOBSの表示の数を返す */
-  constructor({ storage, send, views }) {
-    Object.assign(this, { storage, send, views });
+  /** storage は get / put / delete / list。send(文字列) は全員に送り、views() はOBSの表示の数を返す。kick() は全員の接続を切る */
+  constructor({ storage, send, views, kick = () => {} }) {
+    Object.assign(this, { storage, send, views, kick });
   }
 
   /** rev は作った時刻から始める。作り直しても、前より小さい番号に戻らない */
@@ -46,6 +47,23 @@ export class Room {
     await this.tell();
   }
 
+  /** OBSの閲覧URLに使う秘密。URLが漏れた時は再発行して古いURLを無効にする */
+  async viewSecret() {
+    let secret = await this.storage.get('view-secret');
+    if (!secret) {
+      secret = randomSecret();
+      await this.storage.put('view-secret', secret);
+    }
+    return secret;
+  }
+
+  async rotateViewSecret() {
+    const secret = randomSecret();
+    await this.storage.put('view-secret', secret);
+    this.kick();     // 古いURLでつながったままの画面を切る。操作画面は新しいURLでつなぎ直す
+    return secret;
+  }
+
   /** つながっているOBSの数などが変わったことを知らせる */
   async tell() {
     const { state, ...rest } = await this.read();
@@ -66,7 +84,12 @@ export class Room {
 
   async readFile(name) {
     if (!NAME.test(name || '')) return '';
-    return [...(await this.storage.list({ prefix: `file/${name}/` })).values()].join('');
+    const parts = await this.storage.list({ prefix: `file/${name}/` });
+    // パーツは 00, 01, ... の順に並べて結合する（storage の返却順に頼らない）
+    return [...parts.entries()]
+      .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+      .map(([, body]) => body)
+      .join('');
   }
 
   async handle(request) {
@@ -75,8 +98,13 @@ export class Room {
     if (request.method === 'GET') {
       if (url.pathname === '/state') return json(await this.read());
       if (url.pathname === '/file') return new Response(await this.readFile(url.searchParams.get('name')));
+      if (url.pathname === '/view-secret') return new Response(await this.viewSecret());
     }
     if (request.method === 'POST') {
+      if (url.pathname === '/view-secret/rotate') {
+        await this.rotateViewSecret();
+        return json({ ok: true });
+      }
       const save = { '/state': 'save', '/file': 'saveFile' }[url.pathname];
       if (save) {
         const result = await this[save](await request.json());

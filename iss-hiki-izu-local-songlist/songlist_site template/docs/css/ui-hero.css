@@ -1,0 +1,369 @@
+/* === Hero === */
+
+.hero {
+  background: var(--surface);
+  border-radius: var(--radius-lg);
+  padding: 36px 32px 28px;
+  border: 2px solid var(--border-soft);
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+  contain: layout style;
+}
+.hero::before {
+  content: "";
+  display: none;
+}
+.hero::after {
+  content: "🫧";
+  position: absolute; bottom: 16px; right: 22px;
+  font-size: 20px; opacity: 0.5;
+}
+.hero-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: clamp(20px, 3.5vw, 28px);
+  text-align: center;
+  letter-spacing: 0.04em;
+  color: var(--ink);
+  margin-bottom: 4px;
+}
+.hero-title-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 auto;
+  filter: drop-shadow(0 4px 10px rgba(55, 166, 217, 0.2));
+}
+.hero-sub {
+  text-align: center;
+  color: var(--ink);
+  font-size: 12px;
+  letter-spacing: 0.1em;
+  margin-bottom: 6px;
+}
+.hero-description {
+  max-width: 760px;
+  margin: 0 auto 10px;
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.7;
+  text-align: center;
+}
+.official-links {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+}
+.official-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 4px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface-2);
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  box-shadow: var(--shadow-sm);
+  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.official-link:hover {
+  transform: translateY(-1px);
+  text-decoration: none;
+}
+.topbar-official-links {
+  align-items: center;
+  justify-content: flex-start;
+}
+.topbar-official-label {
+  color: var(--ink-mute);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.topbar-official-links .official-link {
+  min-height: 30px;
+  width: 30px;
+  padding: 0;
+  font-size: 10.5px;
+}
+.hero-updated {
+  text-align: center;
+  color: var(--ink);
+  font-size: 12px;
+  margin-bottom: 22px;
+}
+.hero-updated strong { color: var(--ink); }
+
+/* === Controls bar (search + filters) === */
+
+.controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.controls .text-input { flex: 1 1 280px; min-width: 220px; }
+.controls .select-input { flex: 0 0 auto; }
+.controls .genre-select { min-width: 170px; }
+.controls .search-input-wrap { flex: 1 1 280px; min-width: 220px; }
+
+.songs-search-shell {
+  /* スクロールしても検索欄が常に見えるように上部へ貼り付ける。
+     トップバーの高さはスマホで変わるので、実測値を songs.js から変数で受け取る。 */
+  position: sticky;
+  top: var(--songs-search-sticky-top, 56px);
+  z-index: 30;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 8px;
+  /* 貼り付いたときに左右の枠線が透けないよう、少しはみ出させて背景を敷く */
+  margin: 0 -2px 8px;
+  padding: 8px 2px;
+  background: var(--surface);
+}
+.songs-search-shell .search-input-wrap {
+  min-width: 0;
+}
+.songs-search-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--primary-strong);
+  font-size: 14px;
+  font-weight: 900;
+  pointer-events: none;
+  z-index: 1;
+}
+.songs-search-input {
+  min-height: 42px;
+  padding-left: 36px !important;
+  padding-right: 42px !important;
+  border-radius: 12px;
+  background: var(--surface);
+  border-width: 1px;
+  box-shadow: 0 1px 0 rgba(25, 95, 135, 0.06);
+}
+/* ブラウザ標準の×と自前のクリアボタンが二重に出ないようにする */
+.songs-search-input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+}
+.songs-search-clear {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  right: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-mute);
+  font: inherit;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.songs-search-clear .ui-icon { width: 16px; height: 16px; }
+.songs-search-clear:hover,
+.songs-search-clear:focus-visible {
+  background: var(--surface-3);
+  color: var(--ink);
+}
+.songs-search-clear[hidden] {
+  display: none;
+}
+.songs-search-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--primary) 20%, transparent);
+}
+.songs-fav-toggle {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-mute);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 900;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s, transform 0.12s;
+}
+.songs-fav-toggle:hover,
+.songs-fav-toggle.is-active {
+  color: var(--accent-strong);
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+.songs-fav-toggle:hover {
+  transform: translateY(-1px);
+}
+.songs-suggest-strip {
+  margin-bottom: 8px;
+}
+.songs-advanced {
+  margin: 0 0 12px;
+  border: 1px solid var(--border-soft);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface) 84%, transparent);
+  overflow: clip;
+}
+.songs-advanced > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 7px 12px;
+  cursor: pointer;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 800;
+  list-style: none;
+}
+.songs-advanced-chevron {
+  margin-left: auto;
+  color: var(--ink-mute);
+  transition: transform 0.14s;
+}
+.songs-advanced-chevron .ui-icon { display: block; width: 16px; height: 16px; }
+.songs-advanced[open] .songs-advanced-chevron {
+  transform: rotate(180deg);
+}
+.songs-advanced > summary::-webkit-details-marker {
+  display: none;
+}
+.songs-advanced > summary::after {
+  content: "⌄";
+  margin-left: auto;
+  color: var(--ink-mute);
+  transition: transform 0.14s;
+}
+.songs-advanced[open] > summary::after {
+  transform: rotate(180deg);
+}
+.songs-advanced > summary small {
+  color: var(--ink-mute);
+  font-size: 11px;
+  font-weight: 600;
+}
+.songs-advanced-body {
+  padding: 0 12px 12px;
+}
+.songs-control-grid {
+  display: grid;
+  grid-template-columns: minmax(160px, auto) minmax(170px, auto);
+  justify-content: start;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.songs-filter-row {
+  gap: 7px;
+  margin-bottom: 10px;
+}
+.songs-advanced .genre-strip {
+  margin: 0;
+}
+
+@media (max-width: 700px) {
+  .songs-search-shell {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .songs-suggest-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .songs-suggest-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .songs-advanced > summary small {
+    display: none;
+  }
+  .songs-control-grid {
+    grid-template-columns: 1fr;
+  }
+  .songs-control-grid .select-input,
+  .songs-control-grid .genre-select {
+    width: 100%;
+  }
+  .songs-filter-row {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .songs-filter-row::-webkit-scrollbar {
+    display: none;
+  }
+  .songs-filter-row .btn {
+    flex: 0 0 auto;
+  }
+}
+
+.mobile-panel-switch {
+  display: none;
+}
+
+.genre-strip {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: -4px 0 16px;
+}
+.genre-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  border: 2px solid var(--border);
+  background: var(--surface);
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.15s ease, border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.genre-chip:hover {
+  border-color: var(--primary);
+  color: var(--primary-strong);
+  transform: translateY(-1px);
+}
+.genre-chip.active {
+  border-color: var(--primary-strong);
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+}
+.genre-chip small {
+  color: var(--ink-mute);
+  font-size: 10px;
+  font-weight: 700;
+  font-feature-settings: var(--tnum);
+}
+
+mark.hl {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+  padding: 0 2px;
+  border-radius: 3px;
+}

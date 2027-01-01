@@ -1,0 +1,346 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   音楽ライブラリ（プレイリストタブ内）
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── ビュー切替バー ── */
+.pl-music-viewbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.pl-music-search-wrap {
+  flex: 1 1 260px;
+  min-width: 220px;
+  max-width: 420px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sm);
+}
+.pl-music-search-icon {
+  color: var(--primary);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+}
+.pl-music-search {
+  min-width: 0;
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+}
+.pl-music-search::placeholder {
+  color: var(--ink-mute);
+}
+.pl-music-count {
+  font-size: 13px;
+  color: var(--ink-mute);
+  white-space: nowrap;
+}
+.pl-music-views {
+  display: flex;
+  gap: 4px;
+  background: var(--surface-3);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 3px;
+}
+.pl-music-view-btn {
+  padding: 4px 12px;
+  border-radius: 5px;
+  border: none;
+  background: transparent;
+  color: var(--ink-mute);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s, color 0.12s;
+}
+.pl-music-view-btn.active {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+
+/* ── グリッドビュー ── */
+.mv-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px 16px;
+}
+.mv-card {
+  position: relative;
+  background: transparent;
+  border: 0;
+  border-radius: 10px;
+  overflow: visible;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+.mv-card:hover { transform: translateY(-2px); }
+.mv-card:hover .mv-card-thumb-btn { box-shadow: var(--shadow); }
+
+.mv-card-thumb-btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  border: none;
+  cursor: pointer;
+  background: var(--surface-3);
+  padding: 0;
+  text-decoration: none;
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 1px 0 rgba(25, 95, 135, 0.08);
+  transition: box-shadow 0.15s, filter 0.15s;
+}
+.mv-card-thumb-btn:hover .mv-card-thumb { filter: brightness(1.05); }
+.mv-card-thumb {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.mv-card-thumb-placeholder {
+  width: 100%; height: 100%;
+  background: var(--surface-3);
+}
+.mv-type-badge {
+  position: absolute;
+  top: 6px; left: 6px;
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  letter-spacing: 0.06em;
+  pointer-events: none;
+}
+.mv-badge-original  { background: var(--primary);      color: #fff; }
+.mv-badge-office    { background: #d97706;              color: #fff; }
+.mv-badge-character { background: #7c3aed;              color: #fff; }
+.mv-badge-cover     { background: var(--accent-strong); color: #fff; }
+
+.mv-card-info {
+  padding: 7px 2px 0;
+}
+.mv-card-title {
+  display: -webkit-box;
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--ink);
+  overflow: hidden;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+.mv-card-sub {
+  display: block;
+  font-size: 11px;
+  color: var(--ink-mute);
+  margin-top: 2px;
+}
+.mv-add-btn {
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--ink-mute);
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 8px;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.12s, color 0.12s;
+}
+.mv-add-btn:hover { background: var(--primary-soft); color: var(--primary-strong); border-color: var(--primary); }
+.mv-add-btn.is-saved {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  border-color: var(--primary);
+}
+.mv-add-btn.mv-add-btn--overlay {
+  top: 6px;
+  right: 6px;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+  font-size: 0;
+  opacity: 0.9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mv-add-btn.mv-add-btn--overlay:hover {
+  background: var(--primary-strong);
+  color: #fff;
+}
+.mv-add-btn.mv-add-btn--overlay svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.mv-add-btn.mv-add-btn--overlay.is-saved {
+  background: var(--primary-strong);
+  color: #fff;
+}
+.mv-add-btn.mv-add-btn--overlay.is-saved svg {
+  fill: currentColor;
+  stroke: currentColor;
+}
+
+/* ── リストビュー ── */
+.mv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.mv-list-row {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  transition: background 0.1s;
+}
+.mv-list-row:hover { background: var(--surface-3); }
+.mv-list-row--select {
+  grid-template-columns: 28px 96px minmax(0, 1fr) auto;
+  cursor: pointer;
+}
+.mv-list-row.is-selected {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+.mv-list-checkbox {
+  width: 22px;
+  height: 22px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 800;
+}
+.mv-list-thumb {
+  display: block;
+  width: 96px;
+  aspect-ratio: 16 / 9;
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--surface-3);
+  border: 1px solid var(--border-soft);
+}
+.mv-list-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.mv-list-info { min-width: 0; }
+.mv-list-row .mv-add-btn {
+  justify-self: end;
+  min-width: 34px;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.mv-list-title {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mv-list-sub { font-size: 11px; color: var(--ink-mute); }
+
+/* mv-type-badge in list rows (non-absolute) */
+.mv-list-row .mv-type-badge {
+  position: static;
+  font-size: 9px;
+  padding: 2px 6px;
+}
+
+@media (max-width: 1400px) {
+  .mv-grid { grid-template-columns: repeat(4, 1fr); }
+}
+@media (max-width: 1000px) {
+  .mv-grid { grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 620px) {
+  .mv-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .mv-list-row,
+  .mv-list-row--select {
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+    gap: 8px;
+  }
+  .mv-list-row--select {
+    grid-template-columns: 24px 78px minmax(0, 1fr);
+  }
+  .mv-list-thumb {
+    width: 78px;
+  }
+  .mv-list-row .mv-type-badge {
+    display: none;
+  }
+}
+
+/* ── カテゴリビュー ── */
+.mv-category { display: flex; flex-direction: column; gap: 32px; }
+.mv-cat-section {}
+.mv-cat-heading {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.mv-cat-count {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ink-mute);
+}
+
+/* ── プレイリストカード内の音楽動画バッジ ── */
+.mv-badge-inline {
+  font-size: 9px;
+  font-weight: 800;
+  padding: 2px 5px;
+  border-radius: 4px;
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+.mv-badge-inline.mv-type-original  { background: var(--primary-soft); color: var(--primary-strong); }
+.mv-badge-inline.mv-type-office    { background: #fef3c7;              color: #92400e; }
+.mv-badge-inline.mv-type-character { background: #ede9fe;              color: #5b21b6; }
+.mv-badge-inline.mv-type-cover     { background: var(--accent-soft);   color: var(--accent-strong);  }

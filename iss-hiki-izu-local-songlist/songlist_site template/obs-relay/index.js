@@ -17,6 +17,9 @@ export class ObsRoom extends DurableObject {
       send(text) {
         for (const ws of ctx.getWebSockets()) try { ws.send(text); } catch (_) { /* 切れた相手は、つなぎ直した時に受け取る */ }
       },
+      kick() {
+        for (const ws of ctx.getWebSockets()) try { ws.close(4001, 'url changed'); } catch (_) { /* もう閉じている */ }
+      },
     });
   }
 

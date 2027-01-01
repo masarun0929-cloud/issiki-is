@@ -6,12 +6,16 @@
  */
 const encoder = new TextEncoder();
 
-/** 合言葉を変えると key も変わり、前のURLでは読めなくなる */
+/** OBS_TOKEN（未設定なら STREAMER_TOKEN）を変えるか、閲覧キーを再発行すると key も変わり、前のURLでは読めなくなる */
 export async function viewKey(env) {
-  const secret = env.STREAMER_TOKEN || env.ADMIN_TOKEN;
+  const secret = env.OBS_TOKEN || env.STREAMER_TOKEN || env.ADMIN_TOKEN;
   if (!secret) return '';
+  // 中継役に届かない時は失敗にする。違う key を作ると、正しいURLまで「古い」と断ってしまう
+  const res = await room(env, '/view-secret');
+  if (!res.ok) throw new Error(`OBS用の中継役が応答しません（${res.status}）`);
+  const epoch = (await res.text()).trim();
   const key = await crypto.subtle.importKey('raw', encoder.encode(secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign']);
-  const sign = await crypto.subtle.sign('HMAC', key, encoder.encode('obs-view'));
+  const sign = await crypto.subtle.sign('HMAC', key, encoder.encode(`obs-view:${epoch}`));
   return [...new Uint8Array(sign)].slice(0, 12).map((b) => b.toString(16).padStart(2, '0')).join('');
 }
 

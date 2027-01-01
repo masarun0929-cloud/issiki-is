@@ -1,0 +1,167 @@
+/* ── Panel ── */
+.sv-panel {
+  background: var(--surface-2);
+  border-left: 1px solid var(--border-soft);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.sv-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  flex: 0 0 auto;
+  gap: 8px;
+}
+
+.sv-panel-head > span:first-child {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  flex: 1;
+}
+
+.sv-panel-head-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.sv-setlist-toggle,
+.sv-import-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px 9px;
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--primary-strong);
+  font-size: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.sv-import-toggle:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.sv-setlist-toggle {
+  background: var(--surface);
+  color: var(--ink-soft);
+}
+
+.sv-setlist-toggle:hover {
+  border-color: var(--primary);
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+}
+
+.sv-song-count {
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--primary-strong);
+  background: var(--primary-soft);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--primary) 25%, transparent);
+  white-space: nowrap;
+}
+
+/* ── Import form ── */
+.sv-import-area {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--border-soft);
+  background: var(--surface-3);
+  flex: 0 0 auto;
+}
+
+.sv-import-area[hidden] { display: none; }
+
+.sv-import-desc {
+  font-size: 10.5px;
+  color: var(--ink-mute);
+  margin: 0 0 8px;
+  line-height: 1.5;
+}
+
+.sv-import-input {
+  width: 100%;
+  box-sizing: border-box;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 12px;
+  font-family: ui-monospace, 'Cascadia Code', 'Menlo', monospace;
+  line-height: 1.7;
+  padding: 8px 10px;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.12s;
+}
+
+.sv-import-input:focus {
+  border-color: var(--primary);
+}
+
+.sv-import-input::placeholder { color: var(--ink-mute); opacity: 0.6; }
+
+.sv-import-btns {
+  display: flex;
+  gap: 7px;
+  margin-top: 8px;
+}
+
+.sv-import-apply {
+  padding: 5px 16px;
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  border-radius: 999px;
+  color: var(--primary-strong);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s, color 0.12s;
+}
+
+.sv-import-apply:hover {
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  border-color: var(--primary-strong);
+  color: #fff;
+}
+
+.sv-import-cancel {
+  padding: 5px 14px;
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink-mute);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s, color 0.12s;
+}
+
+.sv-import-cancel:hover {
+  background: var(--surface-3);
+  color: var(--ink-soft);
+}
+
+.sv-panel-hint {
+  padding: 7px 14px;
+  font-size: 10px;
+  color: var(--ink-mute);
+  border-bottom: 1px solid var(--border-soft);
+  flex: 0 0 auto;
+  line-height: 1.5;
+  letter-spacing: 0.01em;
+}

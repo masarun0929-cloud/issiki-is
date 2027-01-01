@@ -1,20 +1,23 @@
-<obs-design name="駅名標" group="街と暮らし" width="760" height="470" min-height="470" max-height="560" color="#6fb7ff" alpha="98">
+<obs-design name="駅名標" group="街と暮らし" width="760" height="470" min-height="470" max-height="560" color="#6fb7ff" alpha="60">
 <style>
 .card { color: #24262e; }
+.card, .title { --e: 2px; text-shadow: var(--e) 0 #fff, calc(-1 * var(--e)) 0 #fff, 0 var(--e) #fff, 0 calc(-1 * var(--e)) #fff, 1.4px 1.4px #fff, -1.4px 1.4px #fff, 1.4px -1.4px #fff, -1.4px -1.4px #fff, 0 0 3px #fff, 0 0 4px #fff, 0 0 5px #fff, 0 0 6px #fff, 0 0 9px #fff; }
+.title { --e: 3px; }
 .sign { position: absolute; inset: 0 0 auto; height: 232px; border: 5px solid #9aa3ad; border-radius: 8px; background: color-mix(in srgb, #fff var(--alpha), transparent); box-shadow: 0 5px 12px #0003; text-align: center; }
 .now { position: absolute; inset: 12px 110px auto; }
-.pill { font-size: 15px; font-weight: 700; color: var(--sub); }
+.pill { font-size: 15px; font-weight: 700; }
+.now { font-weight: 700; }
 .title { font-size: 50px; font-weight: 800; line-height: 1.25; }
-.no { position: absolute; left: 22px; top: 20px; display: grid; place-content: center; width: 66px; height: 66px; border: 5px solid var(--deep); border-radius: 13px; font-size: 25px; font-weight: 800; line-height: 1; }
-.line { position: absolute; left: 0; right: 0; bottom: 48px; height: 28px; background: var(--deep); }
+.no { position: absolute; left: 22px; top: 20px; display: grid; place-content: center; width: 66px; height: 66px; border: 5px solid var(--deep); border-radius: 13px; font-size: 25px; font-weight: 800; line-height: 1; background: #fff; box-shadow: 0 0 0 2px #fff; }
+.line { position: absolute; left: 0; right: 0; bottom: 48px; height: 28px; background: var(--deep); box-shadow: 0 -2px #fff, 0 2px #fff; }
 .line::after { content: ""; position: absolute; left: 50%; top: 0; width: 28px; height: 28px; margin-left: -14px; background: #ffd34d; }
 .side { position: absolute; bottom: 9px; width: 330px; font-size: 21px; font-weight: 700; }
 .prev { left: 22px; text-align: left; } .next { right: 22px; text-align: right; }
 .map { position: absolute; left: 0; right: 0; top: 250px; padding: 10px 24px 0; border-radius: 8px; background: color-mix(in srgb, #fff var(--alpha), transparent); box-shadow: 0 5px 12px #0003; }
 .map [data-list] { height: 200px; }
-.map::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 9px; background: var(--deep); }
+.map::before { content: ""; position: absolute; left: 0; right: 0; top: 21px; height: 9px; background: var(--deep); box-shadow: 0 -2px #fff, 0 2px #fff; }
 .rows li { width: 64px; }
-.rows li::before { content: ""; display: block; position: relative; width: 23px; height: 23px; margin: 4px auto 7px; border: 5px solid var(--deep); border-radius: 50%; background: #fff; }
+.rows li::before { content: ""; display: block; position: relative; width: 23px; height: 23px; margin: 4px auto 7px; border: 5px solid var(--deep); border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px #fff; }
 .rows b { display: block; writing-mode: vertical-rl; height: 160px; margin: 0 auto; padding: 0; width: 30px; line-height: 30px; font-size: 18px; overflow-x: visible; overflow-y: clip; }
 </style>
 <div class="card"><div class="sign"><div class="no" data-text="sung"></div>

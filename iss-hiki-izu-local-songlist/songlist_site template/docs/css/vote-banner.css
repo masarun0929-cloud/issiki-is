@@ -1,0 +1,28 @@
+/* === 年末企画バナー（トップのヒーロー下） === */
+/* 企画が終わったら index.html のバナーごと消せばよいので、ここは独立したブロックにしてある */
+.vote-banner {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 18px;
+  padding: 16px 20px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--primary-soft));
+  border: 2px solid var(--accent);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  color: var(--ink);
+  text-decoration: none;
+}
+.vote-banner:hover { border-color: var(--accent-strong); box-shadow: var(--shadow); }
+.vote-banner-icon { font-size: 26px; line-height: 1; flex: 0 0 auto; }
+.vote-banner-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1 1 auto; }
+.vote-banner-title { font-size: 14.5px; font-weight: 700; color: var(--accent-strong); }
+.vote-banner-sub { font-size: 12px; color: var(--ink-soft); line-height: 1.6; }
+.vote-banner-go { font-size: 20px; font-weight: 800; color: var(--accent-strong); flex: 0 0 auto; }
+
+@media (max-width: 700px) {
+  .vote-banner { padding: 14px 16px; gap: 10px; }
+  .vote-banner-icon { font-size: 22px; }
+  .vote-banner-title { font-size: 13px; }
+  .vote-banner-sub { font-size: 11px; }
+}

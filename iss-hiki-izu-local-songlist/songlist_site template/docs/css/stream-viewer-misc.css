@@ -1,0 +1,318 @@
+/* ============================================================
+   ミニ化モード (.sv-minified)
+   ビューワーの iframe を作り直さず、CSS でミニプレイヤーの
+   動画エリア位置に固定表示する（リロードなしのゼロラグ引き継ぎ）
+   ============================================================ */
+
+/* position:fixed をビューポート基準にする（全画面時と同じ手法） */
+body.has-sv-mini .container,
+body.has-sv-music .container { z-index: auto; }
+
+/* タブが非アクティブでも #panel-player を描画させ iframe を生かす。
+   min-height / background はレイアウトに空白を作るため打ち消す（上詰め）。
+   transform（fadeIn アニメ由来）が残ると position:fixed の基準が
+   ビューポートでなくなり座標がずれるため必ず無効化する */
+body.has-sv-mini #panel-player:not(.active),
+body.has-sv-music #panel-player:not(.active) {
+  display: block;
+  min-height: 0;
+  height: 0;
+  background: none;
+  overflow: visible;
+  animation: none;
+  transform: none;
+}
+
+/* ビューワー本体はレイアウトから消す（display:none は不可 — iframe が落ちる） */
+#stream-viewer.sv-minified,
+#stream-viewer.sv-music-minified {
+  position: static;
+  height: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  overflow: visible;
+}
+
+#stream-viewer.sv-minified .sv-header,
+#stream-viewer.sv-minified .sv-below-player,
+#stream-viewer.sv-minified .sv-panel,
+#stream-viewer.sv-music-minified .sv-header,
+#stream-viewer.sv-music-minified .sv-below-player,
+#stream-viewer.sv-music-minified .sv-panel { display: none; }
+
+#stream-viewer.sv-minified .sv-container,
+#stream-viewer.sv-minified .sv-body,
+#stream-viewer.sv-minified .sv-player-section,
+#stream-viewer.sv-music-minified .sv-container,
+#stream-viewer.sv-music-minified .sv-body,
+#stream-viewer.sv-music-minified .sv-player-section {
+  display: block;
+  height: 0;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  overflow: visible;
+}
+
+/* 動画ラップをミニパネルの動画エリアへ固定配置（座標は JS が同期） */
+#stream-viewer.sv-minified .sv-player-wrap,
+#stream-viewer.sv-music-minified .sv-player-wrap {
+  position: fixed;
+  z-index: 1001; /* #yt-player-panel (1000) の直上 */
+  aspect-ratio: auto;
+  padding: 0;
+  margin: 0;
+  min-height: 0;
+  border-radius: 11px 11px 0 0;
+  overflow: hidden;
+}
+
+#stream-viewer.sv-music-minified .sv-player-wrap {
+  border-radius: 6px;
+  pointer-events: none;
+}
+
+/* ホバー時の進捗バー高さ変化はパネル高が変わり動画位置がずれるため無効化 */
+body.has-sv-mini #yt-player-panel:hover .yt-mini-progress-wrap { height: 4px; }
+
+
+/* ============================================================
+   ビューワー内 マイリスト再生キュー
+   ============================================================ */
+.sv-queue-section { border: 1px solid var(--border-strong); border-radius: 12px; padding: 12px 14px; background: var(--surface-2); }
+
+.sv-queue-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.sv-queue-current {
+  flex: 1 1 180px;
+  min-width: 0;
+  color: var(--ink-mute);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sv-queue-toggle,
+.sv-queue-repeat {
+  margin-left: auto;
+  padding: 4px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--ink-mute);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  text-transform: none;
+  letter-spacing: normal;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+.sv-queue-toggle { margin-left: 0; }
+.sv-queue-toggle:hover,
+.sv-queue-repeat:hover { border-color: var(--primary); color: var(--primary-strong); }
+.sv-queue-repeat.is-on {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary-strong);
+}
+
+.sv-queue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 280px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.sv-queue-section.is-collapsed .sv-queue-list {
+  display: none;
+}
+
+.sv-queue-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: pointer;
+  text-align: left;
+  transition: background 0.12s, border-color 0.12s;
+}
+.sv-queue-row:hover { background: var(--surface-3); }
+.sv-queue-row.is-current {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+
+.sv-queue-num {
+  flex: 0 0 22px;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--ink-mute);
+  text-align: right;
+  font-feature-settings: var(--tnum);
+}
+.sv-queue-row.is-current .sv-queue-num { color: var(--primary-strong); }
+
+.sv-queue-title {
+  flex: 1;
+  min-width: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.sv-queue-meta {
+  flex: 0 0 auto;
+  font-size: 10px;
+  color: var(--ink-mute);
+  white-space: nowrap;
+}
+
+/* ============================================================
+   歌みた・オリ曲: まとめて追加（選択モード）
+   ============================================================ */
+.pl-music-select-toggle.active {
+  background: var(--primary);
+  border-color: var(--primary-strong);
+  color: #fff;
+}
+
+.pl-music-selbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: var(--primary-soft);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+}
+.pl-music-selcount { font-size: 12px; font-weight: 800; color: var(--primary-strong); }
+.pl-music-selactions { display: flex; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.pl-sel-btn {
+  padding: 6px 12px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s, opacity 0.15s;
+}
+.pl-sel-btn:hover { border-color: var(--primary); color: var(--primary-strong); }
+.pl-sel-btn.primary { background: var(--primary); border-color: var(--primary-strong); color: #fff; }
+.pl-sel-btn.primary:hover { filter: brightness(1.06); color: #fff; }
+.pl-sel-btn:disabled { opacity: 0.5; cursor: default; }
+
+/* 選択モードのカード */
+.mv-card--select .mv-card-thumb-btn { cursor: pointer; }
+.mv-card--select.is-selected {
+  outline: 2px solid var(--primary);
+  outline-offset: 1px;
+  border-radius: 10px;
+}
+.mv-card-checkbox {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  background: rgba(0,0,0,0.45);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+}
+.mv-card--select.is-selected .mv-card-checkbox {
+  background: var(--primary-strong);
+  border-color: #fff;
+}
+
+/* 選択モードのリスト行 */
+.mv-list-row--select { cursor: pointer; }
+.mv-list-row--select.is-selected { background: var(--primary-soft); }
+.mv-list-checkbox {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--primary-strong);
+  font-size: 13px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mv-list-row--select.is-selected .mv-list-checkbox {
+  background: var(--primary);
+  border-color: var(--primary-strong);
+  color: #fff;
+}
+
+/* ============================================================
+   ヒーロー圧縮 & 動画ビューワー集中表示 & 縦型プレイヤー
+   ※ モバイルはインライン再生を無効化(外部YouTube遷移)しているため、
+     これらの視聴体験まわりの変更は PC(≥768px)限定とする
+   ============================================================ */
+@media (min-width: 768px) {
+  /* ダッシュボード以外ではヒーローをスリムなタイトルバーに圧縮（統計・説明は隠す）
+     属性未設定（JS起動前）はダッシュボード扱い＝初回ペイントのシフト防止 */
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero .hero-sub,
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero .hero-description,
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero .hero-updated,
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero .stats-grid {
+    display: none;
+  }
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero {
+    padding: 12px 20px;
+  }
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero::after { display: none; }
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero .hero-title {
+    font-size: 16px;
+    margin-bottom: 0;
+    justify-content: flex-start;
+  }
+  body[data-active-tab]:not([data-active-tab="dashboard"]) #hero .hero-title-icon { width: 22px; height: 22px; }
+
+  /* 動画ビューワー表示中はヒーローのみ隠す（サイドバーは常時表示） */
+  body[data-active-tab="player"] #hero {
+    display: none;
+  }
+
+  /* 縦型配信/ショート: プレイヤーを縦長フレームにして左右の黒帯を抑える。
+     flex 子で margin:auto を使うと stretch が無効化され潰れるため、
+     明示 width + align-self:center で中央寄せする */
+  #stream-viewer.sv-portrait:not(.sv-fullscreen) .sv-player-wrap {
+    aspect-ratio: 9 / 16;
+    width: min(420px, 42vh);
+    align-self: center;
+  }
+}

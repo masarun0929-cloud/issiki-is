@@ -6,10 +6,47 @@
 <title>歌枠管理｜一色イズ　歌唱データベース</title>
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="assets/site-icon.svg">
-<link rel="stylesheet" href="css/theme.css?v=izu-20261228d">
-<link rel="stylesheet" href="css/components.css?v=izu-20261228d">
-<link rel="stylesheet" href="css/views.css?v=izu-20261228d">
-<link rel="stylesheet" href="css/admin.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/theme-tokens.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/theme-base.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/theme-modals.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/theme-thumbs.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/theme-animations.css?v=izu-20261228d">
+<link rel="stylesheet" href="css/ui-channel.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/ui-buttons.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/ui-tabs.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/ui-cards.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/ui-hero.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/ui-search-history.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/ui-responsive.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/player.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/stream-viewer.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/stream-viewer-panel.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/stream-viewer-setlist.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/stream-viewer-mobile.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/stream-viewer-dark.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/share-modal.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/search.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/playlists.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/playlists-cards.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/playlists-modal.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/community-timestamps.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/stream-viewer-below.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/music-bar.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/music-library.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/player-controls.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/stream-viewer-misc.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/topbar.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/vote-banner.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/dashboard.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/songs.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/songs-setlist.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/songs-rows.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/songs-tags.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/timeline.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/charts.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/requests.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/details.css?v=izu-20270101a">
+<link rel="stylesheet" href="css/admin.css?v=izu-20270101a">
 </head>
 <body>
 <header class="topbar">
@@ -46,7 +83,11 @@
       <span class="badge accent">D1更新</span>
     </div>
     <div class="admin-form-grid">
-      <label>管理トークン<input id="admin-token" type="password" autocomplete="current-password" placeholder="ADMIN_TOKENを設定した場合だけ入力"></label>
+      <div class="admin-token-field">
+        <label>管理トークン<input id="admin-token" type="password" autocomplete="current-password" placeholder="ADMIN_TOKENを設定した場合だけ入力"></label>
+        <label class="admin-inline-check"><input type="checkbox" id="admin-token-remember">このブラウザに覚えておく</label>
+        <button id="admin-logout" class="btn ghost" type="button">ログアウト</button>
+      </div>
       <label>チャンネル<select id="channel"></select></label>
       <label>配信日<input id="streamed-on" type="date"></label>
       <label>枠番号<input id="source-index" type="number" min="1" placeholder="空なら自動採番"></label>
@@ -359,6 +400,6 @@ $env:SONGLIST_NEW_SETLIST_GID="123456789"</code></pre>
   </section>
 </main>
 
-<script type="module" src="js/admin.js?v=izu-20261228d"></script>
+<script type="module" src="js/admin.js?v=izu-20270101a"></script>
 </body>
 </html>

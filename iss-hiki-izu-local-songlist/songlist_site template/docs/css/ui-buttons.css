@@ -1,0 +1,257 @@
+/* === Buttons === */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  color: var(--ink-soft);
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+.btn:hover {
+  border-color: var(--primary);
+  color: var(--primary-strong);
+  transform: translateY(-1px);
+}
+.btn:focus-visible {
+  outline: 2px solid var(--primary-strong);
+  outline-offset: 2px;
+}
+.btn.primary {
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  border-color: var(--primary-strong);
+  color: #fff;
+}
+.btn.primary:hover {
+  box-shadow: var(--shadow);
+  filter: brightness(1.05);
+}
+.btn.ghost {
+  background: transparent;
+  border-color: var(--border);
+}
+.btn.danger {
+  background: linear-gradient(135deg, #ff7575, var(--red));
+  border-color: var(--red);
+  color: #fff;
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 50%;
+  color: var(--ink-soft);
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+.icon-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary-strong);
+  transform: rotate(40deg);
+}
+.icon-btn:focus-visible {
+  outline: 2px solid var(--primary-strong);
+  outline-offset: 2px;
+}
+.help-btn,
+.help-close {
+  font-size: 17px;
+  font-weight: 800;
+  line-height: 1;
+}
+.help-btn:hover,
+.help-close:hover {
+  transform: translateY(-1px);
+}
+
+.channel-switch {
+  display: inline-flex;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 2px;
+  height: 36px;
+  overflow: hidden;
+}
+.ch-btn {
+  background: transparent;
+  border: none;
+  color: var(--ink-soft);
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  white-space: nowrap;
+  font-family: inherit;
+}
+.ch-btn:hover { color: var(--primary-strong); }
+.ch-btn.active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  color: #fff;
+  box-shadow: var(--shadow-sm);
+}
+.ch-btn[data-channel="all"].active {
+  background: linear-gradient(135deg, var(--accent), var(--accent-strong));
+}
+.ch-btn[data-channel="old"].active {
+  background: linear-gradient(135deg, var(--gold), #c8a02a);
+}
+.ch-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+@media (max-width: 600px) {
+  .channel-switch { height: 32px; width: 100%; }
+  .ch-btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0 6px;
+    font-size: 10.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@media (max-width: 700px) {
+  .tabs {
+    position: static;
+    z-index: 45;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--surface-glass);
+    border: 1px solid var(--border-soft);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    gap: 8px;
+    margin: 20px 0 16px;
+    overflow: visible;
+    padding: 10px;
+  }
+  .tab-btn {
+    justify-content: center;
+    min-width: 0;
+    padding: 9px 10px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  cursor: pointer;
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+  position: relative;
+}
+.theme-toggle:hover {
+  border-color: var(--primary);
+}
+/* ヘッダーの配信者モード切替（ON時は塗り＋白文字で明示） */
+.audience-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 14px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink-soft);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.audience-toggle:hover {
+  border-color: var(--primary);
+}
+.audience-toggle.is-active {
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  border-color: var(--primary-strong);
+  color: #fff;
+}
+/* グローバルツールチップ: js/tooltip.js が単一fixed要素(.global-tip)で自動配置する。
+   旧の疑似要素方式は無効化済み。data-tooltip-pos属性は無視される(残置可)。 */
+.global-tip {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9999;
+  max-width: min(280px, calc(100vw - 16px));
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 10px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.global-tip[hidden] { display: none; }
+.theme-icon { font-size: 14px; }
+.theme-label { font-size: 11px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-mute); }
+
+.load-more-btn {
+  background: var(--surface);
+  border: 2px solid var(--border-strong);
+  color: var(--primary-strong);
+  padding: 10px 24px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+.load-more-btn:hover {
+  background: var(--primary-soft);
+  transform: translateY(-1px);
+}
+
+/* === Inputs === */
+
+.text-input,
+.select-input {
+  height: 40px;
+  padding: 0 16px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 14px;
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.text-input:focus,
+.select-input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+.text-input::placeholder { color: var(--ink-mute); }
+.select-input { padding-right: 36px; cursor: pointer; }

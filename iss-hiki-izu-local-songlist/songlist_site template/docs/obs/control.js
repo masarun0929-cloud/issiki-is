@@ -1,10 +1,12 @@
 import * as S from './setlist.js';
-import { parsePack } from './pack.js';
-import { connect, TOKEN_KEY } from './remote.js';
-import * as Size from './obs-size.js';
+import { createFavorites } from './control/favorites.js';
+import { connect, login, LOGIN_KEY } from './remote.js';
+import { fold, sizeOf, makeItem as buildItem, searchHits, isInSetlist } from './control/model.js';
+import { initFiles } from './control/files.js';
+import { initObsFit } from './control/obs-fit.js';
+import { initTools } from './control/tools.js';
 
 const $ = id => document.getElementById(id);
-const fold = v => String(v ?? '').normalize('NFKC').trim().replace(/\s+/g, ' ').toLowerCase();
 let state = S.emptyState();
 let site = null;     // サイトとの接続。つながるまで操作は出さない
 let songs = [];      // { title, artist, count, find }
@@ -25,7 +27,7 @@ let sayTimer = 0;
 function say(text) {
   $('message').textContent = $('settings-message').textContent = text;
   clearTimeout(sayTimer);
-  sayTimer = setTimeout(() => { $('message').textContent = ''; }, 4000);
+  sayTimer = setTimeout(() => { $('message').textContent = ''; $('settings-message').textContent = ''; }, 4000);
 }
 
 /** 押した操作はすぐ画面に出て、裏でサイトへ送られる */
@@ -33,20 +35,7 @@ const update = op => site.store.update(op);
 const set = patch => update(S.ops.set(patch));
 const removeSongs = ids => { undo.keep(state, ids); say(''); update(S.ops.remove(ids)); };
 
-function makeItem(song) {
-  const title = fold(song.title);
-  const artist = fold(song.artist);
-  // アーティスト名がない行は、同名の曲が1つだけのときに限ってDBの曲とみなす
-  const same = songs.filter(x => fold(x.title) === title && (!artist || fold(x.artist) === artist));
-  const known = same.length === 1 ? same[0] : null;
-  return {
-    id: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 9)}`,
-    title: song.title,
-    artist: song.artist || known?.artist || '',
-    count: known ? known.count : null,
-    at: null,
-  };
-}
+const makeItem = song => buildItem(song, songs);
 
 function button(text, label, onClick, className = 'tool') {
   const b = document.createElement('button');
@@ -94,6 +83,13 @@ function render() {
   if (!dragging) renderList();
 }
 
+function emptyRow() {
+  const empty = Object.assign(document.createElement('li'), { className: 'empty' });
+  empty.append('曲を探して追加してください。');
+  empty.append(button('まとめて追加・共有URLから読み込み', '', () => openSettings('songs'), 'empty-action'));
+  return empty;
+}
+
 function renderList() {
   const top = $('list').scrollTop;
   const at = S.currentIndex(state);
@@ -123,7 +119,7 @@ function renderList() {
     if (S.canBeNext(state, it.id)) li.append(button('次に歌う', `${it.title}を次に歌う`, () => { update(S.ops.soon(it.id)); say(`「${it.title}」を次に歌う曲にしました`); }, 'soon'));
     li.append(button('×', `${it.title}を削除`, () => removeSongs([it.id])));
     return li;
-  }) : [Object.assign(document.createElement('li'), { className: 'empty', textContent: '曲を探して追加してください' })]));
+  }) : [emptyRow()]));
   $('list').scrollTop = top;
   if (state.cur !== seenCur) showCurrent();
 }
@@ -166,10 +162,7 @@ function dragSong(e, li) {
 
 function search() {
   const raw = $('search').value.trim();
-  const q = fold(raw);
-  const hits = q ? songs.filter(s => s.find.includes(q))
-    .sort((a, b) => fold(b.title).startsWith(q) - fold(a.title).startsWith(q) || b.count - a.count)
-    .slice(0, 6) : [];
+  const hits = searchHits(songs, raw);
   const pick = song => () => {
     update(S.ops.add([makeItem(song)], Date.now()));
     $('search').value = '';
@@ -177,15 +170,14 @@ function search() {
     $('search').focus();
     say(S.isStarted(state) ? `「${song.title}」を次に歌う曲へ入れました` : `「${song.title}」を追加しました`);
   };
-  const inList = s => state.items.some(it => fold(it.title) === fold(s.title) && fold(it.artist) === fold(s.artist));
   const row = s => {
     const b = button(s.title, '', pick(s), '');
-    if (inList(s)) b.append(Object.assign(document.createElement('i'), { textContent: '✓ セトリにあります' }));
+    if (isInSetlist(state, s)) b.append(Object.assign(document.createElement('i'), { textContent: '✓ セトリにあります' }));
     return withSmall(b, `${s.artist || 'アーティスト未登録'}・${s.count}回`);
   };
   $('results').replaceChildren(
     ...hits.map(row),
-    ...(q ? [button(`「${raw}」をそのまま追加`, '', pick(S.parseImport(raw)[0] || { title: raw, artist: '' }), '')] : []),
+    ...(raw ? [button(`「${raw}」をそのまま追加`, '', pick(S.parseImport(raw)[0] || { title: raw, artist: '' }), '')] : []),
   );
 }
 
@@ -219,11 +211,11 @@ const fileOf = id => id.replace(':', '-');
 const useDesign = design => set({ design, color: '', alpha: null });
 $('look-reset').onclick = () => set({ color: '', alpha: null });
 
-const sizeOf = d => (d?.width ? `幅 ${d.width}・高さ ${d.height}` : '');
 function renderDesign() {
   const now = designs.find(d => d.id === state.design);
   if (now) $('setup-size').textContent = sizeOf(now);
-  $('designs').querySelectorAll('.design').forEach(b => {
+  $('pins').querySelector('[data-group]')?.setAttribute('aria-pressed', String($('pins').querySelector('[data-group]').dataset.group === kind));
+  document.querySelectorAll('#designs .design, #pins [data-id]').forEach(b => {
     b.classList.toggle('in-use', b.dataset.id === state.design);
     b.setAttribute('aria-pressed', String(b.dataset.id === picked));
   });
@@ -241,6 +233,10 @@ function renderDesign() {
 /* ---- 設定 ----
  * 色や表示は、変えるとすぐ配信にも出る。デザインだけは、見本で確かめてから「このデザインにする」で替える */
 const ALL = 'すべて';
+const FAV = '★ お気に入り';
+const favorites = createFavorites();
+/** 一番上にいつも出しておくもの。design は押すと見本に出し、group は押すとその分類を開く */
+const PINS = [{ group: '月と星の枠', thumb: 'night-arch' }, { design: 'night-bookmark' }, { design: 'night-garland' }, { design: 'constellation' }, { design: 'station' }];
 const shapeOf = d => (d.width / d.height > 1.6 ? '横長' : d.width / d.height < .95 ? '縦長' : '四角');
 let tab = 'design';
 let picked = '';
@@ -257,23 +253,72 @@ function chips(node, names, now, choose) {
   }));
 }
 
+function renderStars() {
+  $('designs').querySelectorAll('.star').forEach(b => {
+    const on = favorites.has(b.dataset.star);
+    b.textContent = on ? '★' : '☆';
+    b.setAttribute('aria-pressed', String(on));
+    b.setAttribute('aria-label', `${designs.find(d => d.id === b.dataset.star)?.name}をお気に入りにする`);
+  });
+}
+function toggleFavorite(d) {
+  try {
+    say(favorites.toggle(d.id) ? `「${d.name}」をお気に入りに入れました` : `「${d.name}」をお気に入りから外しました`);
+  } catch (_) { say('お気に入りを保存できませんでした。ブラウザの設定で保存が止められているかもしれません'); }
+  showFavorites();
+}
+/** お気に入りを見ている時は並べ直し、ほかの時は☆だけ変える */
+function showFavorites() {
+  const top = $('designs').scrollTop;
+  if (kind !== FAV) { renderStars(); return; }
+  renderDesigns();
+  $('designs').scrollTop = top;
+}
+addEventListener('storage', e => { if (e.key === favorites.key) showFavorites(); });   // 別のタブで変えた時
+
+function renderPins() {
+  $('pins').replaceChildren(...PINS.flatMap(pin => {
+    const d = base.find(x => x.id === pin.design);
+    if (pin.design ? !d : !base.some(x => x.group === pin.group)) return [];   // なくなったデザインは出さない
+    const b = button('', '', () => {
+      if (d) { preview(d.id); $('designs').querySelector(`[data-id="${d.id}"]`)?.scrollIntoView({ block: 'center' }); return; }
+      kind = pin.group;
+      shape = ALL;
+      renderDesigns();
+      $('designs').scrollTop = 0;
+    }, 'pin');
+    if (d) { b.dataset.id = d.id; b.ondblclick = () => $('use').click(); } else b.dataset.group = pin.group;
+    const text = document.createElement('span');
+    text.append(d?.name || pin.group);
+    if (!d) text.append(Object.assign(document.createElement('small'), { textContent: `${base.filter(x => x.group === pin.group).length}種` }));
+    b.append(Object.assign(new Image(), { src: `view/thumbs/${d?.id || pin.thumb}.webp`, alt: '' }), text);
+    return [b];
+  }));
+}
+
 function renderDesigns() {
   shownPacks = JSON.stringify(state.packs);
   designs = [...state.packs.map(p => ({ ...p, group: '取り込んだもの' })), ...base];
-  const kinds = [ALL, ...new Set(designs.map(d => d.group))];
+  const kinds = [ALL, FAV, ...new Set(designs.map(d => d.group))];
   if (!kinds.includes(kind)) kind = ALL;
+  if (!$('pins').childElementCount) renderPins();
   chips($('kinds'), kinds, kind, v => { kind = v; });
   chips($('shapes'), [ALL, '縦長', '四角', '横長'], shape, v => { shape = v; });
-  const list = designs.filter(d => (kind === ALL || d.group === kind) && (shape === ALL || shapeOf(d) === shape));
+  const list = designs.filter(d => (kind === ALL || (kind === FAV ? favorites.has(d.id) : d.group === kind)) && (shape === ALL || shapeOf(d) === shape));
   $('designs').replaceChildren(...(list.length ? list.map(d => {
-    const b = button('', '', () => preview(d.id), `design${shapeOf(d) === '横長' ? ' is-wide' : ''}`);
+    const b = button('', '', () => preview(d.id), 'design');
     b.dataset.id = d.id;
     const pic = Object.assign(document.createElement('span'), { className: 'pic' });
     if (!d.id.startsWith('my:')) pic.append(Object.assign(new Image(), { src: `view/thumbs/${d.id}.webp`, alt: '', loading: 'lazy', onerror() { this.remove(); } }));
     b.append(pic, d.name);
     b.ondblclick = () => $('use').click();
-    return b;
-  }) : [Object.assign(document.createElement('p'), { textContent: '当てはまるデザインがありません' })]));
+    const star = button('', '', () => toggleFavorite(d), 'star');
+    star.dataset.star = d.id;
+    const cell = Object.assign(document.createElement('div'), { className: `cell${shapeOf(d) === '横長' ? ' is-wide' : ''}` });
+    cell.append(b, star);
+    return cell;
+  }) : [Object.assign(document.createElement('p'), { textContent: kind === FAV && !designs.some(d => favorites.has(d.id)) ? 'まだお気に入りがありません。デザインの右上の☆を押すと、ここに並びます' : '当てはまるデザインがありません' })]));
+  renderStars();
   renderDesign();
 }
 
@@ -338,43 +383,11 @@ $('use').onclick = () => {
   const d = designs.find(x => x.id === picked);
   if (!d || d.id === state.design) return;
   useDesign(d.id);
-  if (Size.saved()) fitObs(d, `「${d.name}」にしました。`);
+  if (obsFit.saved()) obsFit.fitObs(d, `「${d.name}」にしました。`);
   else say(`「${d.name}」にしました。OBSの大きさも ${sizeOf(d)} にしてください`);
 };
 /* ---- OBSの大きさを合わせる ---- */
-const renderObs = () => { $('obs-login').hidden = !!Size.saved(); $('obs-on').hidden = !Size.saved(); };
-async function fitObs(d, head = '', login = Size.saved()) {
-  const tell = text => { say(text); $('obs-status').textContent = text; };
-  tell(`${head}OBSの大きさを合わせています…`);
-  try {
-    const found = await Size.fitSource(login, site.viewUrl, d);
-    tell(head + (found ? `OBSの大きさも合わせました（${sizeOf(d)}）` : 'OBSにセトリのソースが見つかりません。上の手順でURLを貼ってください'));
-    return true;
-  } catch (err) {
-    tell(`${head}${err.message}。大きさは ${sizeOf(d)} です`);
-    return false;
-  }
-}
-const nowDesign = () => designs.find(d => d.id === state.design) || designs[0];
-async function connectObs(password) {
-  if (!await fitObs(nowDesign(), '', { port: Number($('obs-port').value) || 4455, password })) return;
-  Size.save({ port: Number($('obs-port').value) || 4455, password });
-  $('obs-password').value = '';
-  renderObs();
-}
-// OBSの「コピー」で写したパスワードを、そのまま受け取ってつなぐ
-$('obs-paste').onclick = async () => {
-  const text = await navigator.clipboard?.readText().catch(() => null);
-  const password = Size.asPassword(text || '');
-  if (password) { connectObs(password); return; }
-  $('obs-status').textContent = text == null ? '下の欄にパスワードを貼り付けてください（Ctrl+V）' : 'パスワードがコピーされていないようです。手順2の「コピー」を押してから、もう一度押してください';
-  if (text == null) { $('obs-by-hand').open = true; $('obs-password').focus(); }
-};
-$('obs-password').onpaste = () => setTimeout(() => connectObs($('obs-password').value.trim()));
-$('obs-login').onsubmit = e => { e.preventDefault(); connectObs($('obs-password').value.trim()); };
-$('obs-fit').onclick = () => fitObs(nowDesign());
-$('obs-off').onclick = () => { Size.save(null); $('obs-status').textContent = ''; renderObs(); };
-renderObs();
+const obsFit = initObsFit({ $, getState: () => state, getDesigns: () => designs, getSite: () => site, say, sizeOf });
 
 $('pick-remove').onclick = async () => {
   const id = picked;
@@ -383,84 +396,85 @@ $('pick-remove').onclick = async () => {
   preview(state.design);
 };
 
-$('pack').onchange = async e => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  try {
-    if (file.size > 8e6) throw new Error('ファイルが大きすぎます（8MBまで）');
-    const html = await file.text();
-    const { name, width, height } = parsePack(html);
-    // 中身から id を作る。直したファイルは別の id になるので、同じ名前の古い方と入れ替える
-    const hash = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(html)));
-    const id = `my:${[...hash].slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('')}`;
-    const old = state.packs.filter(p => p.name === name && p.id !== id);
-    say('取り込んでいます…');
-    await site.saveFile(fileOf(id), html);
-    await set({ packs: [...state.packs.filter(p => p.name !== name), { id, name, width, height }], design: id, color: '', alpha: null });
-    old.forEach(p => site.removeFile(fileOf(p.id)));
-    preview(id);
-    say(`「${name}」を取り込みました`);
-  } catch (err) { say(`取り込めませんでした：${err.message}`); }
-};
-$('image').onchange = async e => {
-  const file = e.target.files[0];
-  e.target.value = '';
-  if (!file) return;
-  try {
-    // 大きな写真のままだと表示が重くなるので、必要な大きさに縮めて保存する
-    const src = await createImageBitmap(file);
-    const scale = Math.min(1, 960 / Math.max(src.width, src.height));
-    const canvas = new OffscreenCanvas(Math.max(1, Math.round(src.width * scale)), Math.max(1, Math.round(src.height * scale)));
-    canvas.getContext('2d').drawImage(src, 0, 0, canvas.width, canvas.height);
-    const blob = await canvas.convertToBlob({ type: 'image/webp', quality: .85 });
-    const text = await new Promise((ok, ng) => { const rd = new FileReader(); rd.onload = () => ok(rd.result); rd.onerror = ng; rd.readAsDataURL(blob); });
-    say('画像を送っています…');
-    const imageId = Date.now(), old = state.imageId;
-    await site.saveFile(`image-${imageId}`, text);
-    await set({ imageId });
-    if (old) site.removeFile(`image-${old}`);
-    say('画像を入れました');
-  } catch (_) { say('この画像は使えませんでした'); }
-};
-$('image-clear').onclick = async () => { const old = state.imageId; await set({ imageId: 0 }); site.removeFile(`image-${old}`); };
+initFiles({ $, getState: () => state, getSite: () => site, set, say, preview, fileOf });
+
 $('alpha').oninput = e => { $('alpha-out').textContent = `${e.target.value}%`; sendPreview({ alpha: Number(e.target.value) }); };   // 動かしている間は見本だけに出す
 $('alpha').onchange = e => set({ alpha: Number(e.target.value) });
 $('format').onclick = e => { const b = e.target.closest('button'); if (b) set({ format: b.dataset.format }); };
 $('template').onchange = e => set({ template: e.target.value.trim() || S.emptyState().template });
 options.forEach(o => { o.onchange = () => set({ [o.dataset.opt]: o.checked }); });
-$('import').onclick = () => {
-  const list = S.parseImport($('import-text').value);
-  if (!list.length) { say('読み込める曲がありませんでした'); return; }
-  update(S.ops.add(list.map(makeItem), Date.now()));
-  $('import-text').value = '';
-  say(`${list.length}曲を追加しました`);
+initTools({ $, getState: () => state, getSite: () => site, update, say, makeItem });
+
+// キーボード操作（入力中と設定を開いている時は効かせない）
+const isTyping = (el) => /^(INPUT|TEXTAREA|SELECT)$/.test(el?.tagName || '') || el?.isContentEditable;
+document.addEventListener('keydown', e => {
+  if ($('settings').open || !$('login').hidden || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === '/' && !isTyping(document.activeElement)) {
+    e.preventDefault();
+    $('search').focus();
+    return;
+  }
+  if (isTyping(document.activeElement)) return;
+  if (e.key === 'ArrowRight') {
+    if (!$('next').disabled) { e.preventDefault(); $('next').click(); }
+  } else if (e.key === 'ArrowLeft') {
+    if (!$('back').disabled) { e.preventDefault(); $('back').click(); }
+  } else if (e.key === 'z' || e.key === 'Z') {
+    if (!$('undo').hidden) { e.preventDefault(); $('undo').click(); }
+  }
+});
+
+$('rotate-key').onclick = async () => {
+  if (!site) return;
+  if (!confirm('OBSに貼るURLを新しくします。古いURLは使えなくなります。OBSのブラウザソースに新しいURLを貼り直してください。よろしいですか？')) return;
+  try {
+    const url = await site.rotateKey();
+    $('view-url').value = url;
+    say('OBSに貼るURLを新しくしました。OBSに貼り直してください');
+  } catch (err) {
+    say(`URLを新しくできませんでした：${err.message}`);
+  }
 };
-async function copyFrom(field) {
-  field.select();
-  const ok = await navigator.clipboard?.writeText(field.value).then(() => true, () => false) || document.execCommand('copy');
-  say(ok ? 'コピーしました' : 'コピーできませんでした。選択された文字をCtrl+Cでコピーしてください');
-  return ok;
-}
-$('copy-url').onclick = () => copyFrom($('view-url'));
-$('copy').onclick = async () => {
-  $('log').value = S.formatLog(state, state.stamp ? site.info.started : null);
-  $('log').hidden = false;   // 見えていない欄からはコピーできない
-  $('log').hidden = await copyFrom($('log'));
-};
+
 /* ---- サイトとの接続 ---- */
-function showInfo({ trouble, seen }) {
+function showInfo({ trouble, seen, expired }) {
+  if (site) {
+    if (expired && $('login').hidden) { $('settings').close(); $('login-status').textContent = ''; }
+    $('login').hidden = !expired;
+    $('panel').hidden = expired;
+    $('view-url').value = site.viewUrl;      // 別の画面で作り直された時も、新しいURLを見せる
+  }
   $('trouble').textContent = trouble;
   $('trouble').hidden = !trouble;
   $('seen').textContent = seen ? 'OBSとつながっています' : 'OBSではまだ開かれていません';
   $('seen').classList.toggle('is-on', seen);
+  const chip = $('obs-state');
+  if (chip) {
+    chip.textContent = expired ? 'ログイン切れ' : trouble ? '再接続中…' : seen ? 'OBS表示中' : 'OBS未接続';
+    chip.classList.toggle('is-on', !trouble && seen);
+    chip.classList.toggle('is-warn', !!trouble);
+    chip.title = trouble || (seen ? 'OBSのブラウザソースに表示されています' : 'OBSのブラウザソースはまだ開かれていません');
+  }
 }
 
-async function start(token) {
+const LOGIN_TROUBLE = {
+  401: '合言葉が違うか、ログインが切れました。もう一度入れてください',
+  429: '間違いが続いたため、受け付けを止めています。しばらく待ってから入れてください',
+  503: 'サイト側の準備がまだ整っていません。用意した人に伝えてください',
+};
+const LEGACY_TOKEN_KEY = 'izu-streamer-token';
+const LEGACY_LOGIN_KEY = 'izu-streamer-login';
+function loginFailed(err) {
+  if (err.status === 401) localStorage.removeItem(LOGIN_KEY);
+  $('login').hidden = false;
+  $('panel').hidden = true;
+  $('login-status').textContent = LOGIN_TROUBLE[err.status] || 'サイトにつながりませんでした。もう一度押してください';
+}
+
+async function start() {
   $('login-status').textContent = 'つないでいます…';
   try {
     site = await connect({
-      token,
       onChange(s) {
         state = s;
         render();
@@ -469,13 +483,9 @@ async function start(token) {
       onInfo: showInfo,
     });
   } catch (err) {
-    if (err.status === 401) localStorage.removeItem(TOKEN_KEY);
-    $('login').hidden = false;
-    $('login-status').textContent = err.status === 401 ? '合言葉が違います' : 'サイトにつながりませんでした。もう一度押してください';
-    if (err.status !== 401) $('token').value = token;
+    loginFailed(err);
     return;
   }
-  localStorage.setItem(TOKEN_KEY, token);
   $('login').hidden = true;
   $('panel').hidden = false;
   $('view-url').value = site.viewUrl;
@@ -484,7 +494,40 @@ async function start(token) {
   if (!site.info.seen && !state.items.length) openSettings('obs');
 }
 
-$('login').onsubmit = e => { e.preventDefault(); const token = $('token').value.trim(); if (token) start(token); };
+$('login').onsubmit = async e => {
+  e.preventDefault();
+  const passphrase = $('token').value.trim();
+  if (!passphrase) return;
+  $('login-status').textContent = 'つないでいます…';
+  let data;
+  try { data = await login(passphrase); } catch (err) { loginFailed(err); return; }
+  $('token').value = '';
+  localStorage.setItem(LOGIN_KEY, data.role || 'obs');
+  if (site) await site.relogin(); else await start();   // 途中で切れた時は、画面をそのまま続ける
+};
+
+$('logout-others-rotate').onclick = async () => {
+  if (!site || !confirm('ほかの端末のログインをすべて切り、OBSに貼るURLも新しくします。OBSのブラウザソースには新しいURLを貼り直してください。よろしいですか？')) return;
+  try {
+    await site.logoutOthers();
+    const url = await site.rotateKey();
+    $('view-url').value = url;
+    say('ほかの端末をログアウトし、OBSに貼るURLも新しくしました。OBSに貼り直してください');
+  } catch (err) {
+    say(`まとめて変更できませんでした：${err.message}`);
+  }
+};
+$('logout-others').onclick = async () => {
+  if (!site || !confirm('この端末のほかは、すべてログアウトします。ほかの端末で続けて使うには、合言葉の入れ直しが必要です。よろしいですか？')) return;
+  try { await site.logoutOthers(); say('ほかの端末をすべてログアウトしました'); } catch (err) { say(`ログアウトできませんでした：${err.message}`); }
+};
+$('logout').onclick = async () => {
+  if (!site || !confirm('この端末をログアウトします。次に使う時は、合言葉が必要です。よろしいですか？')) return;
+  try { await site.logout(); } catch (err) { if (err.status !== 401) { say(`ログアウトできませんでした：${err.message}`); return; } }
+  localStorage.removeItem(LOGIN_KEY);
+  localStorage.removeItem(LEGACY_TOKEN_KEY);
+  location.reload();
+};
 
 fetch('/data/songs.json').then(r => { if (!r.ok) throw new Error(r.status); return r.json(); }).then(data => {
   songs = Object.values(data.channels || {}).flat().map(s => ({
@@ -494,5 +537,14 @@ fetch('/data/songs.json').then(r => { if (!r.ok) throw new Error(r.status); retu
 }).catch(() => say('曲リストを読み込めませんでした。手入力での追加はできます'));
 
 base = await fetch('view/designs/list.json').then(r => r.json()).catch(() => []);
-const saved = localStorage.getItem(TOKEN_KEY);
-if (saved) start(saved); else $('login').hidden = false;
+const legacy = localStorage.getItem(LEGACY_TOKEN_KEY);
+if (legacy) localStorage.removeItem(LEGACY_TOKEN_KEY);
+if (localStorage.getItem(LEGACY_LOGIN_KEY) && !localStorage.getItem(LOGIN_KEY)) localStorage.removeItem(LEGACY_LOGIN_KEY);
+if (localStorage.getItem(LOGIN_KEY)) {
+  start();
+} else if (legacy && !legacy.startsWith('v2.')) {
+  // 昔の保存データ（合言葉そのもの）を、Cookie のログインに移し替える
+  login(legacy).then((data) => { localStorage.setItem(LOGIN_KEY, data.role || 'obs'); return start(); }).catch(() => { $('login').hidden = false; });
+} else {
+  $('login').hidden = false;
+}

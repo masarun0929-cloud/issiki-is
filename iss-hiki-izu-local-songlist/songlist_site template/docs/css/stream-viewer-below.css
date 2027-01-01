@@ -1,0 +1,419 @@
+/* ============================================================
+   Stream Viewer — Below Player (sv-bp-*)
+   プレイヤー下の前後ナビ / 連続再生 / 統計 / 関連 / プレイリスト追加
+   ============================================================ */
+
+.sv-bp-wrap {
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  border-top: 1px solid var(--border-soft);
+}
+
+/* ─── セクション共通 ── */
+.sv-bp-section {
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.sv-bp-section:last-child {
+  border-bottom: none;
+}
+
+/* セクション見出し */
+.sv-bp-sh {
+  font-size: 10.5px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--ink-mute);
+  margin-bottom: 10px;
+}
+.sv-bp-sh-sub {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 10px;
+}
+
+/* ─── 連続再生 + ナビ ── */
+.sv-bp-section--nav {
+  background: var(--surface-2);
+}
+
+.sv-bp-control-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.sv-bp-control-btn {
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary-strong);
+  font-size: 14px;
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+  transition: background 0.14s, border-color 0.14s, color 0.14s, transform 0.14s;
+}
+
+.sv-bp-control-btn:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.sv-bp-control-btn:disabled {
+  opacity: 0.38;
+  cursor: default;
+}
+
+.sv-bp-control-btn--play {
+  width: 40px;
+  height: 40px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+  color: #fff;
+  border-color: var(--primary-strong);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+
+.sv-bp-bookmark-btn svg {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.sv-bp-bookmark-btn.is-saved {
+  background: var(--primary-soft);
+  color: var(--primary-strong);
+  border-color: var(--primary);
+}
+
+.sv-bp-bookmark-btn.is-saved svg {
+  fill: currentColor;
+}
+
+.sv-bp-next-hint {
+  margin-bottom: 8px;
+  color: var(--ink-mute);
+  font-size: 11px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sv-bp-ap-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ink-soft);
+  user-select: none;
+  flex-shrink: 0;
+}
+
+/* トグルスイッチ */
+.sv-bp-ap-switch {
+  position: relative;
+  display: inline-block;
+  width: 34px;
+  height: 19px;
+  background: var(--border);
+  border-radius: 10px;
+  transition: background 0.18s;
+  flex-shrink: 0;
+}
+.sv-bp-ap-switch--on {
+  background: var(--primary);
+}
+.sv-bp-ap-check {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+.sv-bp-ap-knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.18s;
+  pointer-events: none;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+.sv-bp-ap-switch--on .sv-bp-ap-knob {
+  transform: translateX(15px);
+}
+
+.sv-bp-ap-hint {
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+  min-width: 0;
+}
+.sv-bp-ap-hint--end {
+  opacity: 0.5;
+  font-style: italic;
+}
+
+/* 前後ナビカード */
+.sv-bp-nav-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.sv-bp-nav-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  text-align: left;
+  padding: 0;
+  position: relative;
+  transition: border-color 0.14s, transform 0.14s;
+}
+.sv-bp-nav-card:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+}
+
+.sv-bp-nav-card--landscape {
+  flex-direction: column;
+  min-height: 0;
+}
+
+.sv-bp-nav-empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 206px;
+  padding: 14px;
+  font-size: 11px;
+  color: var(--ink-mute);
+  opacity: 0.45;
+  cursor: default;
+  transform: none !important;
+  border-color: var(--border-soft) !important;
+}
+
+.sv-bp-nav-dir {
+  font-size: 10px;
+  font-weight: 700;
+  color: var(--primary-strong);
+  position: absolute;
+  z-index: 1;
+  top: 8px;
+  left: 8px;
+  width: auto;
+  max-width: calc(100% - 16px);
+  padding: 4px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  border-radius: 999px;
+  letter-spacing: 0.02em;
+  background: color-mix(in srgb, var(--surface) 86%, var(--primary-soft));
+  border: 1px solid var(--border-soft);
+  box-shadow: 0 2px 8px rgba(56, 126, 156, 0.10);
+  flex-shrink: 0;
+}
+
+.sv-bp-nav-card--landscape .sv-bp-nav-dir {
+  top: 8px;
+  left: 8px;
+}
+
+.sv-bp-nav-thumb {
+  width: 100%;
+  height: 206px;
+  object-fit: cover;
+  display: block;
+  background: var(--surface-3);
+  flex-shrink: 0;
+}
+.sv-bp-nav-thumb--empty {
+  width: 100%;
+  height: 206px;
+  background: var(--surface-3);
+  display: block;
+}
+
+.sv-bp-nav-card--landscape .sv-bp-nav-thumb,
+.sv-bp-nav-card--landscape .sv-bp-nav-thumb--empty {
+  width: 100%;
+  height: 206px;
+  align-self: auto;
+}
+
+.sv-bp-nav-info {
+  padding: 9px 11px 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.sv-bp-nav-card--landscape .sv-bp-nav-info {
+  display: block;
+}
+.sv-bp-nav-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+  margin-bottom: 3px;
+}
+.sv-bp-nav-meta {
+  font-size: 11px;
+  color: var(--ink-mute);
+}
+
+.sv-bp-info-compact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 8px;
+  color: var(--ink-mute);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.sv-bp-info-compact span {
+  padding: 3px 8px;
+  border: 1px solid var(--border-soft);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+/* ─── 関連配信 ── */
+.sv-bp-related-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.sv-bp-rel-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: border-color 0.14s, background 0.14s;
+}
+.sv-bp-rel-card:hover {
+  border-color: var(--primary);
+  background: var(--surface-2);
+}
+.sv-bp-rel-thumb {
+  width: 72px;
+  height: 40px;
+  object-fit: cover;
+  border-radius: 5px;
+  flex-shrink: 0;
+  background: var(--surface-3);
+  display: block;
+}
+.sv-bp-rel-thumb--empty {
+  width: 72px;
+  height: 40px;
+  background: var(--surface-3);
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+.sv-bp-rel-info {
+  flex: 1;
+  min-width: 0;
+}
+.sv-bp-rel-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.sv-bp-rel-meta {
+  font-size: 10.5px;
+  color: var(--ink-mute);
+  margin-top: 1px;
+}
+.sv-bp-rel-songs {
+  font-size: 10.5px;
+  color: var(--primary-strong);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 2px;
+}
+
+/* ─── モバイル ── */
+@media (max-width: 767px) {
+  .sv-bp-nav-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .sv-bp-nav-card {
+    flex-direction: row;
+  }
+  .sv-bp-nav-empty {
+    min-height: 76px;
+  }
+  .sv-bp-nav-dir {
+    position: static;
+    width: 60px;
+    max-width: none;
+    padding: 6px 0;
+    border-radius: 0;
+    border: 0;
+    box-shadow: none;
+    background: var(--primary-soft);
+  }
+  .sv-bp-nav-thumb,
+  .sv-bp-nav-thumb--empty {
+    width: 132px;
+    height: 74px;
+  }
+}
+
+@media (max-width: 479px) {
+  .sv-bp-section { padding: 12px 14px; }
+  .sv-bp-nav-cards { grid-template-columns: 1fr; }
+  .sv-bp-nav-dir { padding: 6px 8px 2px; }
+  .sv-bp-nav-info { padding: 6px 8px 8px; }
+  .sv-bp-nav-thumb,
+  .sv-bp-nav-thumb--empty {
+    width: 148px;
+    height: 83px;
+  }
+}

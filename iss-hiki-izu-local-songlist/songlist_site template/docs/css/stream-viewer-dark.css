@@ -1,0 +1,55 @@
+/* ============================================================
+   Stream Viewer — 全画面モード ダークテーマ上書き
+   .sv-fullscreen が付いた時のみ暗い配色に切り替える
+   ============================================================ */
+
+#stream-viewer.sv-fullscreen { background: #07131f; }
+
+#stream-viewer.sv-fullscreen .sv-header {
+  background: #0d1e2e;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border-bottom-color: rgba(74, 178, 220, 0.18);
+}
+
+#stream-viewer.sv-fullscreen .sv-close-btn {
+  background: rgba(255,255,255,0.08);
+  border-color: rgba(255,255,255,0.18);
+  color: rgba(255,255,255,0.85);
+}
+#stream-viewer.sv-fullscreen .sv-close-btn:hover {
+  background: rgba(74, 178, 220, 0.2);
+  border-color: rgba(74, 178, 220, 0.55);
+  color: #fff;
+}
+
+#stream-viewer.sv-fullscreen .sv-esc-hint {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.45);
+}
+
+#stream-viewer.sv-fullscreen .sv-bc-btn { color: rgba(255,255,255,0.4); }
+#stream-viewer.sv-fullscreen .sv-bc-btn:hover { color: rgba(255,255,255,0.82); }
+#stream-viewer.sv-fullscreen .sv-bc-sep { color: rgba(255,255,255,0.2); }
+#stream-viewer.sv-fullscreen .sv-bc-current { color: rgba(255,255,255,0.92); }
+#stream-viewer.sv-fullscreen .sv-stream-meta { color: rgba(255,255,255,0.42); }
+
+#stream-viewer.sv-fullscreen .sv-yt-link,
+#stream-viewer.sv-fullscreen .sv-music-btn {
+  background: rgba(74, 178, 220, 0.14);
+  border-color: rgba(74, 178, 220, 0.4);
+  color: #7ecfee;
+}
+#stream-viewer.sv-fullscreen .sv-yt-link:hover,
+#stream-viewer.sv-fullscreen .sv-music-btn:hover {
+  background: rgba(74, 178, 220, 0.28);
+  border-color: rgba(74, 178, 220, 0.7);
+  color: #b4e6f7;
+}
+
+#stream-viewer.sv-fullscreen .sv-share-btn {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.72);
+}

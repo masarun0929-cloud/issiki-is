@@ -2,23 +2,29 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { onRequest } from '../functions/api/admin/[[path]].js';
 import { onRequestGet } from '../functions/api/obs-state.js';
+import { createD1 } from './helpers/d1.mjs';
 import { Room } from '../obs-relay/room.js';
 import { createStore } from '../docs/obs/store.js';
 import * as S from '../docs/obs/setlist.js';
 
 /** 中継役の代わり。sent は、つながっている画面に届いた知らせ */
 function makeEnv() {
-  const data = new Map(), sent = [], here = { views: 0 };
+  const data = new Map(), sent = [], here = { views: 0, kicked: 0 };
   const storage = {
     get: async (k) => structuredClone(data.get(k)),
     put: async (k, v) => { data.set(k, structuredClone(v)); },
     delete: async (ks) => { for (const k of ks) data.delete(k); },
     list: async ({ prefix }) => new Map([...data].filter(([k]) => k.startsWith(prefix)).sort(([a], [b]) => (a < b ? -1 : 1))),
   };
-  const room = new Room({ storage, send: (t) => sent.push(JSON.parse(t)), views: () => here.views });
-  return { room, sent, here, DB: {}, OBS_ROOM: { idFromName: (n) => n, get: () => ({ fetch: (r) => room.handle(r) }) }, ADMIN_TOKEN: 'a', STREAMER_TOKEN: 's' };
+  const room = new Room({ storage, send: (t) => sent.push(JSON.parse(t)), views: () => here.views, kick: () => { here.kicked += 1; } });
+  return { room, sent, here, DB: createD1(), OBS_ROOM: { idFromName: (n) => n, get: () => ({ fetch: (r) => room.handle(r) }) }, ADMIN_TOKEN: 'a', STREAMER_TOKEN: 's' };
 }
+const logins = new WeakMap();
 async function admin(env, path, body, token = 's') {
+  if (token === 's' && path !== 'session') {
+    if (!logins.has(env.DB)) logins.set(env.DB, (await admin(env, 'session', {})).token);
+    token = logins.get(env.DB);
+  }
   const res = await onRequest({ env, params: { path: path.split('/') }, request: new Request('http://x/', { method: body ? 'POST' : 'GET', headers: { 'x-admin-token': token }, body: body && JSON.stringify(body) }) });
   return { status: res.status, ...(await res.json()) };
 }
@@ -128,4 +134,52 @@ test('セトリ制作の一覧の変化を、足す・消す・並べ替えに�
   const live = S.next(make('a', 'b', 'c'), 10);
   assert.equal(ids(apply(live, 'abc', 'abcd', ['d'])), 'adbc');           // 配信中の追加は次の曲へ
   assert.equal(ids(apply(make('a', 'x', 'b'), 'ab', 'ba')), 'bxa');       // 他の画面が足した x は動かさない
+});
+
+test('画像のパーツはstorageの返却順に頼らず、キー順に結合する', async () => {
+  const map = new Map([['file/image-1/01', 'い'], ['file/image-1/00', 'あ']]);
+  const storage = { list: async ({ prefix }) => new Map([...map].filter(([k]) => k.startsWith(prefix))) };
+  const room = new Room({ storage, send() {}, views: () => 0 });
+  assert.equal(await room.readFile('image-1'), 'あい');
+  assert.equal(await room.readFile('../x'), '');
+});
+
+test('OBS閲覧キーを再発行すると古いURLはすぐ使えなくなる', async () => {
+  const env = makeEnv();
+  const first = await admin(env, 'obs-state');
+  assert.equal((await view(env, { key: first.key })).status, 200);
+  const rotated = await admin(env, 'obs-key', {});
+  assert.equal(rotated.status, 200);
+  assert.notEqual(rotated.key, first.key);
+  assert.equal((await view(env, { key: first.key })).status, 401);
+  assert.equal(env.here.kicked, 1);     // つながったままの画面も切る
+  assert.equal((await view(env, { key: rotated.key })).status, 200);
+  assert.equal((await admin(env, 'obs-state')).key, rotated.key);
+  // 権限のないトークンでは再発行できない
+  assert.equal((await admin(env, 'obs-key', {}, 'ng')).status, 401);
+});
+
+test('中継役に届かない時は、正しいURLを「古い」と断らない', async () => {
+  const env = makeEnv();
+  const { key } = await admin(env, 'obs-state');
+  env.OBS_ROOM.get = () => ({ fetch: async () => new Response('', { status: 503 }) });
+  assert.equal((await view(env, { key })).status, 500);
+});
+
+test('OBS_TOKEN: 操作パネル用の合言葉を分け、OBS閲覧URLもOBS_TOKENに紐づく', async () => {
+  const env = { ...makeEnv(), OBS_TOKEN: 'o' };
+  const loginRaw = async (pass) => {
+    const res = await onRequest({ env, params: { path: ['session'] }, request: new Request('http://x/', { method: 'POST', headers: { 'x-admin-token': pass, 'content-type': 'application/json' }, body: '{}' }) });
+    return (await res.json()).token;
+  };
+  const streamer = await loginRaw('s');
+  const obs = await loginRaw('o');
+  assert.equal((await admin(env, 'obs-state', undefined, streamer)).status, 401); // 配信者メニューの合言葉では操作パネル不可
+  const state = await admin(env, 'obs-state', undefined, obs);
+  assert.equal(state.status, 200);
+  assert.equal((await view(env, { key: state.key })).status, 200);
+  // STREAMER_TOKEN を変えても、OBS_TOKEN が別なら閲覧URLは無効にならない
+  assert.equal((await view({ ...env, STREAMER_TOKEN: 's2' }, { key: state.key })).status, 200);
+  // OBS_TOKEN を変えると閲覧URLは無効になる
+  assert.equal((await view({ ...env, OBS_TOKEN: 'o2' }, { key: state.key })).status, 401);
 });

@@ -1,0 +1,409 @@
+/* ─── Community Timestamps (sv-cts-*) ─────────────────────────────────────── */
+
+/* 曲の頭の時刻。行の先頭に出す主役のバッジ */
+.sv-cts-main {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary) 14%, var(--surface));
+  color: var(--primary-strong);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background 0.12s, border-color 0.12s;
+}
+.sv-cts-main:hover {
+  background: color-mix(in srgb, var(--primary) 26%, var(--surface));
+  border-color: var(--primary);
+}
+
+/* 時刻が未確定の曲。桁を揃えるためだけの控えめな表示 */
+.sv-cts-main.is-empty {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ink-mute);
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* 承認済みと併記されるときの自分のメモ */
+.sv-ts-badge.is-memo { opacity: 0.75; font-weight: 500; }
+
+/* セットリスト行内のコミュニティタイムスタンプエリア */
+.sv-cts-row {
+  grid-column: 2 / 5;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 3px 0 3px 34px; /* sv-song-num の幅に合わせてインデント */
+}
+
+/* 承認済みコミュニティタイムスタンプバッジ（ユーザーのものとは別色） */
+.sv-cts-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--primary-strong);
+  transition: background 0.12s, border-color 0.12s;
+}
+.sv-cts-badge::before {
+  content: '';
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  border: 2px solid currentColor;
+  box-shadow: -5px 3px 0 -3px currentColor, 5px 3px 0 -3px currentColor;
+}
+.sv-cts-badge:hover {
+  background: color-mix(in srgb, var(--primary) 22%, var(--surface));
+  border-color: var(--primary);
+}
+
+/* 全画面モードでもテーマに合わせた反転 */
+#stream-viewer.sv-fullscreen .sv-cts-badge {
+  background: rgba(96, 180, 220, 0.15);
+  color: #7dd3fc;
+  border-color: rgba(96, 180, 220, 0.3);
+}
+#stream-viewer.sv-fullscreen .sv-cts-badge:hover {
+  background: rgba(96, 180, 220, 0.25);
+  border-color: rgba(96, 180, 220, 0.6);
+}
+#stream-viewer.sv-fullscreen .sv-cts-main {
+  background: rgba(96, 180, 220, 0.15);
+  color: #7dd3fc;
+  border-color: rgba(96, 180, 220, 0.3);
+}
+#stream-viewer.sv-fullscreen .sv-cts-main:hover {
+  background: rgba(96, 180, 220, 0.25);
+  border-color: rgba(96, 180, 220, 0.6);
+}
+#stream-viewer.sv-fullscreen .sv-cts-main.is-empty {
+  background: transparent;
+  border-color: transparent;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* 提案ボタン */
+.sv-cts-propose {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px dashed var(--border);
+  background: transparent;
+  color: var(--ink-mute);
+  transition: border-color 0.12s, color 0.12s;
+}
+.sv-cts-propose:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+#stream-viewer.sv-fullscreen .sv-cts-propose {
+  border-color: rgba(255,255,255,0.2);
+  color: rgba(255,255,255,0.4);
+}
+#stream-viewer.sv-fullscreen .sv-cts-propose:hover {
+  border-color: rgba(96, 180, 220, 0.6);
+  color: #7dd3fc;
+}
+
+/* ─── Community Timestamp Propose Modal ────────────────────────────────────── */
+
+.sv-cts-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10000;
+  padding: 16px;
+}
+
+.sv-cts-modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 24px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.28);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.sv-cts-modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sv-cts-modal-title {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.sv-cts-modal-close {
+  background: none;
+  border: none;
+  cursor: pointer;
+  font-size: 16px;
+  color: var(--ink-mute);
+  padding: 4px 6px;
+  border-radius: 6px;
+  line-height: 1;
+}
+.sv-cts-modal-close:hover { color: var(--ink); background: var(--surface-2); }
+
+.sv-cts-modal-song {
+  font-size: 13px;
+  color: var(--ink-soft);
+  font-weight: 600;
+  margin: 0;
+  padding: 6px 10px;
+  background: var(--surface-2);
+  border-radius: 6px;
+}
+
+.sv-cts-modal-label {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--ink-mute);
+  font-weight: 500;
+}
+
+.sv-cts-modal-input {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px 10px;
+  font-size: 13px;
+  color: var(--ink);
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.12s;
+}
+.sv-cts-modal-input:focus { border-color: var(--primary); }
+
+.sv-cts-modal-hint {
+  font-size: 11px;
+  color: var(--ink-mute);
+  margin: 0;
+}
+
+.sv-cts-modal-btns {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+}
+
+.sv-cts-modal-submit {
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 8px 20px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: opacity 0.12s;
+}
+.sv-cts-modal-submit:hover:not(:disabled) { opacity: 0.85; }
+.sv-cts-modal-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.sv-cts-modal-cancel {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--ink-soft);
+  border-radius: 8px;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.12s;
+}
+.sv-cts-modal-cancel:hover { background: var(--surface-3); }
+
+.sv-cts-modal-status {
+  font-size: 12px;
+  padding: 7px 10px;
+  border-radius: 6px;
+  margin: 0;
+}
+.sv-cts-modal-status.success {
+  background: color-mix(in srgb, #22c55e 12%, var(--surface));
+  color: #16a34a;
+  border: 1px solid color-mix(in srgb, #22c55e 25%, transparent);
+}
+.sv-cts-modal-status.error {
+  background: color-mix(in srgb, #ef4444 10%, var(--surface));
+  color: #dc2626;
+  border: 1px solid color-mix(in srgb, #ef4444 25%, transparent);
+}
+
+/* セトリ登録ボタン（一括入力横） */
+.sv-cts-bulk-btn {
+  background: var(--primary-soft);
+  border: 1px solid var(--primary);
+  border-radius: 6px;
+  color: var(--primary-strong);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 10px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.12s;
+}
+.sv-cts-bulk-btn:hover { background: var(--primary); color: #fff; }
+
+/* 一括申請モーダル */
+.sv-bulk-modal-box { max-width: 540px; }
+
+.sv-bulk-hint {
+  font-size: 11.5px;
+  color: var(--ink-mute);
+  margin: 0;
+}
+
+.sv-bulk-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 6px;
+}
+
+.sv-bulk-row {
+  display: grid;
+  grid-template-columns: 22px 1fr 88px 28px;
+  align-items: center;
+  gap: 6px;
+}
+
+.sv-bulk-num {
+  font-size: 11px;
+  color: var(--ink-mute);
+  text-align: right;
+}
+
+.sv-bulk-title {
+  font-size: 12px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.sv-bulk-ts-input {
+  font-family: inherit;
+  font-size: 12px;
+  padding: 3px 7px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--ink);
+  width: 100%;
+}
+.sv-bulk-ts-input:focus { outline: none; border-color: var(--primary); }
+
+.sv-bulk-ts-now {
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 13px;
+  padding: 2px 4px;
+  color: var(--ink-mute);
+}
+.sv-bulk-ts-now:hover { background: var(--primary-soft); border-color: var(--primary); }
+
+/* コメント貼り付けエリア */
+.sv-paste-area {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 10px;
+  overflow: hidden;
+}
+.sv-paste-summary {
+  padding: 8px 12px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ink-mute);
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sv-paste-summary::before {
+  content: '';
+  width: 0;
+  height: 0;
+  border-top: 4px solid transparent;
+  border-bottom: 4px solid transparent;
+  border-left: 6px solid currentColor;
+  transition: transform .15s;
+}
+details[open] .sv-paste-summary::before { transform: rotate(90deg); }
+.sv-paste-summary::-webkit-details-marker { display: none; }
+.sv-paste-textarea {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  min-height: 88px;
+  padding: 8px 12px;
+  background: var(--surface-2);
+  border: none;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  font-family: monospace;
+  color: var(--ink);
+  resize: vertical;
+}
+.sv-paste-textarea:focus { outline: none; }
+.sv-paste-btns {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-top: 1px solid var(--border);
+  background: var(--surface);
+}
+.sv-paste-result {
+  font-size: 11.5px;
+  color: var(--primary);
+}
+
+@media (max-width: 600px) {
+  .sv-cts-modal-box { padding: 18px; }
+  .sv-cts-modal-btns { justify-content: stretch; }
+  .sv-cts-modal-submit,
+  .sv-cts-modal-cancel { flex: 1; text-align: center; }
+  .sv-bulk-row { grid-template-columns: 18px 1fr 78px 26px; }
+}

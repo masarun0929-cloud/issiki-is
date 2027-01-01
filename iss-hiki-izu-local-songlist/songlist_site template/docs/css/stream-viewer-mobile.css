@@ -1,0 +1,84 @@
+/* ── Mobile: stacked layout ── */
+@media (max-width: 767px) {
+  #stream-viewer {
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+
+  .sv-container {
+    height: auto;
+    min-height: 100%;
+    overflow: visible;
+  }
+
+  .sv-body {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    overflow: visible;
+  }
+
+  .sv-player-wrap {
+    position: relative;
+    height: 0;
+    padding-bottom: 56.25%; /* 16:9 */
+  }
+
+  .sv-panel {
+    border-left: none;
+    border-top: 1px solid var(--border-soft);
+    max-height: 50vh;
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 479px) {
+  .sv-header {
+    padding: 6px 10px;
+    height: auto;
+    min-height: 46px;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .sv-close-btn { padding: 5px 10px; font-size: 11px; }
+  .sv-yt-link,
+  .sv-music-btn { padding: 5px 10px; font-size: 11px; }
+  .sv-share-btn { padding: 5px 10px; font-size: 11px; }
+  .sv-bc-btn    { font-size: 10px; }
+  .sv-bc-current { font-size: 10.5px; }
+  .sv-stream-meta  { font-size: 10px; }
+
+  /* ヘッダー2段構成: タイトルエリアを全幅に */
+  .sv-title-area {
+    flex: 1 1 100%;
+    order: -1;
+  }
+
+  /* ボタン類を縮小して横並び維持 */
+  .sv-close-btn,
+  .sv-yt-link,
+  .sv-music-btn,
+  .sv-share-btn {
+    flex-shrink: 0;
+  }
+
+  /* ボタンラベルを非表示にしてアイコンのみに */
+  .sv-close-label,
+  .sv-music-label,
+  .sv-share-label,
+  .sv-yt-label { display: none; }
+  .sv-close-btn { padding: 6px 10px; }
+  .sv-yt-link,
+  .sv-music-btn,
+  .sv-share-btn { padding: 6px 10px; }
+
+  /* パンくずを省略 */
+  .sv-breadcrumb {
+    display: none;
+  }
+
+  .sv-bc-current {
+    font-size: 11px;
+    max-width: 100%;
+  }
+}

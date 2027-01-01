@@ -1,0 +1,14 @@
+/* === details の開閉矢印（SVGに統一） === */
+
+.timeline-chevron {
+  position: absolute;
+  right: 10px;
+  top: 10px;
+  display: inline-flex;
+  color: var(--ink-mute);
+  transition: transform 0.14s;
+}
+.timeline-chevron .ui-icon { width: 16px; height: 16px; }
+.timeline-item[open] .timeline-chevron {
+  transform: rotate(180deg);
+}

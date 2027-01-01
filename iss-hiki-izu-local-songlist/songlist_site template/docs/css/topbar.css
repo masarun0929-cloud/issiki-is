@@ -1,0 +1,109 @@
+/* ============================================================
+   Topbar Search Bar
+   ============================================================ */
+
+.topbar-search {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 140px;
+  max-width: 260px;
+  height: 36px;
+  padding: 0 12px 0 10px;
+  background: var(--surface-2);
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  color: var(--ink-mute);
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 12.5px;
+  transition: border-color 0.15s, background 0.15s;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.topbar-search:hover,
+.topbar-search:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--ink-soft);
+  outline: none;
+}
+
+.topbar-search-icon {
+  flex: 0 0 15px;
+}
+
+.topbar-search-text {
+  flex: 1 1 auto;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+.topbar-search-kbd {
+  flex: 0 0 auto;
+  font-size: 10px;
+  padding: 1px 5px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface-3);
+  /* ink-mute + opacity .75 ではコントラスト比が 3.01 しかなかった */
+  color: var(--ink-soft);
+  font-family: inherit;
+}
+
+/* モバイル: ブランド行の検索バーは非表示 → メニュー内で表示 */
+@media (max-width: 700px) {
+  .topbar-search {
+    display: none;
+  }
+}
+
+/* メニュー内検索ボタン（モバイルのみ） */
+.topbar-search-in-menu {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .topbar-search-in-menu {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    grid-column: 1 / -1;
+    height: 36px;
+    padding: 0 14px 0 12px;
+    background: var(--surface-2);
+    border: 1.5px solid var(--border);
+    border-radius: 999px;
+    color: var(--ink-mute);
+    font-family: inherit;
+    font-size: 12.5px;
+    cursor: pointer;
+    white-space: nowrap;
+    overflow: hidden;
+    text-align: left;
+  }
+  .topbar-search-in-menu:hover,
+  .topbar-search-in-menu:focus-visible {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    outline: none;
+  }
+  .topbar-search-in-menu span {
+    flex: 1 1 auto;
+    color: var(--ink-mute);
+  }
+  .topbar-search-in-menu kbd {
+    flex: 0 0 auto;
+    font-size: 10px;
+    padding: 1px 5px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-3);
+    font-family: inherit;
+    opacity: 0.75;
+  }
+}

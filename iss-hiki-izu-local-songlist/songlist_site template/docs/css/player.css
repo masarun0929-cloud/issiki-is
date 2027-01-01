@@ -1,0 +1,194 @@
+/* === YouTube Mini Player (コンパクト浮動プレイヤー) === */
+
+#yt-player-panel {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 1000;
+  width: 340px;
+  background: #0d1e2e;
+  border: 1px solid rgba(74, 178, 220, 0.22);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), 0 2px 8px rgba(0, 0, 0, 0.4);
+  display: flex;
+  flex-direction: column;
+}
+
+#yt-player-panel[hidden] { display: none; }
+
+/* ── 動画エリア ── */
+.yt-mini-video-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #000;
+  overflow: hidden;
+}
+
+#yt-player-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* YT.Player が生成する div / iframe を拡大 */
+#yt-player-container iframe,
+#yt-player-container > div {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  border: 0;
+}
+
+/* ── 進捗バー ── */
+.yt-mini-progress-wrap {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.07);
+  position: relative;
+  flex-shrink: 0;
+  transition: height 0.15s;
+}
+
+#yt-player-panel:hover .yt-mini-progress-wrap {
+  height: 6px;
+}
+
+.yt-mini-progress-bar {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.yt-mini-progress-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  height: 100%;
+  width: 0%;
+  background: rgba(74, 178, 220, 0.85);
+  pointer-events: none;
+}
+
+/* ── 情報バー ── */
+.yt-mini-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 9px;
+  background: #0d1e2e;
+  border-top: 1px solid rgba(74, 178, 220, 0.1);
+  min-width: 0;
+}
+
+/* 再生/停止ボタン */
+.yt-mini-play-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(74, 178, 220, 0.18);
+  border: 1px solid rgba(74, 178, 220, 0.38);
+  color: #7ecfee;
+  font-size: 11px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s;
+}
+.yt-mini-play-btn > .ui-icon { width: 14px; height: 14px; }
+.yt-mini-play-btn .play-pause-icon { display: none; }
+.yt-mini-play-btn .play-pause-icon .ui-icon { width: 14px; height: 14px; }
+.yt-mini-play-btn[data-playing="1"] > .ui-icon { display: none; }
+.yt-mini-play-btn[data-playing="1"] .play-pause-icon { display: flex; }
+.yt-mini-play-btn:hover {
+  background: rgba(74, 178, 220, 0.32);
+  color: #b4e6f7;
+}
+
+/* タイトルバー（ボタン化） */
+.yt-mini-restore {
+  flex: 1;
+  min-width: 0;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 0;
+  cursor: default;
+  overflow: hidden;
+}
+
+#yt-player-panel.has-stream .yt-mini-restore {
+  cursor: pointer;
+}
+
+#yt-player-panel.has-stream .yt-mini-restore:hover .yt-mini-stream-title {
+  color: #b4e6f7;
+}
+
+.yt-mini-stream-title {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1.4;
+  transition: color 0.12s;
+}
+
+.yt-mini-hint {
+  display: block;
+  font-size: 9.5px;
+  color: rgba(74, 178, 220, 0.65);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin-top: 1px;
+  line-height: 1.4;
+}
+
+.yt-mini-close-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 13px;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background 0.12s, color 0.12s, border-color 0.12s;
+}
+
+.yt-mini-close-btn:hover {
+  background: rgba(220, 80, 80, 0.18);
+  border-color: rgba(220, 80, 80, 0.4);
+  color: #f08080;
+}
+
+@media (max-width: 480px) {
+  #yt-player-panel {
+    width: calc(100vw - 24px);
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+/* ============================================================
+   埋め込みプレイヤーパネル
+   ============================================================ */
+
+#panel-player {
+  min-height: calc(100vh - 140px);
+  background: var(--surface);
+  /* コンテナのpaddingを打ち消して全幅使用 */
+  margin-inline: calc(-1 * clamp(16px, 1.6vw, 32px));
+}

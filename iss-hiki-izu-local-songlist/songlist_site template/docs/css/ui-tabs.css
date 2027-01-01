@@ -1,0 +1,476 @@
+/* === Tabs === */
+
+.tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  width: fit-content;
+  margin: 26px 0 18px;
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--surface) 72%, var(--surface-3) 28%);
+  box-shadow: var(--shadow-sm);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.tabs::-webkit-scrollbar {
+  display: none;
+}
+.tab-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 7px 15px;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-mute);
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease, box-shadow 0.14s ease, opacity 0.14s ease;
+  white-space: nowrap;
+}
+.tab-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  color: currentColor;
+}
+.tab-icon svg {
+  width: 18px;
+  height: 18px;
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.tab-icon svg path:first-child:last-child,
+.tab-icon svg rect:first-child:last-child {
+  fill: none;
+}
+.tab-btn:hover {
+  background: color-mix(in srgb, var(--surface) 68%, var(--primary-soft) 32%);
+  border-color: color-mix(in srgb, var(--primary) 28%, transparent);
+  color: var(--primary-strong);
+}
+.tab-btn.active,
+.tab-btn[aria-selected="true"] {
+  background: color-mix(in srgb, var(--surface) 74%, var(--primary-soft) 26%);
+  color: var(--primary-strong);
+  border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  box-shadow: var(--shadow-sm), inset 0 0 0 1px color-mix(in srgb, var(--primary) 16%, transparent);
+}
+.tab-btn:focus-visible {
+  outline: 3px solid color-mix(in srgb, var(--primary) 32%, transparent);
+  outline-offset: 2px;
+}
+
+/* tablist ラッパー: ARIA構造のためだけの要素で、レイアウトには関与させない */
+.tab-group {
+  display: contents;
+}
+
+.mobile-tab-nav {
+  display: none;
+}
+
+@media (min-width: 1021px) {
+  .tabs {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    width: var(--db-sidebar-current);
+    max-width: none;
+    height: 100vh;
+    margin: 0;
+    padding: 14px 12px 18px;
+    gap: 8px;
+    border-width: 0 1px 0 0;
+    border-color: var(--border-soft);
+    border-radius: 0;
+    background:
+      linear-gradient(180deg, color-mix(in srgb, var(--surface) 94%, var(--primary-soft) 6%), var(--surface-glass));
+    box-shadow: var(--shadow);
+    overflow: visible;
+  }
+
+  /* 折り畳みアニメーションは初期状態の適用が済んでから有効化する。
+     起動直後に localStorage 復元で class が付くとき、transition があると
+     非合成アニメーション+レイアウトシフトとして計測されるため。 */
+  body.sidebar-anim-ready .tabs {
+    transition: width 0.18s ease, padding 0.18s ease;
+  }
+
+  .db-sidebar-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 42px;
+    margin-bottom: 8px;
+  }
+
+  .db-sidebar-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink-soft);
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .db-sidebar-toggle svg {
+    width: 20px;
+    height: 20px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .db-sidebar-toggle:hover {
+    border-color: var(--primary);
+    color: var(--primary-strong);
+    background: var(--primary-soft);
+  }
+
+  .db-sidebar-title {
+    color: var(--ink-mute);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .tab-btn {
+    justify-content: flex-start;
+    width: 100%;
+    min-height: 44px;
+    padding: 8px 14px;
+    gap: 12px;
+  }
+
+  .tab-btn .tab-icon {
+    width: 22px;
+    height: 22px;
+    flex-basis: 22px;
+  }
+
+  .tab-btn .tab-icon svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .tab-btn span:not(.tab-icon) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .db-sidebar-profile {
+    position: relative;
+    width: 100%;
+    margin-top: auto;
+    padding-top: 14px;
+    border-top: 1px solid var(--border-soft);
+  }
+
+  .db-profile-button {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+    min-height: 52px;
+    padding: 6px;
+    border: 1px solid transparent;
+    border-radius: 16px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    text-align: left;
+  }
+
+  .db-profile-button:hover,
+  .db-profile-button[aria-expanded="true"] {
+    border-color: var(--border);
+    background: color-mix(in srgb, var(--surface) 74%, var(--primary-soft) 26%);
+  }
+
+  .db-profile-button img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .db-profile-text {
+    min-width: 0;
+    line-height: 1.2;
+  }
+
+  .db-profile-text strong,
+  .db-profile-text small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .db-profile-text strong {
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 900;
+  }
+
+  .db-profile-text small {
+    color: var(--accent-strong);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.06em;
+  }
+
+  .db-profile-menu {
+    position: absolute;
+    left: 0;
+    bottom: calc(100% + 10px);
+    display: grid;
+    min-width: 180px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .db-profile-menu[hidden] {
+    display: none;
+  }
+
+  .db-profile-menu button,
+  .db-profile-menu a {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 12px;
+    background: transparent;
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 800;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  .db-profile-menu button:hover,
+  .db-profile-menu a:hover {
+    background: var(--primary-soft);
+    color: var(--primary-strong);
+    text-decoration: none;
+  }
+
+  .db-link-icon {
+    display: inline-grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    color: var(--accent-strong);
+    font-size: 11px;
+  }
+
+  .db-link-ch-icon {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+  }
+
+  .db-link-icon-svg {
+    flex-shrink: 0;
+    color: var(--ink-soft);
+  }
+
+  body.sidebar-collapsed .tabs {
+    padding-inline: 10px;
+  }
+
+  body.sidebar-collapsed .db-sidebar-head {
+    justify-content: center;
+  }
+
+  body.sidebar-collapsed .db-sidebar-title,
+  /* display:none にすると読み上げからも消え、アイコンだけのボタンに名前が無くなる。
+     見た目は隠したまま、名前は残す */
+  body.sidebar-collapsed .tab-btn span:not(.tab-icon),
+  body.sidebar-collapsed .db-profile-text {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  body.sidebar-collapsed .tab-btn {
+    position: relative;
+    justify-content: center;
+    padding-inline: 0;
+  }
+
+  body.sidebar-collapsed .tab-btn .tab-icon {
+    margin: 0 auto;
+  }
+
+  body.sidebar-collapsed .db-profile-button {
+    display: flex;
+    justify-content: center;
+    padding-inline: 0;
+  }
+}
+
+
+
+@media (max-width: 700px) {
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 6px;
+    margin: 20px 0 16px;
+    padding: 6px;
+    border-radius: 16px;
+    overflow: visible;
+  }
+  .tab-btn {
+    min-width: 0;
+    padding: 8px 8px;
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .mobile-tab-nav {
+    position: fixed;
+    right: 14px;
+    bottom: calc(18px + env(safe-area-inset-bottom));
+    z-index: 70;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .mobile-tab-toggle,
+  .mobile-tab-panel {
+    pointer-events: auto;
+  }
+  .mobile-tab-toggle {
+    appearance: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 156px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 2px solid color-mix(in srgb, var(--primary) 44%, var(--border));
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--surface) 86%, var(--primary-soft));
+    color: var(--primary-strong);
+    box-shadow: 0 10px 28px rgba(56, 126, 156, 0.24);
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.2;
+    cursor: pointer;
+    backdrop-filter: saturate(140%) blur(12px);
+    -webkit-backdrop-filter: saturate(140%) blur(12px);
+  }
+  .mobile-tab-toggle[aria-expanded="true"] {
+    background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+    border-color: var(--primary-strong);
+    color: #fff;
+  }
+  .mobile-tab-toggle-icon {
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 16px;
+  }
+  .mobile-tab-current {
+    max-width: 96px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .mobile-tab-panel {
+    width: min(320px, calc(100vw - 28px));
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    background: color-mix(in srgb, var(--surface) 92%, var(--primary-soft));
+    box-shadow: 0 18px 44px rgba(56, 126, 156, 0.28);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    backdrop-filter: saturate(150%) blur(14px);
+    -webkit-backdrop-filter: saturate(150%) blur(14px);
+  }
+  .mobile-tab-panel[hidden] {
+    display: none;
+  }
+  .mobile-tab-item {
+    appearance: none;
+    min-height: 40px;
+    padding: 8px 9px;
+    border: 1px solid var(--border-soft);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink-soft);
+    font-size: 12px;
+    font-weight: 800;
+    text-align: center;
+    cursor: pointer;
+    box-shadow: var(--shadow-sm);
+  }
+  .mobile-tab-item.is-active,
+  .mobile-tab-item[aria-current="page"] {
+    background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+    border-color: var(--primary-strong);
+    color: #fff;
+  }
+}
+
+.panels { min-height: 720px; margin-top: 24px; }
+.panel { display: none; animation: fadeIn 0.3s ease; }
+.panel.active { display: block; }
+
+/* CLS対策: パネル初期表示時に高さを確保 */
+#panel-songs:not(.active),
+#panel-ranking:not(.active),
+#panel-timeline:not(.active) {
+  display: none;
+}
+#panel-dashboard:not(.active) {
+  display: none;
+}

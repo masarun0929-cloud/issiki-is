@@ -1,4 +1,5 @@
 import { viewKey, room } from './_lib/obs-state.js';
+import { safeEqual } from './_lib/auth.js';
 
 const reply = (body, status = 200, type = 'application/json') => new Response(body, {
   status, headers: { 'content-type': `${type}; charset=utf-8`, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff' },
@@ -9,7 +10,7 @@ export async function onRequestGet({ request, env }) {
   const q = new URL(request.url).searchParams;
   try {
     const key = await viewKey(env);
-    if (!key || q.get('key') !== key) return reply('{"error":"URLが古くなっています"}', 401);
+    if (!key || !safeEqual(q.get('key') || '', key)) return reply('{"error":"URLが古くなっています"}', 401);
     if (request.headers.get('upgrade') === 'websocket') {
       const pass = new URLSearchParams({ rev: q.get('rev') || '', ...(q.has('view') && { view: 1 }) });
       return await room(env, `/live?${pass}`, { headers: request.headers });

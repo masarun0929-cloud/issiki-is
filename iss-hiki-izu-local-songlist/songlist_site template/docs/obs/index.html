@@ -10,8 +10,9 @@
 </head>
 <body>
 <form id="login" hidden>
-  <label class="field">合言葉（最初の1回だけ） <input id="token" type="password" autocomplete="current-password"></label>
+  <label class="field">合言葉 <input id="token" type="password" autocomplete="current-password"></label>
   <button type="submit">つなぐ</button>
+  <p class="hint">しばらく使わないと、もう一度入れる必要があります。</p>
   <p id="login-status" class="hint" role="status"></p>
 </form>
 <main id="panel" hidden>
@@ -22,15 +23,17 @@
       <small id="now-info"></small>
       <div id="now-title" class="now-title"></div>
       <small id="now-artist"></small>
+      <span id="obs-state" class="state-chip" role="status" title="OBSの表示状態"></span>
     </div>
     <button id="open-settings" type="button" aria-label="設定" title="設定"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-2.8 1.17V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-2.9-1.08l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 3.2 14.2H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.17-2.8l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 2.8-1.17V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 2.8 1.17l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0 1.17 2.8H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></button>
   </div>
   <div class="row steer">
-    <button id="back" type="button">← 戻る</button>
-    <button id="next" class="next" type="button"><b></b><small></small></button>
+    <button id="back" type="button" title="戻る（←）" aria-keyshortcuts="ArrowLeft">← 戻る</button>
+    <button id="next" class="next" type="button" title="次の曲へ（→）" aria-keyshortcuts="ArrowRight"><b></b><small></small></button>
   </div>
   <button id="visible" type="button"></button>
-  <button id="undo" class="undo" type="button" hidden></button>
+  <a id="open-site" class="open-site" href="../?tab=songs&audience=singer" target="_blank" rel="noopener" title="配信者モードの曲リストを別タブで開く">サイトで曲を選ぶ</a>
+  <button id="undo" class="undo" type="button" hidden aria-keyshortcuts="Z"></button>
 </section>
 
 <section class="add">
@@ -57,6 +60,7 @@
 
   <div class="page is-design" data-page="design" role="tabpanel">
     <div class="filters">
+      <div id="pins" role="group" aria-label="ピン止め"></div>
       <div id="kinds" class="chips" role="group" aria-label="種類"></div>
       <div id="shapes" class="chips" role="group" aria-label="形"></div>
     </div>
@@ -126,6 +130,17 @@
       <li>大きさを <b id="setup-size"></b> にして「OK」を押す</li>
     </ol>
     <p class="hint">最初の1回だけです。デザインを替えてもURLは変わりません。このURLは、配信画面には映さないでください。</p>
+    <section class="rotate-key">
+      <h2>URLが漏れた時</h2>
+      <p class="hint">URLを新しくすると、古いURLはすぐに使えなくなり、開いたままの画面も切れます。OBSのブラウザソースには新しいURLを貼り直してください。</p>
+      <button id="rotate-key" type="button">OBSに貼るURLを新しくする</button>
+    </section>
+    <section class="rotate-key">
+      <h2>ほかの人に操作されたかもしれない時</h2>
+      <p class="hint">ほかの端末のログインを、すぐに全部切ります。この端末とOBSの表示はそのままです。OBSのURLが漏れた心配もある時は、上の「OBSに貼るURLを新しくする」も押してください。合言葉を知られた時は、用意した人に合言葉の変更も頼んでください。</p>
+      <div class="row"><button id="logout-others" type="button">ほかの端末をすべてログアウト</button><button id="logout" type="button">この端末をログアウト</button></div>
+      <div class="row"><button id="logout-others-rotate" type="button">ほかの端末をログアウト＋OBSのURLも新しくする</button></div>
+    </section>
     <section class="auto">
       <h2>大きさを自動で合わせる <small>しなくても使えます</small></h2>
       <p>デザインを替えると、OBSの大きさも一緒に変わります。準備は1回だけです。OBSと同じパソコンで開いている時に使えます。</p>

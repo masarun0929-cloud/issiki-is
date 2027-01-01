@@ -14,7 +14,7 @@ const byId = (id) => document.getElementById(id);
  * planner = { items(), replace(items), findSong(title, artist), isDragging(), showCurrent() }
  *   replace は一覧を入れ替えて保存し、曲の行だけを描き直す（入力中の検索欄は消さない）
  */
-export async function startObsLive(token, planner) {
+export async function startObsLive(token, planner, connectFn = connect) {
   let site = null;
   let view = S.emptyState();
   let mirrored = [];      // 最後にそろえた時の id の並び。ここからの差を操作として送る
@@ -63,7 +63,7 @@ export async function startObsLive(token, planner) {
     if (!bar) return;
     const cur = view.items[S.currentIndex(view)];
     const up = S.upcoming(view);
-    if (!bar.firstChild) {
+    if (!bar.querySelector('#obs-next')) {
       bar.innerHTML = `
         <div class="obs-main">
           <div class="obs-now"><small>いま</small><b id="obs-now"></b></div>
@@ -94,7 +94,11 @@ export async function startObsLive(token, planner) {
     byId('obs-undo').textContent = `消した${undo.name}を元に戻す`;
     byId('obs-visible').textContent = view.visible ? 'OBSに表示中' : 'OBSでは非表示';
     byId('obs-visible').setAttribute('aria-pressed', String(view.visible));
-    byId('obs-note').textContent = trouble || (site && !site.info.seen ? 'OBSではまだ開かれていません。「デザイン・設定」のURLをOBSに貼ってください' : '');
+    byId('obs-visible').classList.toggle('is-off', !view.visible);
+    const note = byId('obs-note');
+    note.textContent = trouble || (site && !site.info.seen ? 'OBSではまだ開かれていません。「デザイン・設定」のURLをOBSに貼ってください' : 'OBSと同期中');
+    note.classList.toggle('is-on', !!site && !!site.info.seen && !trouble);
+    note.classList.toggle('is-warn', !!trouble);
     document.querySelectorAll('#setlist-planner .setlist-item[data-obs]').forEach((row) => {
       const it = view.items.find((x) => x.id === row.dataset.obs);
       row.classList.toggle('is-obs-now', !!it && it.id === view.cur);
@@ -108,7 +112,7 @@ export async function startObsLive(token, planner) {
     if (shown !== view.cur) { shown = view.cur; planner.showCurrent(); }
   }
 
-  site = await connect({
+  site = await connectFn({
     token,
     onChange(s) { view = s; if (site) mirror(); },
     onInfo(info) { trouble = info.trouble; if (site) paint(); },

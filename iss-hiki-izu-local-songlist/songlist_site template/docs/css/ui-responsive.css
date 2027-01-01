@@ -1,0 +1,111 @@
+/* === Responsive === */
+
+@media (max-width: 600px) {
+  .btn,
+  .card,
+  .stat-card {
+    min-width: 0;
+  }
+  main.container { padding-top: 18px; }
+  .hero { padding: 24px 18px 20px; }
+  .hero-title {
+    font-size: 19px;
+    line-height: 1.45;
+    flex-wrap: wrap;
+  }
+  .hero-title-icon {
+    width: 28px;
+    height: 28px;
+  }
+  .panels { min-height: 560px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .stat-card { padding: 12px 8px; min-height: 76px; }
+  .stat-card .stat-value {
+    font-size: 20px;
+    overflow-wrap: anywhere;
+  }
+  .topbar-inner { height: auto; }
+  .brand-title { font-size: 13px; }
+  .brand-sub { font-size: 9.5px; }
+  .theme-label { display: none; }
+  .theme-toggle { padding: 0 10px; }
+  .card,
+  .card.lg {
+    padding: 16px 14px;
+    border-radius: 16px;
+  }
+  .controls {
+    gap: 8px;
+  }
+  .mobile-panel-switch {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+    margin: -4px 0 12px;
+  }
+  .mobile-panel-switch .btn {
+    justify-content: center;
+    min-height: 34px;
+    padding: 6px 10px;
+  }
+  .mobile-panel-switch .btn.active {
+    background: linear-gradient(135deg, var(--primary), var(--primary-strong));
+    border-color: var(--primary-strong);
+    color: #fff;
+    box-shadow: var(--shadow-sm);
+  }
+  .mobile-panel:not(.is-open) {
+    display: none;
+  }
+  .mobile-panel.is-open {
+    display: block;
+  }
+  .controls .text-input,
+  .controls .select-input,
+  .controls .genre-select,
+  .controls .search-input-wrap {
+    flex: 1 1 100%;
+    width: 100%;
+    min-width: 0;
+  }
+  .genre-strip {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .genre-strip::-webkit-scrollbar {
+    display: none;
+  }
+  .genre-chip {
+    flex: 0 0 auto;
+  }
+  .filter-banner {
+    padding: 10px 12px;
+  }
+  .filter-banner .clear-btn {
+    width: 100%;
+  }
+}
+
+@media (max-width: 700px) {
+  .stat-card {
+    min-height: 76px;
+  }
+}
+
+@media (max-width: 420px) {
+  .stats-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .stat-card .stat-label {
+    font-size: 10px;
+  }
+  .stat-card .stat-value {
+    font-size: 18px;
+  }
+  .tab-btn {
+    padding: 8px 7px;
+    font-size: 11px;
+  }
+}
